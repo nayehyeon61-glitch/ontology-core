@@ -13,3 +13,4 @@ runs/llm_eval*.log
 /data
 /runs/cache_emb
 /runs/cache_leads
+runs/finetune/cache/

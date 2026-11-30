@@ -32,6 +32,8 @@ def main():
     ap.add_argument("--top", type=int, default=2, help="number of upper layers that will be tuned")
     ap.add_argument("--pack", type=int, default=1024)
     ap.add_argument("--limit", type=int, default=0, help="only the first fragments of every equation (quick check)")
+    ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"],
+                    help="precision of the frozen pass (bfloat16 is faster; its likelihoods differ by about 0.01)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
@@ -41,7 +43,7 @@ def main():
     owner = [(eq, k) for eq in data["equations"] for k in range(len(data["fragments"][eq]))
              if not a.limit or k < a.limit]
     frags = [data["fragments"][eq][k] for eq, k in owner]
-    p = Proposer(MODELS[a.embed], top=a.top, threads=os.cpu_count())
+    p = Proposer(MODELS[a.embed], top=a.top, threads=os.cpu_count(), dtype=a.dtype)
     for name in a.states:
         f = file_of(a.out, name)
         if os.path.exists(f):
