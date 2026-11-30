@@ -110,6 +110,7 @@ class Term:
     proposed_by: str = ""
     round: int = 0
     evidence: Optional[float] = None
+    lead_coef: Optional[Dict[str, List[float]]] = None  # lead (days) -> coefficients of the direct k-day forecast
 
     @property
     def sig(self):
@@ -261,10 +262,11 @@ class Onto:
             eqn = g.value(n, TC.candidateFor)
         eq = str(g.value(g.value(eqn, TC.tendencyOf), TC.name))
         ev = g.value(n, TC.evidence)
+        lc = g.value(n, TC.leadCoefficients)
         return Term(eq, canon(fac), json.loads(str(g.value(n, TC.coefficient))),
                     str(g.value(n, TC.status)).split("#")[1], str(g.value(n, TC.kind) or ""),
                     str(g.value(n, TC.proposedBy) or ""), int(g.value(n, TC.round) or 0),
-                    None if ev is None else float(ev))
+                    None if ev is None else float(ev), None if lc is None else json.loads(str(lc)))
 
     def terms(self, eq: Optional[str] = None, status: Optional[str] = "Accepted") -> List[Term]:
         out = [self._read_term(n) for n in self.g.subjects(RDF.type, TC.Term)]
@@ -287,7 +289,8 @@ class Onto:
 
     def add_term(self, t: Term):
         g, n = self.g, TC[t.tid]
-        for pred in (TC.coefficient, TC.status, TC.kind, TC.proposedBy, TC.round, TC.evidence):
+        for pred in (TC.coefficient, TC.status, TC.kind, TC.proposedBy, TC.round, TC.evidence,
+                     TC.leadCoefficients):
             g.remove((n, pred, None))
         g.remove((None, TC.hasTerm, n))
         g.remove((n, TC.candidateFor, None))
@@ -303,6 +306,9 @@ class Onto:
         g.add((n, TC.round, Literal(t.round, datatype=XSD.integer)))
         if t.evidence is not None:
             g.add((n, TC.evidence, Literal(float(f"{t.evidence:.6g}"), datatype=XSD.double)))
+        if t.lead_coef:
+            g.add((n, TC.leadCoefficients, Literal(json.dumps(
+                {k: [float(f"{c:.6g}") for c in v] for k, v in t.lead_coef.items()}))))
         # only accepted knowledge is linked into the equation; the rest stays as a record
         if t.status == "Accepted":
             g.add((TC[f"eq_{t.eq}"], TC.hasTerm, n))

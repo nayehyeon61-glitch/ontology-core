@@ -3,10 +3,9 @@
  "out": "runs/rules",
  "cache": null,
  "generator": "rules",
- "rounds": 3,
+ "rounds": 5,
  "k": 12,
  "delta": 0.002,
- "tol": 0.002,
  "seed": 0,
  "train": [
   2012,
@@ -25,5 +24,6 @@
   64
  ],
  "channels": 64,
- "dev_ics": 60
+ "train_days": 1450,
+ "dev_days": 356
 }

@@ -1,12 +1,14 @@
-"""Ontology-native learning of the tendency core: the weights of every generator stay frozen, the ontology changes.
+"""Ontology-native learning of the tendency core: the generators stay frozen, the ontology changes.
 
     O_{t+1} = Validate(O_t + Propose(theta*, O_t, D_t))
 
 Round 0   v000: the primitive equations of the tendency core as written (coefficients +-1).
 Round 1   calibration: coefficients of the existing terms from ERA5, terms without evidence are retracted.
-Round 2+  a frozen generator proposes K candidate terms per equation; the gate checks types, dimension and
-          parity, then the numerical evidence on the dev year, then the 1/3/5/10-day rollout on the dev year.
-          Accepted terms are committed to the next version; the rest is recorded as rejected.
+Round 2+  a frozen generator ranks the candidate terms of every equation and proposes its top K. The gate checks
+          types, dimension and parity, then the numerical evidence: a term is accepted only if it raises the mean
+          dev-year (2016) skill over the 1/3/5/10-day targets by at least delta. Accepted terms are committed to the
+          next version with lead-1 and per-lead coefficients fitted on the training years; the rest is recorded as
+          rejected. The test year is never loaded here.
 
     python scripts/run_onl.py --generator rules --out runs/rules
 """
@@ -21,13 +23,14 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from ontocore import contract as C, forecast as F, gate, learn, propose  # noqa: E402
+from ontocore import contract as C, gate, learn, propose  # noqa: E402
+from ontocore.compile import eq_channels  # noqa: E402
 from ontocore.data import Data  # noqa: E402
 from ontocore.onto import EQUATION_VARS, Onto, Term, n_coef, signature  # noqa: E402
 
 
 def evidence(data, Q, o, eq, cache, train_days, dev_days):
-    """Gram matrices of [v000 terms + the whole gated pool, target] for one equation, cached on disk."""
+    """Gram matrices of [v000 terms + the whole gated pool, lead targets] for one equation, cached on disk."""
     f = os.path.join(cache, f"gram_{eq}.npz")
     pool, stats = propose.pool(o, eq)
     feats = [t.factors for t in o.terms(eq)] + pool
@@ -43,9 +46,34 @@ def evidence(data, Q, o, eq, cache, train_days, dev_days):
     return feats, Gtr, Gdev, stats
 
 
-def dev_score(o, data, Q, ics):
-    fc = F.rollout(F.model_of(o), data, Q, ics)
-    return F.nrmse(fc, F.truth(data, ics), data)
+def refit(o, eq, ev, col, extra=()):
+    """Fit lead-1 and per-lead coefficients of the equation's accepted terms (+ extra indices) on the training Gram.
+    Returns {index: Term-ready (coef, lead_coef)}."""
+    feats, Gtr, _, _ = ev
+    keep = [col[t.sig] for t in o.terms(eq)] + list(extra)
+    ys = learn.targets(Gtr)
+    cs = {L: learn.fit(Gtr, keep, y) for L, y in zip(C.LEADS, ys)}
+    return {k: (list(cs[1][:, i]), {str(L): list(cs[L][:, i]) for L in C.LEADS}) for i, k in enumerate(keep)}
+
+
+def dev_metrics(o, ev, col, std):
+    """Dev-year nRMSE per lead of the direct forecasts, from the Gram matrices (all 64 channels), and skill per eq."""
+    mse = np.zeros((len(C.LEADS), C.NCH))
+    sk = {}
+    for eq in EQUATION_VARS:
+        _, _, Gdev, _ = ev[eq]
+        ys = learn.targets(Gdev)
+        T = o.terms(eq)
+        idx = [col[eq][t.sig] for t in T]
+        ch = eq_channels(eq)
+        s = []
+        for j, (L, y) in enumerate(zip(C.LEADS, ys)):
+            coef = np.array([t.lead_coef[str(L)] if t.lead_coef else t.coef for t in T]).T.reshape(len(ch), -1)
+            m = learn.mse(Gdev, idx, coef, y)
+            mse[j, ch] = m * (L * C.DAY) ** 2
+            s.append(float((1 - m / np.array([Gdev[l][y, y] for l in range(len(ch))])).mean()))
+        sk[eq] = s
+    return (np.sqrt(mse) / std[None]).mean(1), sk
 
 
 def main():
@@ -56,8 +84,7 @@ def main():
     ap.add_argument("--generator", default="rules")
     ap.add_argument("--rounds", type=int, default=5, help="proposal rounds after the calibration")
     ap.add_argument("--k", type=int, default=12, help="candidates per equation and round (0 = the whole pool)")
-    ap.add_argument("--delta", type=float, default=0.002, help="least gain in dev skill to accept a term")
-    ap.add_argument("--tol", type=float, default=0.002, help="rollout gate: allowed relative loss")
+    ap.add_argument("--delta", type=float, default=0.002, help="least gain in mean dev skill to accept a term")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--train", type=int, nargs="+", default=[2012, 2013, 2014, 2015])
     ap.add_argument("--dev", type=int, default=2016)
@@ -69,52 +96,50 @@ def main():
     data = Data(a.data, a.train + [a.dev], a.train)  # the test year is not loaded: it cannot leak
     o = Onto.v000()
     Q = o.quantities()
-    tr_days, dev_days = data.days(a.train), data.days([a.dev])
-    ics = data.ics(a.dev, every=6)
+    hi = max(C.LEADS)
+    tr_days = data.days(a.train, hi=hi)
+    tr_days = tr_days[np.isin(data.year[tr_days + hi], a.train)]
+    dev_days = data.days([a.dev], hi=hi)
     if a.generator == "ultra":
-        from ontocore.ultra_gen import rank_ultra
-        rank = rank_ultra
+        from ontocore.ultra_gen import rank_ultra as rank
     elif a.generator == "llm":
-        from ontocore.llm_gen import rank_llm
-        rank = rank_llm
-    else:
+        from ontocore.llm_gen import rank_llm as rank
+    elif a.generator in propose.GENERATORS:
         rank = propose.GENERATORS[a.generator]
+    else:
+        raise SystemExit(f"unknown generator {a.generator}")
     json.dump({**vars(a), "python": platform.python_version(), "numpy": np.__version__, "cpu": platform.processor(),
                "cores": os.cpu_count(), "grid": [data.grid.H, data.grid.W], "channels": C.NCH,
-               "dev_ics": len(ics)}, open(os.path.join(a.out, "config.json"), "w"), indent=1)
+               "train_days": len(tr_days), "dev_days": len(dev_days)},
+              open(os.path.join(a.out, "config.json"), "w"), indent=1)
 
     ev = {}
     for eq in EQUATION_VARS:
         ev[eq] = evidence(data, Q, o, eq, cache, tr_days, dev_days)
-        print(f"evidence {eq}: {len(ev[eq][0])} terms, pool stats {ev[eq][3]}", flush=True)
+        print(f"evidence {eq}: {len(ev[eq][0])} terms, pool {ev[eq][3]}", flush=True)
     col = {eq: {signature(f): i for i, f in enumerate(ev[eq][0])} for eq in EQUATION_VARS}
+    ys = {eq: learn.targets(ev[eq][1]) for eq in EQUATION_VARS}
     tried = {eq: set() for eq in EQUATION_VARS}
     cand_log = open(os.path.join(a.out, "candidates.jsonl"), "w")
     val_log = open(os.path.join(a.out, "validation.jsonl"), "w")
     rows = []
 
-    def commit(rnd, n_prop, n_acc, n_ret, n_roll, t0):
+    def commit(rnd, n_prop, n_acc, n_ret, t0):
         prob = gate.check_graph(o)
         assert not prob, prob
         ver = f"v{rnd:03d}"
         o.save(os.path.join(a.out, "ontology", f"{ver}.ttl"), ver)
-        sk = {}
-        for eq in EQUATION_VARS:
-            T = o.terms(eq)
-            idx = [col[eq][t.sig] for t in T]
-            sk[eq] = float(learn.skill(ev[eq][2], idx, np.array([t.coef for t in T]).T.reshape(n_coef(eq), -1)).mean())
-        s = dev_score(o, data, Q, ics)
+        nr, sk = dev_metrics(o, ev, col, data.std)
         row = {"round": rnd, "version": ver, "generator": a.generator, "terms": len(o.terms()),
-               "proposed": n_prop, "accepted": n_acc, "retracted": n_ret, "rolled_back": n_roll,
-               **{f"dev_nrmse_d{k}": round(float(v), 4) for k, v in zip(C.LEADS, s)},
-               "dev_nrmse_mean": round(float(np.mean(s)), 4),
-               **{f"skill_{eq}": round(v, 4) for eq, v in sk.items()}, "seconds": round(time.time() - t0, 1)}
+               "proposed": n_prop, "accepted": n_acc, "retracted": n_ret,
+               **{f"dev_nrmse_d{L}": round(float(v), 4) for L, v in zip(C.LEADS, nr)},
+               **{f"skill1_{eq}": round(v[0], 4) for eq, v in sk.items()},
+               "skill_mean": round(float(np.mean([np.mean(v) for v in sk.values()])), 4),
+               "seconds": round(time.time() - t0, 1)}
         rows.append(row)
         print(json.dumps(row), flush=True)
-        return float(np.mean(s))
 
-    t0 = time.time()
-    best = commit(0, 0, 0, 0, 0, t0)
+    commit(0, 0, 0, 0, time.time())
 
     # round 1: calibration of what is already known
     t0, n_ret = time.time(), 0
@@ -122,25 +147,24 @@ def main():
         T = o.terms(eq)
         if not T:
             continue
-        feats, Gtr, Gdev, _ = ev[eq]
+        _, Gtr, Gdev, _ = ev[eq]
         idx = [col[eq][t.sig] for t in T]
-        keep, out = (idx, []) if a.no_validation else learn.prune(Gtr, Gdev, idx, a.delta / 2)
-        c = learn.fit(Gtr, keep)
+        keep, out = (idx, []) if a.no_validation else learn.prune(Gtr, Gdev, idx, a.delta / 2, ys[eq])
         for t in T:
-            k = col[eq][t.sig]
-            if k in keep:
-                t.coef = list(c[:, keep.index(k)])
-            else:
-                t.status, t.evidence = "Retracted", dict(out)[k]
+            if col[eq][t.sig] not in keep:
+                t.status, t.evidence = "Retracted", dict(out)[col[eq][t.sig]]
                 n_ret += 1
                 val_log.write(json.dumps({"round": 1, "eq": eq, "term": t.sig, "stage": "evidence",
-                                          "result": "retracted", "gain": dict(out)[k]}) + "\n")
-            t.round = t.round
+                                          "result": "retracted", "loss": t.evidence}) + "\n")
+                o.add_term(t)
+        fits = refit(o, eq, ev[eq], col[eq])
+        for t in o.terms(eq):
+            t.coef, t.lead_coef = fits[col[eq][t.sig]]
             o.add_term(t)
-    best = commit(1, 0, 0, n_ret, 0, t0)
+    commit(1, 0, 0, n_ret, t0)
 
     for rnd in range(2, a.rounds + 2):
-        t0, n_prop, n_acc, n_ret, n_roll = time.time(), 0, 0, 0, 0
+        t0, n_prop, n_acc = time.time(), 0, 0
         for eq in EQUATION_VARS:
             feats, Gtr, Gdev, _ = ev[eq]
             pool = [f for f in feats if not o.has(eq, f) and signature(f) not in tried[eq]]
@@ -158,46 +182,29 @@ def main():
                 if r:
                     val_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(f), "stage": r[0],
                                               "result": "rejected", "reason": r[1]}) + "\n")
-            ok = [f for f, r in hard if r is None]
+            cidx = [col[eq][signature(f)] for f, r in hard if r is None]
             base = [col[eq][t.sig] for t in o.terms(eq)]
-            cidx = [col[eq][signature(f)] for f in ok]
             if a.no_validation:
                 acc_idx, log = cidx, [(k, 0.0, True) for k in cidx]
             else:
-                acc_idx, log = learn.select(Gtr, Gdev, base, cidx, a.delta)
+                acc_idx, log = learn.select(Gtr, Gdev, base, cidx, a.delta, ys[eq])
             gains = {k: g for k, g, _ in log}
-            new = o.copy()
-            keep = base + acc_idx
-            c = learn.fit(Gtr, keep)
+            fits = refit(o, eq, ev[eq], col[eq], acc_idx)
             for t in o.terms(eq):
-                t.coef = list(c[:, keep.index(col[eq][t.sig])])
-                new.add_term(t)
-            for k in acc_idx:
-                new.add_term(Term(eq, feats[k], list(c[:, keep.index(k)]), "Accepted", "learned", a.generator, rnd,
-                                  gains[k]))
-            rolled = False
-            if acc_idx and not a.no_validation:
-                s = float(np.mean(dev_score(new, data, Q, ics)))
-                if np.isfinite(best) and not s <= best * (1 + a.tol):
-                    rolled = True
-                elif np.isfinite(s):
-                    best = min(best, s)
+                t.coef, t.lead_coef = fits[col[eq][t.sig]]
+                o.add_term(t)
             for k in cidx:
-                status = "Accepted" if (k in acc_idx and not rolled) else "Rejected"
-                stage = "rollout" if (k in acc_idx and rolled) else "evidence"
-                val_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[k]), "stage": stage,
-                                          "result": status.lower(), "gain": gains.get(k)}) + "\n")
-                if status == "Rejected":
-                    o.add_term(Term(eq, feats[k], [0.0] * n_coef(eq), "Rejected", "", a.generator, rnd, gains.get(k)))
-            if rolled:
-                n_roll += len(acc_idx)
-            elif acc_idx:
-                for t in new.terms(eq):
-                    o.add_term(t)
-                n_acc += len(acc_idx)
-        if a.no_validation:
-            best = float("nan")
-        commit(rnd, n_prop, n_acc, n_ret, n_roll, t0)
+                ok = k in acc_idx
+                val_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[k]), "stage": "evidence",
+                                          "result": "accepted" if ok else "rejected", "gain": gains.get(k)}) + "\n")
+                if ok:
+                    c, lc = fits[k]
+                    o.add_term(Term(eq, feats[k], c, "Accepted", "learned", a.generator, rnd, gains[k], lc))
+                else:
+                    o.add_term(Term(eq, feats[k], [0.0] * n_coef(eq), "Rejected", "", a.generator, rnd,
+                                    gains.get(k)))
+            n_acc += len(acc_idx)
+        commit(rnd, n_prop, n_acc, 0, t0)
         cand_log.flush(), val_log.flush()
     with open(os.path.join(a.out, "metrics.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))

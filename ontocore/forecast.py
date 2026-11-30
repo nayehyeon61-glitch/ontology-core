@@ -1,5 +1,11 @@
 """Forecasts from an ontology version and their scores.
 
+Main mode, ``direct``: every lead k has its own coefficients (tc:leadCoefficients), fitted on the k-day mean
+tendency, and the forecast is read off the initial state without a rollout:
+    x[t+k] = x[t] + k day sum_j c_kj term_j(x[t], x[t] - x[t-1], climatology(t))
+Secondary mode, ``rollout`` (below): the lead-1 coefficients integrated in time. It is unstable for every learned
+version tried so far (docs/results.md), so it is reported as a diagnostic only.
+
     dx/dt = sum_k c_k term_k(x, x[t] - x[t-1], climatology(t))
 integrated over one day with a fixed Runge-Kutta solver (RK4, N_SUB substeps); the memory factor (dlag) and the
 climatology are held over the day. q and tcwv are kept non-negative. No network and no weights: the model is the
@@ -63,6 +69,33 @@ def rollout(model, data, Q, ics, leads=C.LEADS, chunk=64, n_sub=None, scheme="rk
             x[:, POSITIVE] = np.maximum(x[:, POSITIVE], 0.0)
             if k in leads:
                 out[i:i + chunk, leads.index(k)] = x
+    return out
+
+
+def direct_model_of(o: Onto, leads=C.LEADS):
+    """{lead: {eq: [(factors, coef)]}} from the lead coefficients of the accepted terms."""
+    out = {}
+    for L in leads:
+        m = {}
+        for t in o.terms():
+            if t.lead_coef is None or str(L) not in t.lead_coef:
+                raise ValueError(f"term {t.eq} {t.sig} has no coefficients for lead {L}")
+            m.setdefault(t.eq, []).append((t.factors, t.lead_coef[str(L)]))
+        out[L] = m
+    return out
+
+
+def direct(o_or_models, data, Q, ics, leads=C.LEADS, chunk=64):
+    """Direct forecasts (len(ics), len(leads), NCH, H, W)."""
+    models = o_or_models if isinstance(o_or_models, dict) else direct_model_of(o_or_models, leads)
+    out = np.empty((len(ics), len(leads)) + data.x.shape[1:], np.float32)
+    for i in range(0, len(ics), chunk):
+        t0 = ics[i:i + chunk]
+        x, xp, cl = data.x[t0], data.x[t0 - 1], data.clim(t0)
+        for j, L in enumerate(leads):
+            y = x + np.float32(L * C.DAY) * tendency(models[L], data.grid, Q, x, xp, cl)
+            y[:, POSITIVE] = np.maximum(y[:, POSITIVE], 0.0)
+            out[i:i + chunk, j] = y
     return out
 
 

@@ -1,0 +1,12 @@
+evidence u: 116 terms, pool {'raw': 10764, 'type': 9252, 'dimension': 221, 'parity': 116, 'seconds': 67.4}
+evidence v: 105 terms, pool {'raw': 10764, 'type': 9252, 'dimension': 221, 'parity': 105, 'seconds': 63.7}
+evidence T: 163 terms, pool {'raw': 10764, 'type': 9252, 'dimension': 305, 'parity': 163, 'seconds': 137.8}
+evidence q: 100 terms, pool {'raw': 10764, 'type': 9252, 'dimension': 189, 'parity': 100, 'seconds': 58.4}
+evidence Phi: 102 terms, pool {'raw': 10764, 'type': 9252, 'dimension': 188, 'parity': 102, 'seconds': 63.0}
+evidence t2m: 263 terms, pool {'raw': 23177, 'type': 13839, 'dimension': 507, 'parity': 263, 'seconds': 12.6}
+evidence sp: 233 terms, pool {'raw': 23177, 'type': 13839, 'dimension': 442, 'parity': 233, 'seconds': 11.9}
+evidence tcwv: 109 terms, pool {'raw': 23177, 'type': 13839, 'dimension': 209, 'parity': 109, 'seconds': 6.1}
+evidence msl: 233 terms, pool {'raw': 23177, 'type': 13839, 'dimension': 442, 'parity': 233, 'seconds': 11.7}
+{"round": 0, "version": "v000", "generator": "rules", "terms": 19, "proposed": 0, "accepted": 0, "retracted": 0, "dev_nrmse_d1": 1.2395, "dev_nrmse_d3": 3.6781, "dev_nrmse_d5": 6.0307, "dev_nrmse_d10": 11.8916, "skill1_u": -12.4402, "skill1_v": -11.7756, "skill1_T": -9.7874, "skill1_q": -12.7779, "skill1_Phi": 0.0, "skill1_t2m": 0.0, "skill1_sp": 0.0, "skill1_tcwv": 0.0, "skill1_msl": 0.0, "skill_mean": -66.7437, "seconds": 0.2}
+{"round": 1, "version": "v001", "generator": "rules", "terms": 16, "proposed": 0, "accepted": 0, "retracted": 3, "dev_nrmse_d1": 0.3888, "dev_nrmse_d3": 0.6266, "dev_nrmse_d5": 0.6754, "dev_nrmse_d10": 0.711, "skill1_u": 0.119, "skill1_v": 0.1522, "skill1_T": 0.1363, "skill1_q": 0.0889, "skill1_Phi": 0.0, "skill1_t2m": 0.0, "skill1_sp": 0.0, "skill1_tcwv": 0.0, "skill1_msl": 0.0, "skill_mean": 0.0238, "seconds": 0.3}
+{"round": 2, "version": "v002", "generator": "rules", "terms": 82, "proposed": 1405, "accepted": 66, "retracted": 0, "dev_nrmse_d1": 0.3205, "dev_nrmse_d3": 0.4985, "dev_nrmse_d5": 0.5227, "dev_nrmse_d10": 0.5367, "skill1_u": 0.3152, "skill1_v": 0.4702, "skill1_T": 0.3681, "skill1_q": 0.3256, "skill1_Phi": 0.4259, "skill1_t2m": 0.2636, "skill1_sp": 0.3455, "skill1_tcwv": 0.3664, "skill1_msl": 0.3457, "skill_mean": 0.3785, "seconds": 17.9}

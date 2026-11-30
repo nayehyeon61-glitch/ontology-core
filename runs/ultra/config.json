@@ -1,0 +1,29 @@
+{
+ "data": "data/era5_5p625",
+ "out": "runs/ultra",
+ "cache": null,
+ "generator": "ultra",
+ "rounds": 5,
+ "k": 12,
+ "delta": 0.002,
+ "seed": 0,
+ "train": [
+  2012,
+  2013,
+  2014,
+  2015
+ ],
+ "dev": 2016,
+ "no_validation": false,
+ "python": "3.13.18",
+ "numpy": "2.5.5",
+ "cpu": "x86_64",
+ "cores": 4,
+ "grid": [
+  32,
+  64
+ ],
+ "channels": 64,
+ "train_days": 1450,
+ "dev_days": 356
+}
