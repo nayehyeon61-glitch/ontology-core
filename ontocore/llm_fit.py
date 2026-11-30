@@ -96,7 +96,8 @@ class Shared:
         _, _, d, s = normalized(self.ev.tr[eq][j], idx)
         Z = self.Z[eq][idx]
         ct = np.stack([Z @ R[j, sl] for sl in slot_of(eq)])
-        return ct * s[:, None] / d
+        # a term that vanishes at a level (the hydrostatic integral at the lowest one) has no coefficient there
+        return np.where(d > 1e-140, ct * s[:, None] / d, 0.0)
 
     def coefs(self, S):
         return {eq: [self.coef_one(eq, S[eq], j) for j in range(NL)] for eq in S}

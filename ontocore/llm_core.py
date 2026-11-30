@@ -219,4 +219,5 @@ class Readout:
     def coef(self, eq, G, idx, Z):
         _, _, d, s = normalized(G, idx)
         ct = np.stack([Z @ self.R[sl] for sl in slot_of(eq)])  # (Lc, k) dimensionless
-        return ct * s[:, None] / d
+        # a term that vanishes at a level (the hydrostatic integral at the lowest one) has no coefficient there
+        return np.where(d > 1e-140, ct * s[:, None] / d, 0.0)

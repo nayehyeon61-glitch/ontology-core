@@ -5,13 +5,14 @@ The idea is from the LLM-supported ontology and knowledge-graph pipeline of Komm
 first, the ontology is built to answer them, and a version is judged by whether it does. Here the questions are
 fixed and every version the learning commits must still answer them (a gate next to the type, dimension, parity
 and evidence checks). A question belongs to a layer: "pso" for every ontology with the PSO layers, "theory" for
-the ones that also hold the textbook layer.
+the ones that also hold the textbook layer, "dynamics" for the ones that hold a transition (what is moved in time
+and how the change reaches the other properties).
 
     problems, answers = check(o)        # problems: questions the version cannot answer as required
 """
 from rdflib import RDF
 
-from . import pso, theory
+from . import dynamics, pso, theory
 from .onto import TC, Onto
 
 PREFIX = f"""PREFIX tc: <{TC}>
@@ -78,6 +79,34 @@ QUESTIONS = {
     "CQ14": ("theory", "Which symbols may only be positive (so that a diffusion coefficient built from them is)?",
              "SELECT ?symbol WHERE { ?symbol tc:sign \"positive\" }",
              lambda o, r: None if len(r) >= 10 else "sign information is missing"),
+    "CQ15": ("dynamics", "Which property is moved in time by its own law, by which law, and where is that stated?",
+             "SELECT ?transition ?property ?law ?source WHERE { ?transition a tc:Transition ; tc:moves ?property ; "
+             "tc:followsLaw ?law ; tc:statedIn ?source }",
+             lambda o, r: None if len(r) >= 1 else "no transition names what it moves and by which law"),
+    "CQ16": ("dynamics", "Can the step of the transition be repeated (Courant number below the bound of the solver)?",
+             "SELECT ?transition ?courant ?bound WHERE { ?transition a tc:Transition ; tc:courantNumber ?courant ; "
+             "tc:stableBelow ?bound }",
+             lambda o, r: None if r and all(float(x[1]) < float(x[2]) for x in r) else
+             "the step of the transition cannot be repeated"),
+    "CQ17": ("dynamics", "Through which relations does a change of the stream function reach the temperature?",
+             "SELECT ?first ?through ?second WHERE { ?first a tc:BalanceRelation ; tc:fromProperty tc:prop_psi ; "
+             "tc:toProperty ?through . ?second a tc:BalanceRelation ; tc:fromProperty ?through ; "
+             "tc:toProperty tc:prop_T }",
+             lambda o, r: None if len(r) >= 1 else "the change of the flow does not reach the temperature"),
+    "CQ18": ("dynamics", "The flow of which levels carries the vorticity of 500 hPa?",
+             "SELECT ?level WHERE { ?p tc:steers tc:prop_psi_500 ; tc:level ?level }",
+             lambda o, r: None if len(r) >= 1 else "no level carries the vorticity of 500 hPa"),
+    "CQ19": ("dynamics", "How long does each level take to return to its seasonal state, and what is its "
+                         "deformation length?",
+             "SELECT ?level ?days ?km WHERE { ?p tc:levelOf tc:prop_psi ; tc:level ?level ; "
+             "tc:relaxationTimeDays ?days ; tc:deformationLengthKm ?km }",
+             lambda o, r: None if len(r) == len(dynamics.LEVELS) else "a level has no time scale or length"),
+    "CQ20": ("dynamics", "Which properties of the state does the transition not reach?",
+             "SELECT DISTINCT ?property WHERE { ?q a tc:PrognosticVariable ; pso:isAbout ?property . "
+             "?property a pso:PhysicalProperty . FILTER NOT EXISTS { ?r a tc:BalanceRelation ; "
+             "tc:toProperty ?property } }",
+             lambda o, r: None if {str(x[0]).split("#prop_")[1] for x in r} == {"q", "tcwv"} else
+             "the properties the transition does not reach are not the moisture ones"),
 }
 
 
@@ -91,6 +120,8 @@ def check(o: Onto):
     layers = {"pso"} if pso.is_extended(o) else set()
     if theory.is_theory(o):
         layers.add("theory")
+    if dynamics.is_dynamic(o):
+        layers.add("dynamics")
     problems, answers = [], {}
     for qid, (layer, question, _, need) in QUESTIONS.items():
         if layer not in layers:
@@ -110,7 +141,7 @@ def report(o: Onto, limit=3):
         return s.split("#")[1] if "#" in s else s
     out = ["| id | question | answers | first answers |", "|---|---|---|---|"]
     for qid, (layer, question, _, _) in QUESTIONS.items():
-        if layer == "theory" and not theory.is_theory(o):
+        if (layer == "theory" and not theory.is_theory(o)) or (layer == "dynamics" and not dynamics.is_dynamic(o)):
             continue
         rows = sorted(ask(o, qid), key=lambda r: [str(x) for x in r])
         first = "; ".join(" / ".join(short(x) for x in r) for r in rows[:limit])

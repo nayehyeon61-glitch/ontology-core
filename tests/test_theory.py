@@ -117,7 +117,7 @@ def test_text_for_the_llm_is_part_of_the_stored_graph():
 def test_competency_questions_are_answered():
     o = _onto()
     problems, answers = competency.check(o)
-    assert problems == [] and len(answers) == len(competency.QUESTIONS)
+    assert problems == [] and len(answers) == sum(q[0] != "dynamics" for q in competency.QUESTIONS.values())
     assert answers["CQ04"] == 33 and answers["CQ05"] == 2 and answers["CQ11"] == 46
     p2, a2 = competency.check(pso.extend(Onto.v000()))
     assert p2 == [] and "CQ09" not in a2
