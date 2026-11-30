@@ -1,0 +1,35 @@
+
+== u: 226 candidates, 4 hypotheses; retrieved passages
+   20.2.5 Vorticity and divergence equations | The vorticity and divergence equations can be derived from the equations of motion | (20.2.21) and (20.2.22). Vorticity 
+   22.2.3 Constraint on the vertical integral of the pressure gradient | The pressure gradient force in the σ-coordinate is written by multiplying (22.1.12) | by ps /g
+   17.1 Latitudinal distributions of zonal wind, meridional wind, surface height, |  and absolute vorticity given by an axisymmetric shallow-water model using |  Rayle
+
+== v: 198 candidates, 4 hypotheses; retrieved passages
+   20.2.5 Vorticity and divergence equations | The vorticity and divergence equations can be derived from the equations of motion | (20.2.21) and (20.2.22). Vorticity 
+   22.2.3 Constraint on the vertical integral of the pressure gradient | The pressure gradient force in the σ-coordinate is written by multiplying (22.1.12) | by ps /g
+    2    |  θ0 ∂ ∂2 (0) 1 ∂ f (0)2 ∂ (0) |  = + 2 π + ρs 2 π |  f (0) ∂x2 ∂y ρs ∂z N ∂z |  +f (0) + βy, (3.2.34) | where N 2 = g/θ0 (∂θs /∂z) is redeﬁned here. |  Since t
+
+== T: 273 candidates, 1 hypotheses; retrieved passages
+   20.2.4 The thermodynamic equation | The thermodynamic equation (20.2.14) can be rewritten using T  and Φ , which are | the deviations of temperature and geopotent
+   where the equation of entropy is used instead of the thermodynamic equation | (20.2.6): s is speciﬁc entropy. We use σ-coordinates when the vertical coordi- | nate 
+   We obtain the same expression as (8.2.48) by assuming RLv0T  1 in the parentheses | in the denominator of (8.2.51). |  Up to now, we have described changes in the 
+
+== Phi: 272 candidates, 4 hypotheses; retrieved passages
+   where |  f ≡ 2Ω sin ϕ (2.2.23) | is the Coriolis parameter. The velocity components u and v in geostrophic balance | are called geostrophic winds or geostrophic ﬂows.
+   2.2 Geostrophic balance and thermal wind balance | Let us assume that the eﬀect of rotation is large in the equation of motion (2.1.1) | and that the Coriolis term 
+   3.2.2 Synoptic-scale quasi-geostrophic equations . . . . . . . . . . 60 |  3.2.3 Planetary-scale quasi-geostrophic equations . . . . . . . . . 64 |  3.3 Primitive e
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 2791.56it/s]
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+{"eq": "u", "prefix": "A ontology", "prefix_tokens": 14329, "candidates": 226, "hypothesis_ranks": [13, 28, 47, 88], "in_top_k": 0, "mean_reciprocal_rank": 0.03631939868641996, "median_rank": 37.5, "z_of_hypotheses": 0.9895524133818366}
+{"eq": "u", "prefix": "B + retrieved", "prefix_tokens": 16263, "candidates": 226, "hypothesis_ranks": [106, 165, 176, 216], "in_top_k": 0, "mean_reciprocal_rank": 0.006451504034051203, "median_rank": 170.5, "z_of_hypotheses": -0.7379065103954388}
+{"eq": "u", "prefix": "C + unrelated", "prefix_tokens": 15575, "candidates": 226, "hypothesis_ranks": [82, 158, 177, 192], "in_top_k": 0, "mean_reciprocal_rank": 0.007345571680681943, "median_rank": 167.5, "z_of_hypotheses": -0.5259777883759842}
+{"eq": "v", "prefix": "A ontology", "prefix_tokens": 14329, "candidates": 198, "hypothesis_ranks": [43, 47, 56, 65], "in_top_k": 0, "mean_reciprocal_rank": 0.01944354198498187, "median_rank": 51.5, "z_of_hypotheses": 0.6860966248202258}
+{"eq": "v", "prefix": "B + retrieved", "prefix_tokens": 16315, "candidates": 198, "hypothesis_ranks": [80, 142, 162, 185], "in_top_k": 0, "mean_reciprocal_rank": 0.007780124608176252, "median_rank": 152.0, "z_of_hypotheses": -0.6580868010733342}
+{"eq": "v", "prefix": "C + unrelated", "prefix_tokens": 15346, "candidates": 198, "hypothesis_ranks": [86, 123, 152, 194], "in_top_k": 0, "mean_reciprocal_rank": 0.007872893705308996, "median_rank": 137.5, "z_of_hypotheses": -0.6912520900255181}
+{"eq": "T", "prefix": "A ontology", "prefix_tokens": 14329, "candidates": 273, "hypothesis_ranks": [34], "in_top_k": 0, "mean_reciprocal_rank": 0.029411764705882353, "median_rank": 34.0, "z_of_hypotheses": 1.2880263814040398}
+{"eq": "T", "prefix": "B + retrieved", "prefix_tokens": 15888, "candidates": 273, "hypothesis_ranks": [134], "in_top_k": 0, "mean_reciprocal_rank": 0.007462686567164179, "median_rank": 134.0, "z_of_hypotheses": -0.034457107661617976}
+{"eq": "T", "prefix": "C + unrelated", "prefix_tokens": 15200, "candidates": 273, "hypothesis_ranks": [119], "in_top_k": 0, "mean_reciprocal_rank": 0.008403361344537815, "median_rank": 119.0, "z_of_hypotheses": 0.13879667639023605}
+{"eq": "Phi", "prefix": "A ontology", "prefix_tokens": 14329, "candidates": 272, "hypothesis_ranks": [2, 5, 12, 75], "in_top_k": 3, "mean_reciprocal_rank": 0.19916666666666666, "median_rank": 8.5, "z_of_hypotheses": 1.8657691967615706}
+{"eq": "Phi", "prefix": "B + retrieved", "prefix_tokens": 15667, "candidates": 272, "hypothesis_ranks": [1, 2, 10, 215], "in_top_k": 3, "mean_reciprocal_rank": 0.40116279069767447, "median_rank": 6.0, "z_of_hypotheses": 1.6288237583654215}
+{"eq": "Phi", "prefix": "C + unrelated", "prefix_tokens": 15430, "candidates": 272, "hypothesis_ranks": [1, 2, 10, 224], "in_top_k": 3, "mean_reciprocal_rank": 0.4011160714285715, "median_rank": 6.0, "z_of_hypotheses": 1.5361319747703135}
+maxrss GB 12.027604

@@ -1,0 +1,244 @@
+{
+ "rows": [
+  {
+   "eq": "u",
+   "prefix": "A ontology",
+   "prefix_tokens": 14329,
+   "candidates": 226,
+   "hypothesis_ranks": [
+    13,
+    28,
+    47,
+    88
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.03631939868641996,
+   "median_rank": 37.5,
+   "z_of_hypotheses": 0.9895524133818366
+  },
+  {
+   "eq": "u",
+   "prefix": "B + retrieved",
+   "prefix_tokens": 16263,
+   "candidates": 226,
+   "hypothesis_ranks": [
+    106,
+    165,
+    176,
+    216
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.006451504034051203,
+   "median_rank": 170.5,
+   "z_of_hypotheses": -0.7379065103954388
+  },
+  {
+   "eq": "u",
+   "prefix": "C + unrelated",
+   "prefix_tokens": 15575,
+   "candidates": 226,
+   "hypothesis_ranks": [
+    82,
+    158,
+    177,
+    192
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.007345571680681943,
+   "median_rank": 167.5,
+   "z_of_hypotheses": -0.5259777883759842
+  },
+  {
+   "eq": "v",
+   "prefix": "A ontology",
+   "prefix_tokens": 14329,
+   "candidates": 198,
+   "hypothesis_ranks": [
+    43,
+    47,
+    56,
+    65
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.01944354198498187,
+   "median_rank": 51.5,
+   "z_of_hypotheses": 0.6860966248202258
+  },
+  {
+   "eq": "v",
+   "prefix": "B + retrieved",
+   "prefix_tokens": 16315,
+   "candidates": 198,
+   "hypothesis_ranks": [
+    80,
+    142,
+    162,
+    185
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.007780124608176252,
+   "median_rank": 152.0,
+   "z_of_hypotheses": -0.6580868010733342
+  },
+  {
+   "eq": "v",
+   "prefix": "C + unrelated",
+   "prefix_tokens": 15346,
+   "candidates": 198,
+   "hypothesis_ranks": [
+    86,
+    123,
+    152,
+    194
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.007872893705308996,
+   "median_rank": 137.5,
+   "z_of_hypotheses": -0.6912520900255181
+  },
+  {
+   "eq": "T",
+   "prefix": "A ontology",
+   "prefix_tokens": 14329,
+   "candidates": 273,
+   "hypothesis_ranks": [
+    34
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.029411764705882353,
+   "median_rank": 34.0,
+   "z_of_hypotheses": 1.2880263814040398
+  },
+  {
+   "eq": "T",
+   "prefix": "B + retrieved",
+   "prefix_tokens": 15888,
+   "candidates": 273,
+   "hypothesis_ranks": [
+    134
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.007462686567164179,
+   "median_rank": 134.0,
+   "z_of_hypotheses": -0.034457107661617976
+  },
+  {
+   "eq": "T",
+   "prefix": "C + unrelated",
+   "prefix_tokens": 15200,
+   "candidates": 273,
+   "hypothesis_ranks": [
+    119
+   ],
+   "in_top_k": 0,
+   "mean_reciprocal_rank": 0.008403361344537815,
+   "median_rank": 119.0,
+   "z_of_hypotheses": 0.13879667639023605
+  },
+  {
+   "eq": "Phi",
+   "prefix": "A ontology",
+   "prefix_tokens": 14329,
+   "candidates": 272,
+   "hypothesis_ranks": [
+    2,
+    5,
+    12,
+    75
+   ],
+   "in_top_k": 3,
+   "mean_reciprocal_rank": 0.19916666666666666,
+   "median_rank": 8.5,
+   "z_of_hypotheses": 1.8657691967615706
+  },
+  {
+   "eq": "Phi",
+   "prefix": "B + retrieved",
+   "prefix_tokens": 15667,
+   "candidates": 272,
+   "hypothesis_ranks": [
+    1,
+    2,
+    10,
+    215
+   ],
+   "in_top_k": 3,
+   "mean_reciprocal_rank": 0.40116279069767447,
+   "median_rank": 6.0,
+   "z_of_hypotheses": 1.6288237583654215
+  },
+  {
+   "eq": "Phi",
+   "prefix": "C + unrelated",
+   "prefix_tokens": 15430,
+   "candidates": 272,
+   "hypothesis_ranks": [
+    1,
+    2,
+    10,
+    224
+   ],
+   "in_top_k": 3,
+   "mean_reciprocal_rank": 0.4011160714285715,
+   "median_rank": 6.0,
+   "z_of_hypotheses": 1.5361319747703135
+  }
+ ],
+ "passages": {
+  "u": {
+   "retrieved": [
+    "20.2.5 Vorticity and divergence equations\nThe vorticity and divergence equations can be derived from the equations of motion\n(20.2.21) and (20.2.22). Vorticity \u03b6 and divergence D are related to the stream-\nfunction \u03c8 and the velocity potential \u03c7, respectively, as\n vH = k \u00d7 \u2207\u03c3 \u03c8 + \u2207\u03c3 \u03c7, (20.2.34)\n \u03b6 = k \u00b7 \u2207\u03c3 \u00d7 vH = \u22072\u03c3 \u03c8, (20.2.35)\n D = \u2207\u03c3 \u00b7 vH = \u22072\u03c3 \u03c7. (20.2.36)\nThese are written in spherical coordinates using U , V , and \u03bc as\n 1 \u2212 \u03bc2 \u2202 \u03c8 1 \u2202\u03c7\n U = \u2212 + , (20.2.37)\n R \u2202\u03bc R \u2202\u03bb\n 1 \u2202 \u03c8 1 \u2212 \u03bc2 \u2202 \u03c7\n V = + , (20.2.38)\n R \u2202\u03bb R \u2202\u03bc\n 1 \u2202V 1 \u2202U\n \u03b6 = \u2212 , (20.2.39)\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\n 1 \u2202U 1 \u2202V\n D = + . (20.2.40)\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\n Noting (20.2.39), we obtain the vorticity equation by\n \u0002 \u0003\n Eq. (20.2.21)\n Vorticity equation = k \u00b7 \u2207\u03c3 \u00d7 \u03bc\n .\n Eq. (20.2.22)\nUsing the relation\n \u0010 \u0007 \u0011\n 1 \u2202 1 \u2202V 2 \u2202V 2 2\n \u2212U \u2212 (1 \u2212 \u03bc )V \u2212 \u03bc(U + V )\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R(1 \u2212 \u03bc2 ) \u2202\u03bb \u2202\u03bc\n \u0010 \u0007 \u0011\n 1 \u2202 1 \u2202U 2 \u2202U\n \u2212 \u2212U \u2212 (1 \u2212 \u03bc )V\n R \u2202\u03bc R(1 \u2212 \u03bc2 ) \u2202\u03bb \u2202\u03bc\n \u0007\n 1 \u2202 1 \u2202\n = \u2212 (U \u03b6) + (V \u03b6) = \u2212 \u2207\u03bc\u03c3 \u00b7 (\u03b6VH ),\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\nwe \ufb01nd that the vorticity equation is written as\n \u0007\n \u2202\u03b6 1 \u2202 1 \u2202\n = \u2212 2\n A+ B , (20.2.41)\n \u2202t R(1 \u2212 \u03bc ) \u2202\u03bb R \u2202\u03bc\nwhere\n \u2202V Rd T \u0002 \u2202\u03c0\n A = (\u03b6 + 2\u03a9\u03bc)U + \u03c3\u0307 + (1 \u2212 \u03bc2 ) \u2212 F\u03d5 cos \u03d5, (20.2.42)\n \u2202\u03c3 R \u2202\u03bc\n \u2202U Rd T \u0002 \u2202 \u03c0\n B = (\u03b6 + 2\u03a9\u03bc)V \u2212 \u03c3\u0307 \u2212 + F\u03bb cos \u03d5. (20.2.43)\n \u2202\u03c3 R \u2202\u03bb\nIf we rewrite the Coriolis term as\n \u2212\u2207\u03bc\u03c3 \u00b7 (2\u03a9\u03bcVH ) = \u22122\u03a9 (\u03bc\u2207\u03bc\u03c3 \u00b7 VH + VH \u00b7 \u2207\u03bc\u03c3 \u03bc)\n \u0002 \u0003\n V\n = \u22122\u03a9 \u03bcD + , (20.2.44)\n R\n\fSec. 20.2] Basic equations 527",
+    "22.2.3 Constraint on the vertical integral of the pressure gradient\nThe pressure gradient force in the \u03c3-coordinate is written by multiplying (22.1.12)\nby ps /g:\n \u0002 \u0003\n ps ps \u03c3 \u2202\u03a6\n \u2212 \u2207z p = \u2212\u2207\u03c3 \u03a6 + \u2207\u03c3 ps\n g\u03c1 g ps \u2202\u03c3\n \u0007\n 1 \u2202 (\u03a6\u03c3)\n = \u2212 \u2207\u03c3 (ps \u03a6) \u2212 \u2207\u03c3 ps . (22.2.22)\n g \u2202\u03c3\nFrom this relation, we can choose the discretized form of the pressure gradient as\n \u0002 \u0003 \u0007\n ps 1 1\n \u2212 \u2207z p = \u2212 \u2207\u03c3 (ps \u03a6k )\n g \u03c1 k g\n 1 \b\n \u2212 \u03a6\u0302k\u2212 12 \u03c3\u0302k\u2212 12 \u2212 \u03a6\u0302k+ 12 \u03c3\u0302k+ 12 \u2207\u03c3 ps . (22.2.23)\n \u0394\u03c3k\nThus, the corresponding form of the vertical integral of the pressure gradient,\n(22.1.13), is given by\n \u0010 \u0007 \u0011\n 1 \b\n K\n 1\n \u2212 \u2207\u03c3 (ps \u03a6k ) \u2212 \u03a6\u0302k\u2212 12 \u03c3\u0302k\u2212 12 \u2212 \u03a6\u0302k+ 12 \u03c3\u0302k+ 12 \u2207\u03c3 ps \u0394\u03c3k\n g \u0394\u03c3k\n k=1\n \u0005K \u0006\n 1\n = \u2212 \u2207\u03c3 (ps \u03a6k )\u0394\u03c3k \u2212 \u03a6\u0302 12 \u2207\u03c3 ps\n g\n k=1\n \u0012 \u0005K \u0006 \u001e\n 1\n = \u2212 \u2207\u03c3 ps (\u03a6k \u2212 \u03a6\u0302 12 )\u0394\u03c3k + ps \u2207\u03c3 \u03a6\u0302 12 . (22.2.24)\n g\n k=1",
+    "17.1 Latitudinal distributions of zonal wind, meridional wind, surface height,\n and absolute vorticity given by an axisymmetric shallow-water model using\n Rayleigh friction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 449\n17.2 Dependence of zonal wind on the di\ufb00usion coe\ufb03cient given by an axisym-\n metric shallow-water model with di\ufb00usion-type friction . . . . . . . . . . . . . . . . . 450\n17.3 Observed latitudinal pro\ufb01les of zonal winds at 200 hPa . . . . . . . . . . . . . . . . . 450\n17.4 Distributions of zonal winds and re\ufb02ectivity . . . . . . . . . . . . . . . . . . . . . . . . . . . . 459\n17.5 Change in pseudo-angular momentum and total change in zonal winds . . 462\n17.6 Latitudinal distributions of zonal winds, absolute vorticity, and gradient\n of absolute vorticity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 464\n17.7 Variance power spectra of wind and potential temperature near the\n tropopause from aircraft data . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 468\n17.8 Energy spectrum of two-dimensional turbulence on a sphere . . . . . . . . . . . . 469\n17.9 Zonal-mean angular momentum of two-dimensional turbulence on a sphere 469\n17.10 Streamfunctions for the two-dimensional turbulence experiment on a\n sphere . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 470"
+   ],
+   "control": [
+    "cos \u03d5 \u03b6 \u00022\n A \u2261 . (17.3.32)\n \u03b2\u0302 2\nThe quantity \u2212A is called pseudo-angular momentum and (17.3.31) is called the\nconservation of pseudo-angular momentum. This equation is similar to the exact\nequation of the nonlinear system (17.3.14). If there is no basic zonal \ufb02ow uB = 0,\nsince \u03b2\u0302 = 2\u03a9 cos \u03d5/R from (17.3.21), this equation agrees with the exact solution\nup to second-order terms.\n In the case that frictional forces vanish F\u03bb = F\u03b6 = 0, (17.3.31) can be solved as\nu(2) cos \u03d5 + A = const. (17.3.33)\n\fSec. 17.3] Midlatitude circulations 455",
+    "We can formulate an energy balance model of a moist atmosphere using the\nwater budget. The zonal and vertical average of the energy equation of a moist\natmosphere (9.6.12) gives\n \u2202 1 \u2202\n C T\u0303 + (cos \u03d5 \u000f\u03c1v\u03c3\u0010)\n \u2202t R cos \u03d5 \u2202\u03d5\n = \u2212(FTradl + FTrads ) + (FBradl + FBrads + F sh ) + LPr , (13.5.6)\nwhere we have used the same approximation as in Section 13.1 and the relation\n\u000f\u03c1Cp Qm \u0010 = \u2212L \u000fSq \u0010 = LPr , (13.5.7)\n\fSec. 13.5] Water budget 367\nwhich is given from (9.6.10) and (13.5.4). An alternative form of the energy bal-\nance model is given by using moist enthalpy. Summing up (13.5.6) and (13.5.2)\nmultiplied by L, we obtain\n \u2202 1 \u2202\n \u000f\u03c1(Cp T + Lq)\u0010 + (cos \u03d5 \u000f\u03c1v(\u03c3 + Lq)\u0010)\n \u2202t R cos \u03d5 \u2202\u03d5\n = \u2212(FTradl + FTrads ) + (FBradl + FBrads + F sh ) + LEv , (13.5.8)\nwhere Cp T + Lq is moist enthalpy and \u03c3 + Lq is moist static energy. This equation\ncorresponds to the zonal and vertical average of (9.6.8).\n The \ufb01rst form of the energy balance model (13.5.6) can be written using di\ufb00usion-\ntype energy transport and the assumptions that are used to derive (13.3.20) as\n \u0002 \u0003\n \u2202 1 1 1 \u2202 \u2202\n T\u0303 = \u2212 (T\u0303 \u2212 T\u0303R ) + cos \u03d5 T\u0303 + Q\u0303m , (13.5.9)\n \u2202t \u03c4R \u03c4D cos \u03d5 \u2202\u03d5 \u2202\u03d5\nwhere\n \u000f\u03c1Cp Qm \u0010 LPr\n Q\u0303m \u2261 = (13.5.10)\n \u000f\u03c1Cp \u0010 C",
+    "The remaining variables, Rn+1 , W n+1 , and P n+1 , are solved by implicit calculation\nof the three equations (24.3.24), (24.3.27), and (24.3.32). They are formally solved\nfor the (n + 1)-th step:\n \u0002 \u0003\n \u2202 W n+1\n Rn+1 = Rn + \u0394t \u2212 + GnR , (24.3.38)\n \u2202z\n \u0002 \u0003\n \u2202 P n+1\n W n+1 = W n + \u0394t \u2212 \u2212 Rn+1 g + GnW , (24.3.39)\n \u2202z\n \u0007\n \u2202 Rd n+1 Rd n\n P n+1 = P n + \u0394t \u2212 (c2s W n+1 ) \u2212 W g\u0303 + G , (24.3.40)\n \u2202z Cv Cv E\nwhere\n \u0002 \u0003n+1\n \u2202U \u2202V\n GnR = \u2212 + . (24.3.41)\n \u2202x \u2202y\nSubstituting Rn+1 and P n+1 of (24.3.38) and (24.3.40) into (24.3.39), we obtain a\n\f618 Nonhydrostatic modeling [Ch. 24\nHelmholtz equation for W n+1 :\n \u0007 \u0002 \u0003\n \u22022 \u2202 Rd \u2202 W n+1\n \u2212 2 \u0394t2 c2s W n+1 \u2212 \u0394t2 g\u0303W n+1 + \u0394t2 g + W n+1\n \u2202z \u2202z Cv \u2202z\n \u0002 \u0003\n \u2202 Rd\n = W n + \u0394tGnW \u2212 \u0394t P n + \u0394t GnE \u2212 \u0394tg (Rn + \u0394tGnR ) .\n \u2202z Cv\n (24.3.42)"
+   ]
+  },
+  "v": {
+   "retrieved": [
+    "20.2.5 Vorticity and divergence equations\nThe vorticity and divergence equations can be derived from the equations of motion\n(20.2.21) and (20.2.22). Vorticity \u03b6 and divergence D are related to the stream-\nfunction \u03c8 and the velocity potential \u03c7, respectively, as\n vH = k \u00d7 \u2207\u03c3 \u03c8 + \u2207\u03c3 \u03c7, (20.2.34)\n \u03b6 = k \u00b7 \u2207\u03c3 \u00d7 vH = \u22072\u03c3 \u03c8, (20.2.35)\n D = \u2207\u03c3 \u00b7 vH = \u22072\u03c3 \u03c7. (20.2.36)\nThese are written in spherical coordinates using U , V , and \u03bc as\n 1 \u2212 \u03bc2 \u2202 \u03c8 1 \u2202\u03c7\n U = \u2212 + , (20.2.37)\n R \u2202\u03bc R \u2202\u03bb\n 1 \u2202 \u03c8 1 \u2212 \u03bc2 \u2202 \u03c7\n V = + , (20.2.38)\n R \u2202\u03bb R \u2202\u03bc\n 1 \u2202V 1 \u2202U\n \u03b6 = \u2212 , (20.2.39)\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\n 1 \u2202U 1 \u2202V\n D = + . (20.2.40)\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\n Noting (20.2.39), we obtain the vorticity equation by\n \u0002 \u0003\n Eq. (20.2.21)\n Vorticity equation = k \u00b7 \u2207\u03c3 \u00d7 \u03bc\n .\n Eq. (20.2.22)\nUsing the relation\n \u0010 \u0007 \u0011\n 1 \u2202 1 \u2202V 2 \u2202V 2 2\n \u2212U \u2212 (1 \u2212 \u03bc )V \u2212 \u03bc(U + V )\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R(1 \u2212 \u03bc2 ) \u2202\u03bb \u2202\u03bc\n \u0010 \u0007 \u0011\n 1 \u2202 1 \u2202U 2 \u2202U\n \u2212 \u2212U \u2212 (1 \u2212 \u03bc )V\n R \u2202\u03bc R(1 \u2212 \u03bc2 ) \u2202\u03bb \u2202\u03bc\n \u0007\n 1 \u2202 1 \u2202\n = \u2212 (U \u03b6) + (V \u03b6) = \u2212 \u2207\u03bc\u03c3 \u00b7 (\u03b6VH ),\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\nwe \ufb01nd that the vorticity equation is written as\n \u0007\n \u2202\u03b6 1 \u2202 1 \u2202\n = \u2212 2\n A+ B , (20.2.41)\n \u2202t R(1 \u2212 \u03bc ) \u2202\u03bb R \u2202\u03bc\nwhere\n \u2202V Rd T \u0002 \u2202\u03c0\n A = (\u03b6 + 2\u03a9\u03bc)U + \u03c3\u0307 + (1 \u2212 \u03bc2 ) \u2212 F\u03d5 cos \u03d5, (20.2.42)\n \u2202\u03c3 R \u2202\u03bc\n \u2202U Rd T \u0002 \u2202 \u03c0\n B = (\u03b6 + 2\u03a9\u03bc)V \u2212 \u03c3\u0307 \u2212 + F\u03bb cos \u03d5. (20.2.43)\n \u2202\u03c3 R \u2202\u03bb\nIf we rewrite the Coriolis term as\n \u2212\u2207\u03bc\u03c3 \u00b7 (2\u03a9\u03bcVH ) = \u22122\u03a9 (\u03bc\u2207\u03bc\u03c3 \u00b7 VH + VH \u00b7 \u2207\u03bc\u03c3 \u03bc)\n \u0002 \u0003\n V\n = \u22122\u03a9 \u03bcD + , (20.2.44)\n R\n\fSec. 20.2] Basic equations 527",
+    "22.2.3 Constraint on the vertical integral of the pressure gradient\nThe pressure gradient force in the \u03c3-coordinate is written by multiplying (22.1.12)\nby ps /g:\n \u0002 \u0003\n ps ps \u03c3 \u2202\u03a6\n \u2212 \u2207z p = \u2212\u2207\u03c3 \u03a6 + \u2207\u03c3 ps\n g\u03c1 g ps \u2202\u03c3\n \u0007\n 1 \u2202 (\u03a6\u03c3)\n = \u2212 \u2207\u03c3 (ps \u03a6) \u2212 \u2207\u03c3 ps . (22.2.22)\n g \u2202\u03c3\nFrom this relation, we can choose the discretized form of the pressure gradient as\n \u0002 \u0003 \u0007\n ps 1 1\n \u2212 \u2207z p = \u2212 \u2207\u03c3 (ps \u03a6k )\n g \u03c1 k g\n 1 \b\n \u2212 \u03a6\u0302k\u2212 12 \u03c3\u0302k\u2212 12 \u2212 \u03a6\u0302k+ 12 \u03c3\u0302k+ 12 \u2207\u03c3 ps . (22.2.23)\n \u0394\u03c3k\nThus, the corresponding form of the vertical integral of the pressure gradient,\n(22.1.13), is given by\n \u0010 \u0007 \u0011\n 1 \b\n K\n 1\n \u2212 \u2207\u03c3 (ps \u03a6k ) \u2212 \u03a6\u0302k\u2212 12 \u03c3\u0302k\u2212 12 \u2212 \u03a6\u0302k+ 12 \u03c3\u0302k+ 12 \u2207\u03c3 ps \u0394\u03c3k\n g \u0394\u03c3k\n k=1\n \u0005K \u0006\n 1\n = \u2212 \u2207\u03c3 (ps \u03a6k )\u0394\u03c3k \u2212 \u03a6\u0302 12 \u2207\u03c3 ps\n g\n k=1\n \u0012 \u0005K \u0006 \u001e\n 1\n = \u2212 \u2207\u03c3 ps (\u03a6k \u2212 \u03a6\u0302 12 )\u0394\u03c3k + ps \u2207\u03c3 \u03a6\u0302 12 . (22.2.24)\n g\n k=1",
+    "\u0007\u0002 2 \u0003 \u0002 \u0003\n \u03b80 \u2202 \u22022 (0) 1 \u2202 f (0)2 \u2202 (0)\n = + 2 \u03c0 + \u03c1s 2 \u03c0\n f (0) \u2202x2 \u2202y \u03c1s \u2202z N \u2202z\n +f (0) + \u03b2y, (3.2.34)\nwhere N 2 = g/\u03b80 (\u2202\u03b8s /\u2202z) is rede\ufb01ned here.\n Since the geostrophic winds u(0) and v (0) are non-divergent (3.2.20), the stream-\nfunction \u03c8 can be introduced as\n \u2202\u03c8 \u2202\u03c8\n u(0) = \u2212 , v (0) = . (3.2.35)\n \u2202y \u2202x\nFrom comparison between (3.2.17), (3.2.18) and (3.2.35), we have\n f (0) \u03b80 (0) \u2202 \u03c8\n \u03c0 (0) = \u03c8, \u03b8(0) = \u2212 f . (3.2.36)\n \u03b80 g \u2202z\nEq. (3.2.32) can be written by using \u03c8 as\n \u0002 \u0003 \u0007\u0002 2 \u0003\n d(0) \u2202 \u2202\u03c8 \u2202 \u2202\u03c8 \u2202 \u2202 \u22022\n \u03a0g = \u2212 + + \u03c8\n dt \u2202t \u2202y \u2202x \u2202x \u2202y \u2202x2 \u2202y 2\n \u0002 \u0003\n 1 \u2202 f (0)2 \u2202\n + \u03c1s 2 \u03c8 + f (0) + \u03b2y = 0, (3.2.37)\n \u03c1s \u2202z N \u2202z\nwhere from (3.2.34)\n \u0002 2 \u0003 \u0002 \u0003\n \u2202 \u22022 1 \u2202 f (0)2 \u2202\n \u03a0g = + \u03c8 + \u03c1 s \u03c8 + f (0) + \u03b2y, (3.2.38)\n \u2202x2 \u2202y 2 \u03c1s \u2202z N 2 \u2202z\n d(0) \u2202 \u2202\u03c8 \u2202 \u2202\u03c8 \u2202\n = \u2212 + . (3.2.39)\n dt \u2202t \u2202y \u2202x \u2202x \u2202y\n\f64 Approximations of equations [Ch. 3\nThe thermodynamic equation (3.2.28) is also expressed by \u03c8 using (3.2.36) as"
+   ],
+   "control": [
+    "18 Midlatitude circulations 474\n 18.1 Meridional circulation . . . . . . . . . . . . . . . . . . . . . . . . . . 474\n 18.1.1 Eulerian mean circulation . . . . . . . . . . . . . . . . . . . 474\n 18.1.2 Angular momentum balance between the Hadley cell and\n the Ferrel cell . . . . . . . . . . . . . . . . . . . . . . . . . . 477\n 18.1.3 Transformed Eulerian mean circulation . . . . . . . . . . . . 481\n 18.1.4 Isentropic mean circulation . . . . . . . . . . . . . . . . . . . 483\n 18.2 Meridional thermal structure . . . . . . . . . . . . . . . . . . . . . . 488\n 18.2.1 Stability of a zonal symmetric state . . . . . . . . . . . . . . 488\n 18.2.2 Baroclinic adjustment . . . . . . . . . . . . . . . . . . . . . 490\n 18.2.3 Tropopause height . . . . . . . . . . . . . . . . . . . . . . . 492\n 18.3 Life cycle experiments of extratropical cyclones . . . . . . . . . . . 495\n References and suggested reading . . . . . . . . . . . . . . . . . . . . . . . 503\n\f Contents xi",
+    "is introduced. In particular, vorticity in the inertial frame is called absolute vorticity.\nSince A and C are a material surface and a material curve, respectively, both the\nshapes of A and C change with time as \ufb02uid moves.\n The time derivative of circulation is calculated as\n \u0004 \u0004 \u0004\n d\u0393a d d d\n = v a \u00b7 dx = v a \u00b7 dx + v a \u00b7 dx\n dt dt dt dt\n \u0004 \u0004 \u0004\n d d\n = v a \u00b7 dx + v a \u00b7 dv a = v a \u00b7 dx. (1.3.10)\n dt dt\n d\nSubstituting the equation of motion (1.2.19) into dt v a , we have the equation of\ncirculation\n \u0013 \u0013\n d\u0393a \u2207p\n = \u2212 \u00b7 dx + f \u00b7 dx, (1.3.11)\n dt C \u03c1 C\nwhich is referred to as the circulation theorem.\n In a similar way, we de\ufb01ne circulation and vorticity in the rotating frame by\n \u0013 \u0004\n \u0393r \u2261 v r \u00b7 dx = \u03c9 r \u00b7 n dA, (1.3.12)\n C A\n \u03c9r \u2261 \u2207 \u00d7 vr . (1.3.13)\nVorticity in the rotating frame \u03c9r is called relative vorticity. Relative vorticity is\nrelated to absolute vorticity as\n \u03c9a = \u2207 \u00d7 va = \u2207 \u00d7 (v r + \u03a9 \u00d7 x)\n = \u2207 \u00d7 v r + \u2207 \u00d7 (\u03a9 \u00d7 x) = \u03c9r + 2\u03a9. (1.3.14)\nThen, the relation between circulation in the inertial frame \u0393a and circulation in\nthe rotating frame \u0393r is given as\n \u0004\n \u0393 a = \u0393r + 2\u03a9 \u00b7 n dA. (1.3.15)\n A",
+    "15.9 Changes in temperature, speci\ufb01c humidity, and moist static energy along\n the circulation path of moist convection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 410\n15.10 A simple cumulus model with the mixed layer, and the structures of temp-\n erature, speci\ufb01c humidity, and moist static energy . . . . . . . . . . . . . . . . . . . . . . 416"
+   ]
+  },
+  "T": {
+   "retrieved": [
+    "20.2.4 The thermodynamic equation\nThe thermodynamic equation (20.2.14) can be rewritten using T \u0002 and \u03a6\u0002 , which are\nthe deviations of temperature and geopotential from horizontally uniform values T\nand \u03a6, respectively: T = T + T \u0002 and \u03a6 = \u03a6 + \u03a6\u0002 . Here, T and \u03a6 are not necessarily\nhorizontally mean values, but can be appropriately chosen. Thus, (20.2.14) can be\nwritten as\n \u0002 \u0003\n \u2202T \u2202T \u03c3\u0307 \u2202 \u03c3\u0307\n = \u2212VH \u00b7 \u2207\u03c3 T \u2212 \u03c3\u0307\n \u03bc\n + \u03baT \u2212 \u2212D +Q\n \u2202t \u2202\u03c3 \u03c3 \u2202\u03c3\n \u0002 \u0003\n \u0002 \u0002 \u2202 \u03c3\u0307\n = \u2212\u2207\u03c3 \u00b7 (VH T ) + T D + \u03c3\u0307\u03b3 \u2212 \u03baT D +\n \u03bc\n + Q, (20.2.29)\n \u2202\u03c3\nwhere \u03b3 is static stability de\ufb01ned by\n T \u2202T \u2202 (T \u03c3 \u2212\u03ba )\n \u03b3 \u2261 \u03ba \u2212 = \u2212 \u03c3\u03ba . (20.2.30)\n \u03c3 \u2202\u03c3 \u2202\u03c3\nSince the potential temperature is written as\n \u0002 \u0003\u03ba \u0002 \u0003\u03ba\n p0 p0\n \u03b8 = T = T \u03c3 \u2212\u03ba , (20.2.31)\n p ps\nthe Brunt-Va\u0308isa\u0308la\u0308 frequency N is related to static stability \u03b3 as\n \u2202 ln \u03b8 \u2202 \u03c3 \u2202 ln \u03b8 g2\u03c3\n N2 \u2261 g = g = \u03b3, (20.2.32)\n \u2202z \u2202z \u2202\u03c3 Rd T 2\nwhere hydrostatic balance (20.2.12) is used.\n Using (20.2.24), the thermodynamic equation (20.2.29) can be rewritten as\n \u0002 \u0003\n \u2202T \u0002 \u0002 \u2202\u03c0\n = \u2212\u2207\u03c3 \u00b7 (VH T ) + T D + \u03c3\u0307\u03b3 + \u03baT\n \u03bc\n + VH \u00b7 \u2207\u03c3 \u03c0 + Q.\n \u03bc\n \u2202t \u2202t\n (20.2.33)\n\f526 Basic equations of hydrostatic general circulation models [Ch. 20",
+    "where the equation of entropy is used instead of the thermodynamic equation\n(20.2.6): s is speci\ufb01c entropy. We use \u03c3-coordinates when the vertical coordi-\nnate is de\ufb01ned as \u03c3 = p/ps , where ps is surface pressure. We also de\ufb01ne \u03c0 = ln ps .\nThe boundary conditions are \u03c3\u0307 = 0 at \u03c3 = 0 (the top of the atmosphere) and \u03c3\u0307 = 0\nat \u03c3 = 1 (the surface). The tendency of surface pressure \u2202\u2202t\u03c0 and vertical velocity\n\u03c3\u0307 can be given by integrating (22.1.3). Noting (20.2.25), we have\u2020\n \u0004 1 \u0004 1\n \u2202\u03c0\n = \u2212 v H \u00b7 \u2207\u03c3 \u03c0 d\u03c3 \u2212 \u2207\u03c3 \u00b7 v H d\u03c3. (22.1.5)\n \u2202t 0 0\nFrom (20.2.28), we have\n \u0004 \u03c3\n \u2202\u03c0\n \u03c3\u0307 = \u2212\u03c3 \u2212 (\u2207\u03c3 \u00b7 v H + v H \u00b7 \u2207\u03c3 \u03c0)d\u03c3. (22.1.6)\n \u2202t 0\nWe also de\ufb01ne the tendency of pressure by\n \u0002 \u0003\n dp \u2202 ps\n \u03c9 \u2261 = ps \u03c3\u0307 + \u03c3 p\u02d9s = ps \u03c3\u0307 + \u03c3 + v H \u00b7 \u2207\u03c3 ps , (22.1.7)\n dt \u2202t\nwhich is vertical velocity in the \u03c3-coordinate.",
+    "We obtain the same expression as (8.2.48) by assuming RLv0T \b 1 in the parentheses\nin the denominator of (8.2.51).\n Up to now, we have described changes in the thermodynamic state of an air par-\ncel under the adiabatic process. These thermodynamic changes can be used as ver-\ntical distributions of thermodynamic functions if the atmosphere has an isentropic\nvertical structure. In this case, the atmosphere is neutrally stable as described in\nSection 2.3.\n In the case that the atmosphere is strati\ufb01ed isentropically and that the total\namount of water is uniform with phase equilibrium, in\ufb01nitesimal di\ufb00erence between\nthe thermodynamic quantities at two adjacent levels is written as\n ds = 0, dnd = 0, d(nv + nc ) = 0, \u03bcv = \u03bcc . (8.2.52)\nUsing the thermodynamic relation and the hydrostatic balance\n 1\n dh = T ds + dp + \u03bck dnk , (8.2.53)\n \u03c1\n k\n 1\n 0 = \u2212 dp \u2212 d\u03a6, (8.2.54)\n \u03c1\nand (8.2.52), we have\n d\u03c3 \u2261 d(h + \u03a6) = 0, (8.2.55)\nwhere\n \u03c3 \u2261 h + \u03a6, (8.2.56)\nis static energy; (8.2.55) means that static energy is uniform in a saturated homo-\ngeneously mixed isentropic atmosphere. Using the expression of enthalpy (8.2.41)\nand geopotential \u03a6 = gz, static energy is written as\n \u03c3 = Cpd T + L0 qv + gz = \u03c3d + L0 qv , (8.2.57)\n \u03c3d \u2261 Cpd T + gz, (8.2.58)\n\u03c3d is called dry static energy, and (8.2.57) is speci\ufb01cally called moist static energy.\nThe temperature lapse rate is given by\n \u0002 \u0003\n \u2202T \u2202T \u2202p\n = = \u2212 \u03c1g\u03b3m . (8.2.59)\n \u2202z \u2202p s,n \u2202z\nIf the air is unsaturated, from (8.1.120), the lapse rate becomes that of the dry\nadiabat:\n \u2202T g\n = \u2212 , (8.2.60)\n \u2202z Cp\n\f References and suggested reading 261"
+   ],
+   "control": [
+    "Latitude\nTime [days]\n Change in u cos \u03d5 [m/s]\nLatitude\nFigure 17.5: Left: change in pseudo-angular momentum A. The contour interval is 0.25 m s\u22121 .\nRight: total change in zonal winds. Solid: \u03bd = 104 m2 s\u22121 , and dashed: \u03bd = 105 m2 s\u22121 .\n Reprinted from Held and Hoskins (1985) by permission of Elsevier (copyright, 2003).\nAs an example, we consider the case in which barotropic adjustment occurs\nin the latitude band \u03d51 < \u03d5 < \u03d52 . We refer to zonal wind distribution after\nthe adjustment as uadj , and that of absolute vorticity as \u03b6adj . For a barotropic\nadjustment state, we have\n\u2202 \u03b6adj\n = 0. (17.3.80)\n \u2202\u03d5\nIt is required that zonal winds be continuous at the two latitudes \u03d51 and \u03d52 ,\nuadj = u, while vorticity does not need to be continuous. From (17.3.78) and\n\u03b6adj = const., the zonal wind distribution is expressed as\nuadj cos \u03d5 = \u2212\u03b6adj R sin \u03d5 + \u03a9R sin2 \u03d5 + C, (17.3.81)\n\fSec. 17.4] Turbulence on a sphere 463",
+    "1 \u2202 D \u2202 T\u0303\n Catm + Cocean = cos \u03d5 . (13.3.9)\n R cos \u03d5 \u2202\u03d5 R \u2202\u03d5\nThe value of the di\ufb00usion coe\ufb03cient D is determined such that the resultant lati-\ntudinal temperature di\ufb00erence gets close to that of the real atmosphere. Using this\nwith (13.2.8), (13.2.9), and (13.3.5), the energy balance (13.1.11) is rewritten as\n1 \u2202 D \u2202 T\u0303\n B(T\u0303 \u2212 T\u0303R ) = cos \u03d5 . (13.3.10)\n R cos \u03d5 \u2202\u03d5 R \u2202\u03d5\nIf B and D are constant and f (\u03d5) is expressed by the Legendre function as (13.2.6),\nwe can analytically solve this equation for latitudinal distribution T\u0303 (\u03d5). In general,\nan n-th order Legendre function Pn satis\ufb01es\u2020\n \u0002 \u0003\n 1 \u2202 \u2202 Pn (\u03d5)\n cos \u03d5 = \u2212n(n + 1)Pn (\u03d5). (13.3.11)\n cos \u03d5 \u2202\u03d5 \u2202\u03d5\n \u2020 The characteristics of Legendre functions are summarized in Section 21.8.\n\fSec. 13.3] Latitudinal temperature di\ufb00erence 361",
+    "where \u2207h is the horizontal gradient operator, i\u0302 and j\u0302 are unit vectors in the lon-\ngitudinal and latitudinal directions, respectively; and k\u0302 is an outward unit vector\nin the vertical direction. \u03d5 and \u03bb are latitude and longitude, respectively. A vec-\ntor u is decomposed of uz (= u \u00b7 k\u0302) and uh (= u \u2212 k\u0302uz ), and u\u03bb and u\u03d5 are the\nlongitudinal and latitudinal components, respectively. z is the vertical coordinate,\nde\ufb01ned by z \u2261 r \u2212 r0 , where r0 is the Earth\u2019s radius. We do not consider an ellip-\nsoid of the Earth\u2019s shape, and assume that the radius at the sea level is constant;\n\fSec. 26.2] The basic equations 665"
+   ]
+  },
+  "Phi": {
+   "retrieved": [
+    "where\n f \u2261 2\u03a9 sin \u03d5 (2.2.23)\nis the Coriolis parameter. The velocity components u and v in geostrophic balance\nare called geostrophic winds or geostrophic \ufb02ows. Furthermore, if \u03a9U/g \u0005 1 is\nsatis\ufb01ed, the balance in the vertical component (2.2.14) is reduced to hydrostatic\nbalance (2.1.4). In this case, the right-hand side of (2.2.16), for instance, can be\nrewritten as\n \u0002 \u22121 \u0003\n \u2202 \u03c1\u22121 \u2202 p \u2202 \u03c1\u22121 \u2202 p \u2202\u03c1 \u2202p\n \u2212 =\n \u2202\u03d5 \u2202z \u2202z \u2202\u03d5 \u2202\u03d5 p \u2202z\n \u0002 \u0003 \u0002 \u0003\n \u2202 ln \u03c1 \u2202 ln T\n = g = \u2212g , (2.2.24)\n \u2202\u03d5 p \u2202\u03d5 p\nwhere we used the equation of state p = \u03c1Rd T and the general formula:\n \u0002 \u0003 \u0002 \u0003\n \u2202A \u2202B \u2202A \u2202B \u2202(A, B) \u2202A \u2202B \u2202A \u2202B\n \u2212 = = = \u2212\n \u2202y \u2202z \u2202z \u2202y \u2202(y, z) \u2202y B \u2202z \u2202z B \u2202y\n \u0002 \u0003 \u0002 \u0003\n \u2202B \u2202A \u2202B \u2202A\n = \u2212 = . (2.2.25)\n \u2202y A \u2202z \u2202z A \u2202y\nThus, we can rewrite thermal wind balance (2.2.16) and (2.2.17) as\n \u0002 \u0003\n \u2202u g \u2202 ln T\n \u2212f = , (2.2.26)\n \u2202z R \u2202\u03d5 p\n \u0002 \u0003\n \u2202v g \u2202 ln T\n \u2212f = \u2212 . (2.2.27)\n \u2202z R cos \u03d5 \u2202\u03bb p\nThese equations imply that if temperature has a gradient on a constant pressure\nsurface (isobaric surface), the horizontal velocity component normal to the temp-\nerature gradient has a shear in the vertical direction. This is the original idea\nbehind the name of the thermal wind.",
+    "2.2 Geostrophic balance and thermal wind balance\nLet us assume that the e\ufb00ect of rotation is large in the equation of motion (2.1.1)\nand that the Coriolis term in the second term on the left-hand side is balanced by\nthe \ufb01rst and second terms on the right-hand side:\n 1\n 2\u03a9 \u00d7 v = \u2212 \u2207p \u2212 \u2207\u03a6, (2.2.1)\n \u03c1\nwhich is called the geostrophic balance. Applying the rotation operator to this gives\n 1\n 0 = 2\u03a9 \u00b7 \u2207v \u2212 2\u03a9(\u2207 \u00b7 v) \u2212 \u2207 \u00d7 \u2207p. (2.2.2)\n \u03c1\nIn the case that the \ufb02ow is non-divergent \u2207 \u00b7 v = 0, (2.2.2) reduces to\n 1\n 0 = 2\u03a9 \u00b7 \u2207v \u2212 \u2207 \u00d7 \u2207p, (2.2.3)\n \u03c1\nwhich is called the thermal wind balance.\n Eq. (2.2.2) can also be given from the balance of the vorticity equation in the\nrotating frame. In (1.3.27)\n d\u03c9 r\n = (\u03c9 r + 2\u03a9) \u00b7 \u2207v \u2212 (\u03c9 r + 2\u03a9)(\u2207 \u00b7 v)\n dt\n 1\n \u2212\u2207 \u00d7 \u2207p + \u2207 \u00d7 f , (2.2.4)\n \u03c1\n\fSec. 2.2] Geostrophic balance and thermal wind balance 37",
+    "3.2.2 Synoptic-scale quasi-geostrophic equations . . . . . . . . . . 60\n 3.2.3 Planetary-scale quasi-geostrophic equations . . . . . . . . . 64\n 3.3 Primitive equations . . . . . . . . . . . . . . . . . . . . . . . . . . . 65\n 3.3.1 The equations in spherical coordinates . . . . . . . . . . . . 65\n 3.3.2 Transformation of the vertical coordinate . . . . . . . . . . . 67\n 3.3.3 Pressure coordinates . . . . . . . . . . . . . . . . . . . . . . 70\n 3.3.4 Sigma coordinates . . . . . . . . . . . . . . . . . . . . . . . . 71\n 3.3.5 Isentropic coordinates . . . . . . . . . . . . . . . . . . . . . . 73\n 3.4 Shallow-water equations . . . . . . . . . . . . . . . . . . . . . . . . 76\n 3.5 Appendix: Derivation of a generalized pressure gradient . . . . . . 78\n References and suggested reading . . . . . . . . . . . . . . . . . . . . . . . 79"
+   ],
+   "control": [
+    "20.2.2 Alternative forms of the equations of motion\nThe velocity components in the longitude-latitude coordinates vH = (u, v) are not\ncontinuous at the poles. Hence, it is convenient to de\ufb01ne the following nonsingular\nform of velocity components by multiplying by cos \u03d5:\n U = u cos \u03d5, V = v cos \u03d5. (20.2.16)\nWe de\ufb01ne VH = (U, V ). Since U and V become zero at the poles, singularity at\nthe poles is avoided.\n We replace the latitudinal coordinate with \u03bc = sin \u03d5. In this case, the gradient\non a \u03c3-surface is de\ufb01ned by\n \u0002 \u0003\n 1 1 \u2202 1 \u2202\n \u2207\u03c3 \u2261\n \u03bc\n \u2207\u03c3 = , . (20.2.17)\n cos \u03d5 R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\nUsing this, we have the following forms of derivatives for a scalar quantity A:\n vH \u00b7 \u2207\u03c3 A = VH \u00b7 \u2207\u03bc\u03c3 A, (20.2.18)\n 1 \u2202 1 \u2202\n \u2207\u03c3 \u00b7 (vH A) = (uA) + (vA cos \u03d5)\n R cos \u03d5 \u2202\u03bb R cos \u03d5 \u2202\u03d5\n 1 \u2202 1 \u2202\n = (U A) + (V A)\n R(1 \u2212 \u03bc2 ) \u2202\u03bb R \u2202\u03bc\n = \u2207\u03bc\u03c3 \u00b7 (VH A). (20.2.19)\n\f524 Basic equations of hydrostatic general circulation models [Ch. 20",
+    "Pressure [hPa]\nAltitude [km]\nPressure [hPa]\nAltitude [km]\n pure radiative equil.\n dry adiabatic adj.\n 6.5K/km adj.\nTemperature [K] Temperature [K]\nFigure 14.8: Vertical distributions of the temperature and heating rate in radiative equilibrium\nand in radiative-convective equilibrium. Left: temperature distributions of radiative equilib-\nrium (dashed), radiative-convective equilibrium with a dry adiabatic lapse rate (dotted), and\nradiative-convective equilibrium with a critical lapse rate of 6.5 K km\u22121 (solid). Right: the rate\nof temperature change due to radiation for radiative-convective equilibrium. Heating rates due\nto gas components, CO2 , H2 O, and O3 , for longwave radiation (L) and shortwave radiation (S)\nare shown. After Manabe and Strickler (1964). (c)American Meteorological Society. Used with\n permission.",
+    "17.3.1 Momentum balance of barotropic \ufb02ow\nIn a nondivergent system, divergence de\ufb01ned by (17.1.7) equals zero:\n 1 \u2202u 1 \u2202 (v cos \u03d5)\n \u03b4 = + = 0. (17.3.1)\n R cos \u03d5 \u2202\u03bb R cos \u03d5 \u2202\u03d5\nIn this case, the velocity potential \u03c7 can be set as a constant from (17.1.7). Thus,\nfrom (17.1.9) and (17.1.10), velocity components are expressed using the stream-\nfunction:\n 1 \u2202\u03c8 1 \u2202\u03c8\n u = \u2212 , v = . (17.3.2)\n R \u2202\u03d5 R cos \u03d5 \u2202\u03bb\nThe relation between vorticity and the streamfunction is given by (17.1.6):\n 1 \u2202v 1 \u2202 (u cos \u03d5)\n \u03b6 = \u2212 = \u22072H \u03c8, (17.3.3)\n R cos \u03d5 \u2202\u03bb R cos \u03d5 \u2202\u03d5\nand the vorticity equation (17.1.13) is written as\n \u2202\u03b6 u \u2202\u03b6 v \u2202\u03b6 2\u03a9 cos \u03d5\n + + + v = F\u03b6 . (17.3.4)\n \u2202t R cos \u03d5 \u2202\u03bb R \u2202\u03d5 R\nThis equation can be rewritten using the streamfunction as\n \u2202 2 1 \u2202 \u03c8 \u2202 \u22072H \u03c8 1 \u2202 \u03c8 \u2202 \u22072H \u03c8 2\u03a9 \u2202 \u03c8\n \u2207H \u03c8 \u2212 2 + 2 . + 2 = F\u03b6 .\n \u2202t R cos \u03d5 \u2202\u03d5 \u2202\u03bb R cos \u03d5 \u2202\u03bb \u2202\u03d5 R \u2202\u03bb\n (17.3.5)"
+   ]
+  }
+ },
+ "query": {
+  "u": "equation of motion zonal wind momentum Coriolis pressure gradient vorticity equation stream function",
+  "v": "equation of motion meridional wind momentum Coriolis pressure gradient vorticity equation stream function",
+  "T": "thermodynamic equation temperature tendency static stability vertical velocity potential temperature",
+  "Phi": "geopotential hydrostatic balance pressure coordinates geostrophic balance vertical velocity"
+ },
+ "model": "onto-llama"
+}
