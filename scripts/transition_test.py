@@ -99,6 +99,8 @@ def main():
     ap.add_argument("--learned", default=None, help="core.pt of scripts/train_transition.py, or an ontology (.ttl) "
                                                     "with the dynamics layer: the transition with learned "
                                                     "numbers instead of the fixed one")
+    ap.add_argument("--ens", type=int, default=1, help="with --learned: members of the ensemble whose mean is scored")
+    ap.add_argument("--eps", type=float, default=0.2, help="size of the perturbations of the members")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     log = lambda s: print(s, flush=True)  # noqa: E731
@@ -121,7 +123,7 @@ def main():
             core = dynamics.core_of(Onto.load(a.learned), g)
         else:
             core = TL.load(a.learned, data)
-        vort, best = TL.Learned(core, data, a.batch), -1.0
+        vort, best = TL.Learned(core, data, a.batch, a.ens, a.eps), -1.0
     for mu in ([] if a.learned else a.mu_km):
         vort = T.Vorticity(g, mu, a.nu4, a.sub)
         log(f"dev {DEV}: mu {mu:.0f} km, Courant number of the substep {vort.courant():.2f}")
@@ -150,7 +152,7 @@ def main():
     nr = {name: [float((np.sqrt(np.maximum(e[l], 0.0)) / data.std).mean()) for l in range(NL)]
           for name, e in rows.items()}
     json.dump({"mu_km": best, "nu4": a.nu4, "substeps_per_day": a.sub, "courant": vort.courant(), "dev_choice": choice,
-               "learned": a.learned,
+               "learned": a.learned, "ensemble": {"members": a.ens, "eps": a.eps},
                "train_days": len(tr), "test_ics": len(test), "onto": a.onto, "rmse": table, "nrmse": nr,
                "weights": {k: v.tolist() for k, v in B.items()}},
               open(os.path.join(a.out, "transition_test.json"), "w"), indent=1)

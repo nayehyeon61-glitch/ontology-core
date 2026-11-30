@@ -93,3 +93,33 @@ def test_learnable_core_leaves_the_climatology_alone_and_has_gradients():
         assert p.grad is not None and torch.isfinite(p.grad).all() and float(p.grad.abs().max()) > 0
     d = core.describe()
     assert np.allclose(d["deformation_length_km"], 2000.0, rtol=1e-3) and np.allclose(d["relaxation_time_days"], 30.0, rtol=1e-3)
+
+
+def test_coupling_between_levels_inverts_and_reduces_to_separate_levels():
+    torch = pytest.importorskip("torch")
+    from ontocore import transition_learn as TL
+    g, x = _state(B=2)
+    u, v = torch.as_tensor(x[:, C.lev("u")]), torch.as_tensor(x[:, C.lev("v")])
+    stab = TL.stability(TL.standard_temperature())
+    assert stab.shape == (C.NLEV - 1,) and np.all(stab > 0) and 1e-6 < stab[6] < 5e-6  # 500-600 hPa
+    core = TL.Core(g, couple=0.5)
+    zeta = core.polar(core.vorticity(u, v))
+    with torch.no_grad():
+        mu2 = core.mu2()
+        G, mode_mu2, E = core.vertical(mu2)
+        assert float(G.sum(1).abs().max()) < 1e-6 * float(G.abs().max())  # a flow without shear is not stretched
+        assert float(mode_mu2.min()) >= 0 and np.allclose((E @ E.T).numpy(), np.eye(C.NLEV), atol=1e-5)
+        psi = core.inverse(zeta)
+        q = core.q_of(zeta, psi, mu2, G)
+        back = core.psi_of(q, mu2, G, mode_mu2, E)
+        assert float((back - psi).abs().max()) < 2e-3 * float(psi.abs().max())
+        # a coupling factor near zero gives the forecast of separate levels
+        weak, plain = TL.Core(g, couple=1e-6), TL.Core(g)
+        zc = zeta[:1, None].repeat(1, 2, 1, 1, 1)
+        a, b = weak(zeta[1:], zc, [1])[1], plain(zeta[1:], zc, [1])[1]
+        assert float((a - b).abs().max()) < 1e-3 * float(b.abs().max())
+    zc = zeta[:1, None].repeat(1, 2, 1, 1, 1)
+    out = core(zeta[1:], zc, [1])[1]
+    (out ** 2).mean().backward()
+    assert core.raw_k.grad is not None and torch.isfinite(core.raw_k.grad).all() and float(core.raw_k.grad.abs().max()) > 0
+    assert "stretching_factor" in core.describe() and len(core.describe()["mode_deformation_km"]) == C.NLEV

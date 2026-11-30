@@ -1,9 +1,14 @@
 """Learn the numbers of the transition from the error of the composed forecast (ontocore.transition_learn).
 
 For a batch of days the stream function is moved 1, 2, ... days ahead, each day from the state the day before
-left, and compared with the stream function of ERA5 on those days. The loss is the error relative to persistence,
-averaged over levels and over the days in --leads; its gradient reaches the steering matrix, the deformation
-lengths and the relaxation times through every day of the forecast.
+left, and compared with the stream function of ERA5 on those days. The gradient of the loss reaches the steering
+matrix, the deformation lengths, the relaxation times (and the coupling between levels) through every day of the
+forecast. Two losses:
+
+    mse     the error relative to persistence, averaged over levels and over the days in --leads
+    blend   the part of the true anomaly that the forecast leaves unexplained once it is blended the way the
+            scoring blends it (anomaly of the valid day = b1 * initial anomaly + b2 * forecast anomaly, b fitted
+            in closed form): the transition is not pushed to damp itself at long leads, the blend does that
 
     python scripts/train_transition.py --out runs/transition_learn --epochs 3
 Training years 2012-2015, the dev year 2016 picks the saved state; 2017 is not read.
@@ -40,6 +45,34 @@ def loss_of(core, fields, days, leads, w):
     return torch.stack([v.mean() for v in rel.values()]).mean(), rel
 
 
+def moments(core, fields, days, leads, w):
+    """{lead: (levels, 6)} second moments of the blend: with a0 the initial anomaly, ap the forecast anomaly and
+    at the true one (all from the climatology of the valid day): <a0 a0>, <a0 ap>, <ap ap>, <a0 at>, <ap at>, <at at>."""
+    z0 = fields.zeta(days)
+    zc = fields.clim(days, max(leads))
+    with torch.no_grad():
+        psi0 = core.inverse(z0)
+    psi = core(z0, zc, leads)
+    out = {}
+    for L in leads:
+        with torch.no_grad():
+            pc = core.inverse(zc[:, L])
+            at = core.inverse(fields.zeta(days + L)) - pc
+            a0 = psi0 - pc
+        ap = psi[L] - pc
+        m = lambda x, y: (x.double() * y.double() * w).sum((0, 2, 3))  # noqa: E731  (psi^2 summed: beyond float32)
+        out[L] = torch.stack([m(a0, a0), m(a0, ap), m(ap, ap), m(a0, at), m(ap, at), m(at, at)], -1)
+    return out
+
+
+def unexplained(mom, ridge=1e-6):
+    """(levels,) 1 - R^2 of the two-predictor blend from its moments."""
+    m11, m12, m22, r1, r2, yy = mom.unbind(-1)
+    m11, m22 = m11 * (1 + ridge), m22 * (1 + ridge)
+    det = m11 * m22 - m12 ** 2
+    return 1 - (r1 ** 2 * m22 - 2 * r1 * r2 * m12 + r2 ** 2 * m11) / (det * yy)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/era5_5p625")
@@ -58,6 +91,10 @@ def main():
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0, help="stop after this many steps (quick check)")
     ap.add_argument("--freeze", nargs="*", default=[], choices=["S", "mu", "r"])
+    ap.add_argument("--loss", default="mse", choices=["mse", "blend"])
+    ap.add_argument("--init", default=None, help="core.pt to start from (numbers it does not hold keep their first value)")
+    ap.add_argument("--couple", type=float, default=0.0,
+                    help="first value of the learned factor on the stretching coupling between levels (0: none)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     torch.manual_seed(0)
@@ -65,7 +102,15 @@ def main():
     log = lambda s: print(s, flush=True)  # noqa: E731
     data = LeanData(a.data, TRAIN + [DEV], TRAIN)
     cfg = {"n_sub": a.sub, "nu4": a.nu4, "mu_km": a.mu_km, "relax_days": a.relax_days}
+    if a.couple > 0:  # static stability between levels from the mean temperature profile of the training years
+        Tm = np.array([(data._clim[:, c] * data.grid.w[None]).mean() for c in np.arange(C.NCH)[C.lev("t")]])
+        cfg.update(couple=a.couple, stab=[float(x) for x in TL.stability(Tm)])
+        log("static stability between levels (1e-6 m2 s-2 Pa-2): " + " ".join(f"{x * 1e6:.2f}" for x in cfg["stab"]))
     core = TL.Core(data.grid, **cfg)
+    if a.init:
+        ck = torch.load(a.init, weights_only=False)
+        missing = core.load_state_dict(ck["state"], strict=False)
+        log(f"started from {a.init} (dev {ck.get('dev')}); not in it: {list(missing.missing_keys)}")
     fields = TL.Fields(core, data)
     for name, p in (("S", core.S), ("mu", core.raw_mu2), ("r", core.raw_r)):
         p.requires_grad_(name not in a.freeze)
@@ -82,6 +127,13 @@ def main():
 
     def on_dev():
         with torch.no_grad():
+            if a.loss == "blend":  # moments pooled over the dev days, then one blend per lead and level
+                tot = None
+                for i in range(0, len(dev), 20):
+                    mom = moments(core, fields, dev[i:i + 20], a.leads, w)
+                    tot = mom if tot is None else {L: tot[L] + mom[L] for L in a.leads}
+                per = {L: unexplained(tot[L]).numpy() for L in a.leads}
+                return float(np.mean([v.mean() for v in per.values()])), per
             tot, per = [], {L: [] for L in a.leads}
             for i in range(0, len(dev), 20):
                 l, rel = loss_of(core, fields, dev[i:i + 20], a.leads, w)
@@ -90,9 +142,16 @@ def main():
                     per[L].append(rel[L].numpy() * len(dev[i:i + 20]))
         return sum(tot) / len(dev), {L: (np.sum(v, 0) / len(dev)) for L, v in per.items()}
 
+    def train_loss(days):
+        if a.loss == "blend":
+            mom = moments(core, fields, days, a.leads, w)
+            rel = {L: unexplained(mom[L]) for L in a.leads}
+            return torch.stack([v.mean() for v in rel.values()]).mean(), rel
+        return loss_of(core, fields, days, a.leads, w)
+
     t0 = time.time()
     d0, per0 = on_dev()
-    log(f"start: dev error relative to persistence {d0:.4f} | by lead " +
+    log(f"start: dev {'unexplained part of the blend' if a.loss == 'blend' else 'error relative to persistence'} {d0:.4f} | by lead " +
         " ".join(f"{L}d {per0[L].mean():.3f}" for L in a.leads) + f" | {time.time() - t0:.0f}s")
     hist, best = [{"step": 0, "dev": d0, "by_lead": {L: float(per0[L].mean()) for L in a.leads}}], (d0, 0)
     torch.save({"config": cfg, "state": core.state_dict(), "step": 0, "dev": d0}, os.path.join(a.out, "core.pt"))
@@ -103,7 +162,7 @@ def main():
         days = np.sort(tr[order[k:k + a.batch]])
         k += a.batch
         opt.zero_grad()
-        loss, rel = loss_of(core, fields, days, a.leads, w)
+        loss, rel = train_loss(days)
         if not torch.isfinite(loss):
             log(f"step {step}: loss not finite, batch skipped")
             continue
@@ -126,6 +185,7 @@ def main():
                        "learned": core.describe(), "seconds": time.time() - t0},
                       open(os.path.join(a.out, "train.json"), "w"), indent=1)
         log(msg + f" | {time.time() - t0:.0f}s")
+        del loss, rel  # the graph of this step is freed before the next one is built (half the peak memory)
         if a.limit and step >= a.limit:
             break
     log(f"best dev {best[0]:.4f} at step {best[1]} (start {d0:.4f})")
