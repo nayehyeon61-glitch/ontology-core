@@ -1,0 +1,7 @@
+[   441s] control (no candidate, 40 steps): dev 0.5121 (start 0.5124)
+[   887s] waves      dev 0.5081 gain +0.0040 | ADMITTED: better than the control by 0.0040
+[  1303s] cooling    dev 0.5114 gain +0.0007 | refused: gain 0.0007 below the threshold 0.0010
+[  1303s] admitted entities: ['waves']; classes of layers: none
+[  3620s] together final (waves; classes of layers: none; 120 steps): dev 0.5065, control 0.5117, gain +0.0052 | passes
+[  3620s] ADMITTED into the ontology: waves; classes of layers: none
+[  3620s] GROW_DONE
