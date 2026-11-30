@@ -1,0 +1,4 @@
+runs/transition_couple/core.pt members 1 eps 0: unexplained, all levels 1d 0.116 3d 0.453 5d 0.682 7d 0.797 10d 0.882 | 500 hPa 1d 0.100 3d 0.441 5d 0.715 7d 0.849 10d 0.948 | damped persistence at 500 hPa 1d 0.329 3d 0.816 5d 0.921 7d 0.955 10d 0.981 | 117s
+runs/transition_couple/core.pt members 8 eps 0.3: unexplained, all levels 1d 0.117 3d 0.459 5d 0.685 7d 0.796 10d 0.881 | 500 hPa 1d 0.102 3d 0.450 5d 0.719 7d 0.848 10d 0.946 | damped persistence at 500 hPa 1d 0.329 3d 0.816 5d 0.921 7d 0.955 10d 0.981 | 141s
+runs/transition_couple/core.pt members 8 eps 0.6: unexplained, all levels 1d 0.127 3d 0.491 5d 0.710 7d 0.808 10d 0.884 | 500 hPa 1d 0.114 3d 0.494 5d 0.752 7d 0.865 10d 0.950 | damped persistence at 500 hPa 1d 0.329 3d 0.816 5d 0.921 7d 0.955 10d 0.981 | 132s
+maxrss GB 1.83676
