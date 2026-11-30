@@ -1,0 +1,4 @@
+round,version,generator,terms,proposed,accepted,retracted,dev_nrmse_d1,dev_nrmse_d3,dev_nrmse_d5,dev_nrmse_d10,skill1_u,skill1_v,skill1_T,skill1_q,skill1_Phi,skill1_t2m,skill1_sp,skill1_tcwv,skill1_msl,skill_mean,seconds
+0,v000,rules,19,0,0,0,1.2395,3.6781,6.0307,11.8916,-12.4402,-11.7756,-9.7874,-12.7779,0.0,0.0,0.0,0.0,0.0,-66.7437,0.2
+1,v001,rules,16,0,0,3,0.3888,0.6266,0.6754,0.711,0.119,0.1522,0.1363,0.0889,0.0,0.0,0.0,0.0,0.0,0.0238,0.3
+2,v002,rules,82,1405,66,0,0.3205,0.4985,0.5227,0.5367,0.3152,0.4702,0.3681,0.3256,0.4259,0.2636,0.3455,0.3664,0.3457,0.3785,17.9

@@ -12,6 +12,7 @@ tc:TermShape a sh:NodeShape ; sh:targetClass tc:Term ;
     sh:property [ sh:path tc:status ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:in ( tc:Accepted tc:Candidate tc:Rejected tc:Retracted ) ] ;
     sh:property [ sh:path tc:proposedBy ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path tc:leadCoefficients ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
     sh:property [ sh:path tc:round ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
     sh:property [ sh:path [ sh:inversePath tc:hasTerm ] ; sh:maxCount 1 ] .
 

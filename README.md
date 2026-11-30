@@ -18,11 +18,15 @@ O_t (Turtle, 버전 관리)  →  고정 제안기(규칙 / ULTRA / LLM)  →  �
 | `ontocore/onto.py` | ontology 스키마와 v000 (변수, 연산자, 인자, 항, 방정식; 차원·대칭·모양 공리) |
 | `ontocore/compile.py`, `grid.py` | ontology 항을 격자 위 수치 연산으로 컴파일 (유한차분, ω 진단, 극 필터) |
 | `ontocore/gate.py`, `ontology/shapes.ttl` | 검증 게이트: RDF 왕복, SHACL, OWL disjoint, 타입, 차원, 적도 대칭 |
-| `ontocore/propose.py` | 후보 항 열거(탐색 공간)와 고정 제안기 |
+| `ontocore/propose.py` | 후보 항 열거(탐색 공간)와 고정 제안기 (무작위, 규칙) |
+| `ontocore/ultra_gen.py` | ULTRA 50g 고정 제안기 (ontology → 지식 그래프, CPU) |
 | `ontocore/learn.py` | ERA5 증거(Gram 행렬), 계수 적합, 전진 선택, 철회 |
-| `ontocore/forecast.py` | ontology에서 바로 예측(RK4), RMSE / nRMSE / ACC, 리드별 blend |
+| `ontocore/forecast.py` | ontology에서 바로 예측(리드별 직접 예측, 진단용 RK4 롤아웃), RMSE / nRMSE / ACC |
 | `scripts/fetch_era5.py` | WeatherBench2 공개 ERA5 5.625° 일평균 내려받기 |
 | `scripts/run_onl.py` | 학습 루프: 보정 → 제안 → 게이트 → 버전 커밋 |
+| `scripts/evaluate.py` | 테스트 2017 채점 (persistence, 기후값, 감쇠 대조, ontology 버전들) |
+| `docs/results.md` | **결과: ERA5 4년 학습, 1/3/5/10일** |
+| `runs/` | 실행 기록: 라운드별 ontology 스냅샷, 제안·검증 로그, 지표 |
 | `ontology/v000.ttl` | 원시방정식 tendency core의 ontology (u, v, T, q 방정식 19개 항) |
 | `docs/llm_core_design.md` | LLM이 tendency를 내는 구조의 설계와 인수인계 |
 

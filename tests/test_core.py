@@ -89,7 +89,7 @@ def test_fit_recovers_coefficients():
     y = 2.0 * X[0] - 0.5 * X[2] + 0.01 * r.normal(size=5000)
     M = np.vstack([X, y])
     G = (M @ M.T / 5000)[None]
-    c = learn.fit(G, [0, 1, 2])
+    c = learn.fit(G, [0, 1, 2], 3)
     assert np.allclose(c[0], [2.0, 0.0, -0.5], atol=0.01)
-    acc, _ = learn.select(G, G, [], [0, 1, 2], 0.002)
+    acc, _ = learn.select(G, G, [], [0, 1, 2], 0.002, [3])
     assert sorted(acc) == [0, 2]
