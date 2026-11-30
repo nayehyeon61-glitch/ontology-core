@@ -316,6 +316,18 @@ def store_processes(o: Onto, procs):
     return o
 
 
+def candidate_text(name):
+    """Turtle of a candidate process as it would be written into the ontology, before it has numbers: what a
+    proposer reads (and what the LLM is asked to find likely or not after the ontology)."""
+    label, law, source, uses = PR.CATALOG[name]
+    c = PR.CLASS_OF[name]
+    acts = " , ".join(pso._n(_lev(p)) for p in PR.levels_of(name))
+    return (f'tc:{c} a owl:Class ; rdfs:subClassOf tc:Forcing ; rdfs:label "{PR.CLASSES[c]}" .\n'
+            f'tc:forc_{name} a tc:Forcing , tc:{c} ; rdfs:label "{label}" ; bfo:processProfileOf '
+            f'tc:proc_atmospheric_flow ; tc:followsLaw tc:law_{law} ; tc:addsTo tc:trans_vorticity ; tc:actsOn {acts}'
+            + (f' ; tc:forcedBy tc:{uses}' if uses else "") + (f' ; tc:statedIn "{source}"' if source else "") + " .")
+
+
 def processes(o: Onto):
     """The processes stored in the graph, in the format of Core.describe_processes."""
     g, out = o.g, {}
