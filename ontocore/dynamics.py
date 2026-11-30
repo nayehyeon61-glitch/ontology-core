@@ -107,6 +107,18 @@ def extend(o: Onto, n_sub=DEFAULT["n_sub"], nu4=DEFAULT["nu4"]) -> Onto:
     g.set((t, TC.hyperdiffusion, Literal(float(nu4), datatype=XSD.double)))
     g.set((t, TC.composition, Literal("a forecast for day L is the substep repeated L days long, each substep from "
                                       "the state the one before left; nothing is fitted per lead")))
+    # what ties the levels: potential vorticity with the stretching term, weighted by the static stability
+    law = TC.law_potential_vorticity
+    g.add((law, RDF.type, TC.PhysicalLaw))
+    g.add((law, RDFS.label, Literal(PV_LAW[0])))
+    g.add((law, TC.statedIn, Literal(PV_LAW[1])))
+    g.add((TC.coupledByStretching, TC.underLaw, law))
+    st = TC.prop_static_stability
+    g.add((st, RDF.type, PSO.PhysicalProperty))
+    g.add((st, RDFS.label, Literal(STABILITY[0])))
+    g.add((st, BFO.sDependsOn, TC.obj_atmosphere))
+    g.add((st, TC.relatedByHydrostatics, TC.prop_T))
+    g.add((st, TC.statedIn, Literal(STABILITY[1])))
     # relations that hold at every time and hand the change over
     for name, (label, src, dst, law, source, routine) in BALANCE.items():
         n = TC[f"bal_{name}"]
@@ -135,13 +147,18 @@ RELATIONS = [  # (property, domain, range, super-property)
     (TC.steers, PSO.PhysicalProperty, PSO.PhysicalProperty, PSO.physicallyRelatedTo),
     (TC.fromProperty, TC.BalanceRelation, PSO.PhysicalProperty, None),
     (TC.toProperty, TC.BalanceRelation, PSO.PhysicalProperty, None),
+    (TC.coupledByStretching, PSO.PhysicalProperty, PSO.PhysicalProperty, PSO.physicallyRelatedTo),
 ]
+PV_LAW = ("conservation of quasi-geostrophic potential vorticity", "Satoh eq. 3.2.32, 5.5.100")
+STABILITY = ("static stability between two pressure levels, -(R T / (p theta)) d(theta)/dp", "Satoh eq. 5.5.100")
 
 
-def store(o: Onto, numbers, handover=None, learned=True, threshold=0.1):
+def store(o: Onto, numbers, handover=None, learned=True, threshold=0.1, coupled_from=0.05):
     """Write the numbers of the transition into the graph. numbers: Core.describe(). handover: {variable: {lead:
     [weight per level]}} of the balance relations (the weights of scripts/transition_test.py), optional.
-    A level steers another one (tc:steers) if the weight is at least `threshold` of the largest in its row."""
+    A level steers another one (tc:steers) if the weight is at least `threshold` of the largest in its row.
+    Two neighbouring levels are tc:coupledByStretching if the learned factor on their physical coupling
+    (f0^2 / static stability) is at least `coupled_from`."""
     g, t = o.g, TC.trans_vorticity
     S = np.asarray(numbers["steering"], float)
     g.set((t, TC.steering, Literal(json.dumps([[float(f"{x:.4g}") for x in row] for row in S]))))
@@ -155,6 +172,19 @@ def store(o: Onto, numbers, handover=None, learned=True, threshold=0.1):
         for j, q in enumerate(LEVELS):
             if top > 0 and abs(S[i, j]) >= threshold * top:
                 g.add((_lev(q), TC.steers, n))  # the flow of level q carries the vorticity of level p
+    g.remove((None, TC.coupledByStretching, None))
+    g.remove((t, TC.stretchingFactor, None))
+    g.remove((t, TC.staticStability, None))
+    if numbers.get("stretching_factor"):
+        fac = [float(f"{x:.4g}") for x in numbers["stretching_factor"]]
+        g.set((t, TC.stretchingFactor, Literal(json.dumps(fac))))
+        g.set((t, TC.staticStability, Literal(json.dumps([float(f"{x:.4g}") for x in numbers["static_stability"]]))))
+        g.add((t, TC.followsLaw, TC.law_potential_vorticity))
+        for i, x in enumerate(fac):  # neighbouring levels whose thickness the flow carries
+            if x >= coupled_from:
+                g.add((_lev(LEVELS[i]), TC.coupledByStretching, _lev(LEVELS[i + 1])))
+    else:
+        g.remove((t, TC.followsLaw, TC.law_potential_vorticity))
     if handover is not None:
         g.set((t, TC.handoverWeights, Literal(json.dumps(handover))))
     return o
@@ -168,7 +198,10 @@ def numbers(o: Onto):
             "relaxation_time_days": [float(g.value(_lev(p), TC.relaxationTimeDays)) for p in LEVELS],
             "steering": json.loads(str(g.value(t, TC.steering))),
             "n_sub": int(round(C.DAY / float(g.value(t, TC.substepSeconds)))),
-            "nu4": float(g.value(t, TC.hyperdiffusion))}
+            "nu4": float(g.value(t, TC.hyperdiffusion)),
+            **({"stretching_factor": json.loads(str(g.value(t, TC.stretchingFactor))),
+                "static_stability": json.loads(str(g.value(t, TC.staticStability)))}
+               if (t, TC.stretchingFactor, None) in g else {})}
 
 
 def core_of(o: Onto, grid):
@@ -177,8 +210,11 @@ def core_of(o: Onto, grid):
 
     from . import transition_learn as TL
     n = numbers(o)
-    core = TL.Core(grid, n_sub=n["n_sub"], nu4=n["nu4"])
+    fac = n.get("stretching_factor")
+    core = TL.Core(grid, n_sub=n["n_sub"], nu4=n["nu4"], **({"couple": 1.0, "stab": n["static_stability"]} if fac else {}))
     with torch.no_grad():
+        if fac:
+            core.raw_k.copy_(torch.as_tensor(np.log(np.expm1(np.maximum(np.array(fac), 1e-6))), dtype=torch.float32))
         core.S.copy_(torch.as_tensor(np.asarray(n["steering"], np.float32)))
         mu2 = np.array([1.0 / (x * 1e3) ** 2 / core.lam_scale for x in n["deformation_length_km"]])
         r = np.array([1.0 / x for x in n["relaxation_time_days"]])
@@ -235,6 +271,15 @@ def _section(o: Onto):
                  f'{g.value(n, TC.deformationLengthKm)} ; tc:relaxationTimeDays '
                  f'{g.value(n, TC.relaxationTimeDays)}'
                  + (f' ; tc:steers {objs(n, TC.steers)}' if (n, TC.steers, None) in g else "") + " .")
+    if (t, TC.stretchingFactor, None) in g:
+        L.append(f'tc:law_potential_vorticity a tc:PhysicalLaw ; rdfs:label "{PV_LAW[0]}" ; tc:statedIn "{PV_LAW[1]}" .')
+        L.append(f'tc:prop_static_stability a pso:PhysicalProperty ; rdfs:label "{STABILITY[0]}" ; '
+                 f'tc:relatedByHydrostatics tc:prop_T .')
+        L.append(f'{n_(t)} tc:followsLaw tc:law_potential_vorticity ; tc:stretchingFactor {objs(t, TC.stretchingFactor)} ; '
+                 f'tc:staticStability {objs(t, TC.staticStability)} .')
+        for p in LEVELS:
+            if (_lev(p), TC.coupledByStretching, None) in g:
+                L.append(f'{n_(_lev(p))} tc:coupledByStretching {objs(_lev(p), TC.coupledByStretching)} .')
     for name in BALANCE:
         n = TC[f"bal_{name}"]
         L.append(f'{n_(n)} a tc:BalanceRelation ; rdfs:label "{g.value(n, RDFS.label)}" ; tc:underLaw '

@@ -107,6 +107,11 @@ QUESTIONS = {
              "tc:toProperty ?property } }",
              lambda o, r: None if {str(x[0]).split("#prop_")[1] for x in r} == {"q", "tcwv"} else
              "the properties the transition does not reach are not the moisture ones"),
+    "CQ21": ("dynamics", "Which neighbouring levels are tied by the stretching of the layer between them, and "
+                         "under which law?",
+             "SELECT ?upper ?lower ?law WHERE { ?a tc:coupledByStretching ?b . ?a tc:level ?upper . ?b tc:level ?lower . "
+             "tc:coupledByStretching tc:underLaw ?law }",
+             lambda o, r: None),
 }
 
 

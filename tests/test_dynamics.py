@@ -80,3 +80,27 @@ def test_model_is_built_from_the_graph():
     assert np.allclose(d["deformation_length_km"], num["deformation_length_km"], rtol=1e-3)
     assert np.allclose(d["relaxation_time_days"], num["relaxation_time_days"], rtol=1e-3)
     assert core.n_sub == 12
+
+
+def test_coupling_between_levels_is_stored_and_rebuilt():
+    torch = pytest.importorskip("torch")
+    from ontocore import transition_learn as TL
+    g, _ = _state()
+    core = TL.Core(g, couple=0.4)
+    with torch.no_grad():
+        core.raw_k[3] = -8.0  # one pair of levels practically not coupled
+    o = _onto()
+    assert competency.ask(o, "CQ21") == []
+    dynamics.store(o, core.describe())
+    pairs = sorted((int(r[0]), int(r[1])) for r in competency.ask(o, "CQ21"))
+    assert len(pairs) == C.NLEV - 2 and (250, 300) not in pairs and (500, 600) in pairs
+    assert gate.check_graph(o) == [] and competency.check(o)[0] == [] and dynamics.check(o)[0] == []
+    text = pso.llm_text(o, with_terms=False)
+    assert "tc:coupledByStretching" in text and "Satoh eq. 3.2.32" in text
+    assert [t for t in Graph().parse(data=text, format="turtle") if t not in o.g] == []
+    back = dynamics.core_of(Onto(Graph().parse(data=o.g.serialize(format="turtle"), format="turtle")), g)
+    a, b = core.describe(), back.describe()
+    assert np.allclose(a["stretching_factor"], b["stretching_factor"], rtol=2e-3, atol=1e-5)
+    assert np.allclose(a["mode_deformation_km"], b["mode_deformation_km"], rtol=1e-2)
+    dynamics.store(o, TL.Core(g).describe())  # a transition without coupling again: the relations are taken back
+    assert competency.ask(o, "CQ21") == [] and "stretching_factor" not in dynamics.numbers(o)
