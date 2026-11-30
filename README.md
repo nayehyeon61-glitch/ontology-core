@@ -29,6 +29,11 @@ O_t (Turtle, 버전 관리)  →  고정 제안기(규칙 / ULTRA / LLM)  →  �
 | `runs/` | 실행 기록: 라운드별 ontology 스냅샷, 제안·검증 로그, 지표 |
 | `ontology/v000.ttl` | 원시방정식 tendency core의 ontology (u, v, T, q 방정식 19개 항) |
 | `docs/llm_core_design.md` | LLM이 tendency를 내는 구조의 설계와 인수인계 |
+| `ontocore/transition_learn.py`, `ontocore/dynamics.py` | 학습되는 와도 전이와 ontology의 동역학 층 (`docs/dynamics_design.md`) |
+| `ontocore/processes.py`, `scripts/grow_dynamics.py` | 전이에 붙는 후보 과정(개체)과 gate: 개체, 속성, 클래스를 예보 오차로 학습 (`docs/ontology_learning_design.md`) |
+| `scripts/first_day_budget.py`, `scripts/first_day_local.py` | 첫날 오차의 진단(ontology 형식의 text)과 지역 보정 |
+| `scripts/rank_dynamics_candidates.py`, `scripts/finetune_proposer.py` | LLM이 후보의 순서를 매김, 순위의 LoRA 미세조정 |
+| `docs/results_growth.md` | **결과: 개체, 속성, 클래스의 학습과 단기 보정 (2026-12-01)** |
 
 ## 실험 설정 (이전 4년 실험과 동일)
 
