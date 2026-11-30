@@ -179,13 +179,15 @@ Llama-3.2-1B의 위 2개 층에 rank 8 adapter를 붙여, ontology를 읽고 후
 | **Llama-3.2-1B 기본 모형, 순위만** (`pso_llama_zs`) | PSO | 같음 | 0.3367 | 0.4939 | 0.5146 | 0.5268 |
 | 규칙 제안기 (LLM 없음) | 교재 포함 | | 0.3365 | 0.4913 | 0.5107 | 0.5222 |
 | 무작위 제안 | 교재 포함 | | 0.3396 | 0.5036 | 0.5298 | 0.5477 |
-| **Ontology-Llama, 순위만, 두 번째 판 v002까지** (`theory_onto-llama_zs`) | 교재 포함 | 같음 | 0.3422 | 0.4994 | 0.5215 | 0.5350 |
+| **Ontology-Llama, 순위만** (`theory_onto-llama_zs`) | 교재 포함 | 같음 | 0.3398 | 0.4989 | 0.5210 | 0.5345 |
 
 - `pso_llama_zs`: 1일은 0.3367로 규칙 제안기(0.3391)보다 조금 좋고, 3일부터는 조금 나쁩니다. Z500은 393.6/698.2/750.6/773.9입니다.
-- `theory_onto-llama_zs`: 세 번째 라운드에서 메모리 부족(13.9 GB)으로 중단되었습니다. 교재를 포함한 ontology는 text가
-  12,900토큰을 넘고 조각이 2,105개여서, 항이 43개로 늘어난 판을 다시 읽다가 한도를 넘었습니다. 끝까지 간 v002(보정 1회와
-  제안 1라운드, 항 43개)의 점수가 위의 값이고, 5라운드를 다 돈 다른 실행과 같은 조건이 아닙니다. Z500은 413.9/700.5/750.8/774.3입니다.
-- 이 실행들은 ontology의 항으로 예보 기간마다 직접 예측하는 구조여서 Z500 1일이 390~410입니다. 전이를 날마다 이어 가는
+- `theory_onto-llama_zs`: 보정 1회와 제안 4라운드를 끝까지 돌았습니다(받아들인 항 26, 5, 1, 0개로 항 49개, Z500은
+  384.4/695.2/749.0/773.6). 같은 ontology의 규칙 제안기(0.3365/0.4913/0.5107/0.5222)보다 모든 예보 기간에서 나쁘고, 3일부터는
+  규칙과 무작위 제안의 사이입니다. PSO ontology에서는 Ontology-Llama가 규칙 제안기와 같은 수준이었으므로, 교재 층이 더해진
+  긴 ontology(읽는 text 12,900~15,800토큰)에서는 이 크기의 LLM이 매긴 순위가 규칙보다 못했다는 결과입니다.
+  두 번째 판 v002에서 멈췄을 때의 점수는 0.3422/0.4994/0.5215/0.5350이었습니다(`runs/llm_eval_f`).
+- 이 실행들은 ontology의 항으로 예보 기간마다 직접 예측하는 구조여서 Z500 1일이 380~395입니다. 전이를 날마다 이어 가는
   구조(위의 표, 1일 214)와는 다른 길이고, 그 직접 예측은 섞은 예보의 성분 D로 들어가 있습니다.
 
 ### 교재를 찾아 읽는 시험 (RAG, `runs/rag_test`)
@@ -227,8 +229,10 @@ Kommineni 외(2024)의 방식처럼 교재(Satoh)의 구절을 찾아 ontology �
   이유를 보여 줍니다. 경계가 부드러워 사이의 층이 두 클래스의 수치를 섞어 쓰는 동안은 대조와 같은 0.5363이고, 층마다 한
   클래스로 굳히면 0.5400이 됩니다. 곧 층의 수치는 몇 개의 묶음이 아니라 기압에 따라 매끄럽게 변합니다. 다음 후보는
   끊어진 클래스가 아니라 기압의 함수(매듭 몇 개의 꺾은선)로 쓴 속성이고, 클래스는 그 매듭 사이의 구간이 됩니다.
-- **LLM 실행의 메모리**: 교재를 포함한 ontology는 text가 길어 15.7 GB 안에서 세 번째 라운드를 넘기지 못했습니다.
-  조각 묶음을 1,024토큰에서 384토큰으로 줄여 다시 돌리는 중이고(메모리 8 GB 안팎으로 안정), 더 긴 text는 ontology를 나눠 읽는 방식이 필요합니다.
+- **LLM 실행의 메모리**: 교재를 포함한 ontology의 실행은 15.7 GB 한도에서 두 번 중단되었습니다(조각 묶음 1,024토큰은
+  세 번째 라운드, 384토큰은 다섯 번째 라운드, 두 번 모두 13.9 GB). 해제한 메모리를 시스템에 바로 돌려주는 설정
+  (`MALLOC_MMAP_THRESHOLD_=65536`)으로 새로 시작하자 같은 라운드가 4.6~4.9 GB에서 끝났습니다. 읽은 결과는 저장되어 있어
+  앞 라운드는 다시 읽지 않습니다. 이 설정은 아래 재현 명령에 넣었습니다.
 
 ## 재현
 
@@ -242,5 +246,9 @@ python scripts/first_day_budget.py --core runs/grow1/final/core.pt --out runs/fi
 python scripts/first_day_local.py --core runs/grow1/final/core.pt --out runs/first_day/local_grown.json
 python scripts/rank_dynamics_candidates.py --onto runs/transition_couple_test/ontology_dynamic.ttl \
     --gate runs/grow1/gate.json --diagnosis runs/first_day/budget.json --out runs/grow1/llm_order_diagnosis.json
-python scripts/grow_dynamics.py --base runs/grow1/final/core.pt --out runs/grow2 --candidates waves cooling --layers
+python scripts/grow_dynamics.py --base runs/grow1/final/core.pt --out runs/grow2 --candidates waves cooling --layers \
+    --final-steps 120
+MALLOC_MMAP_THRESHOLD_=65536 MALLOC_ARENA_MAX=2 python scripts/run_llm_core.py --onto theory \
+    --out runs/llm/theory_onto-llama_zs --embed onto-llama --gen zs --pack 384
+python scripts/evaluate.py runs/llm/theory_onto-llama_zs/ontology/final.ttl --out runs/llm_eval_g
 ```

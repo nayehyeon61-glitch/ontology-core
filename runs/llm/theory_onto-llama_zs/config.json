@@ -2,7 +2,7 @@
  "embed": "onto-llama",
  "gen": "zs",
  "onto": "theory",
- "pack": 1024,
+ "pack": 384,
  "out": "runs/llm/theory_onto-llama_zs",
  "cache": "runs/cache_theory",
  "emb_cache": "runs/cache_emb",
