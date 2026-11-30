@@ -1,0 +1,60 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 3017.83it/s]
+[     4s] tuned layers 14..15, 335872 adapter numbers, 102 tokens in the term vocabulary
+[  1238s] frozen | tuned versions, tuned equations: {"lists": 36, "possible": 294, "llm": 81.0, "random": 48.4, "rules": 58.0, "train_gain": 291.0, "llm_share": 0.336, "rules_share": 0.284}
+[  1238s] frozen | tuned versions, new equations: {"lists": 18, "possible": 126, "llm": 22.0, "random": 24.0, "rules": 27.0, "train_gain": 126.0, "llm_share": 0.286, "rules_share": 0.291}
+[  1238s] frozen | new versions, tuned equations: {"lists": 12, "possible": 68, "llm": 18.0, "random": 7.6, "rules": 8.0, "train_gain": 68.0, "llm_share": 0.414, "rules_share": 0.243}
+[  1238s] frozen | new versions, new equations: {"lists": 6, "possible": 27, "llm": 5.0, "random": 2.2, "rules": 3.0, "train_gain": 27.0, "llm_share": 0.256, "rules_share": 0.331}
+[  1286s] step 20 (pso_free_rules:v001) loss 2.178 scale 19.8
+[  1450s] step 40 (pso_free_rules:v001) loss 1.604 scale 19.5
+[  1497s] step 60 (pso_free_rules:v001) loss 1.555 scale 19.4
+[  1553s] step 80 (pso_free_rules:v002) loss 2.272 scale 19.1
+[  1609s] step 100 (pso_free_rules:v002) loss 1.317 scale 19.1
+[  1664s] step 120 (pso_free_rules:v002) loss 1.393 scale 19.0
+[  1721s] step 140 (pso_free_rules:v003) loss 1.151 scale 18.9
+[  1778s] step 160 (pso_free_rules:v003) loss 1.104 scale 18.8
+[  1835s] step 180 (pso_random_zs:v002) loss 1.930 scale 18.6
+[  1889s] step 200 (pso_random_zs:v002) loss 1.263 scale 18.4
+[  1945s] step 220 (pso_random_zs:v002) loss 1.085 scale 18.3
+[  2001s] step 240 (pso_random_zs:v004) loss 0.829 scale 18.2
+[  2059s] step 260 (pso_random_zs:v004) loss 0.703 scale 18.2
+[  2323s] step 280 (pso_onto-llama_ll:v003) loss 1.349 scale 18.0
+[  2404s] step 300 (pso_onto-llama_ll:v003) loss 1.147 scale 17.9
+[  2462s] step 320 (pso_onto-llama_ll:v003) loss 1.157 scale 17.8
+[  2512s] step 340 (pso_free_rules:v001) loss 1.590 scale 17.6
+[  2565s] step 360 (pso_free_rules:v001) loss 1.592 scale 17.5
+[  2617s] step 380 (pso_free_rules:v001) loss 1.333 scale 17.4
+[  2801s] step 400 (pso_free_rules:v002) loss 1.547 scale 17.2
+[  2858s] step 420 (pso_free_rules:v002) loss 1.235 scale 17.1
+[  2930s] step 440 (pso_free_rules:v002) loss 1.336 scale 17.1
+[  2987s] step 460 (pso_free_rules:v003) loss 1.175 scale 17.0
+[  3063s] step 480 (pso_free_rules:v003) loss 1.442 scale 16.9
+[  3125s] step 500 (pso_random_zs:v002) loss 1.493 scale 16.7
+[  3186s] step 520 (pso_random_zs:v002) loss 2.100 scale 16.4
+[  3248s] step 540 (pso_random_zs:v002) loss 1.582 scale 16.3
+[  3308s] step 560 (pso_random_zs:v004) loss 1.162 scale 16.1
+[  3368s] step 580 (pso_random_zs:v004) loss 0.738 scale 16.0
+[  3429s] step 600 (pso_onto-llama_ll:v003) loss 1.153 scale 15.9
+[  3489s] step 620 (pso_onto-llama_ll:v003) loss 1.219 scale 15.8
+[  3559s] step 640 (pso_onto-llama_ll:v003) loss 1.203 scale 15.7
+[  3612s] step 660 (pso_free_rules:v001) loss 1.804 scale 15.6
+[  3662s] step 680 (pso_free_rules:v001) loss 1.342 scale 15.5
+[  3712s] step 700 (pso_free_rules:v001) loss 1.579 scale 15.5
+[  3768s] step 720 (pso_free_rules:v002) loss 1.643 scale 15.4
+[  3825s] step 740 (pso_free_rules:v002) loss 1.544 scale 15.3
+[  3886s] step 760 (pso_free_rules:v002) loss 1.656 scale 15.3
+[  3955s] step 780 (pso_free_rules:v003) loss 2.248 scale 15.0
+[  4036s] step 800 (pso_free_rules:v003) loss 1.358 scale 14.8
+[  4120s] step 820 (pso_random_zs:v002) loss 1.552 scale 14.7
+[  4198s] step 840 (pso_random_zs:v002) loss 1.448 scale 14.6
+[  4284s] step 860 (pso_random_zs:v002) loss 1.402 scale 14.5
+[  4375s] step 880 (pso_random_zs:v004) loss 1.236 scale 14.4
+[  4468s] step 900 (pso_random_zs:v004) loss 0.727 scale 14.5
+[  4559s] step 920 (pso_onto-llama_ll:v003) loss 1.052 scale 14.4
+[  4641s] step 940 (pso_onto-llama_ll:v003) loss 1.401 scale 14.3
+[  4720s] step 960 (pso_onto-llama_ll:v003) loss 1.101 scale 14.2
+[  5986s] tuned | tuned versions, tuned equations: {"lists": 36, "possible": 294, "llm": 142.0, "random": 48.4, "rules": 58.0, "train_gain": 291.0, "llm_share": 0.553, "rules_share": 0.284}
+[  5986s] tuned | tuned versions, new equations: {"lists": 18, "possible": 126, "llm": 51.0, "random": 24.0, "rules": 27.0, "train_gain": 126.0, "llm_share": 0.467, "rules_share": 0.291}
+[  5986s] tuned | new versions, tuned equations: {"lists": 12, "possible": 68, "llm": 18.0, "random": 7.6, "rules": 8.0, "train_gain": 68.0, "llm_share": 0.299, "rules_share": 0.243}
+[  5986s] tuned | new versions, new equations: {"lists": 6, "possible": 27, "llm": 6.0, "random": 2.2, "rules": 3.0, "train_gain": 27.0, "llm_share": 0.329, "rules_share": 0.331}
+[  5986s] TUNE_DONE
+maxrss GB 3.538104

@@ -1,0 +1,173 @@
+{
+ "args": {
+  "data": "runs/finetune/data.json",
+  "cache": "runs/finetune/cache",
+  "out": "runs/finetune/run1",
+  "embed": "onto-llama",
+  "top": 2,
+  "rank": 8,
+  "train_states": [
+   "pso_free_rules:v001",
+   "pso_free_rules:v002",
+   "pso_free_rules:v003",
+   "pso_random_zs:v002",
+   "pso_random_zs:v004",
+   "pso_onto-llama_ll:v003"
+  ],
+  "eval_states": [
+   "pso_onto-llama_zs:v002",
+   "pso_free_rules:v005"
+  ],
+  "held": [
+   "v",
+   "q",
+   "sp"
+  ],
+  "epochs": 3,
+  "steps": 60,
+  "list": 10,
+  "positives": 3,
+  "lr": 0.001,
+  "tau": 0.05,
+  "k": 12,
+  "threads": 4,
+  "seed": 0,
+  "limit": 0
+ },
+ "before": {
+  "tuned versions, tuned equations": {
+   "lists": 36,
+   "possible": 294,
+   "llm": 81.0,
+   "random": 48.4,
+   "rules": 58.0,
+   "train_gain": 291.0,
+   "llm_share": 0.336,
+   "rules_share": 0.284
+  },
+  "tuned versions, new equations": {
+   "lists": 18,
+   "possible": 126,
+   "llm": 22.0,
+   "random": 24.0,
+   "rules": 27.0,
+   "train_gain": 126.0,
+   "llm_share": 0.286,
+   "rules_share": 0.291
+  },
+  "new versions, tuned equations": {
+   "lists": 12,
+   "possible": 68,
+   "llm": 18.0,
+   "random": 7.6,
+   "rules": 8.0,
+   "train_gain": 68.0,
+   "llm_share": 0.414,
+   "rules_share": 0.243
+  },
+  "new versions, new equations": {
+   "lists": 6,
+   "possible": 27,
+   "llm": 5.0,
+   "random": 2.2,
+   "rules": 3.0,
+   "train_gain": 27.0,
+   "llm_share": 0.256,
+   "rules_share": 0.331
+  }
+ },
+ "after": {
+  "tuned versions, tuned equations": {
+   "lists": 36,
+   "possible": 294,
+   "llm": 142.0,
+   "random": 48.4,
+   "rules": 58.0,
+   "train_gain": 291.0,
+   "llm_share": 0.553,
+   "rules_share": 0.284
+  },
+  "tuned versions, new equations": {
+   "lists": 18,
+   "possible": 126,
+   "llm": 51.0,
+   "random": 24.0,
+   "rules": 27.0,
+   "train_gain": 126.0,
+   "llm_share": 0.467,
+   "rules_share": 0.291
+  },
+  "new versions, tuned equations": {
+   "lists": 12,
+   "possible": 68,
+   "llm": 18.0,
+   "random": 7.6,
+   "rules": 8.0,
+   "train_gain": 68.0,
+   "llm_share": 0.299,
+   "rules_share": 0.243
+  },
+  "new versions, new equations": {
+   "lists": 6,
+   "possible": 27,
+   "llm": 6.0,
+   "random": 2.2,
+   "rules": 3.0,
+   "train_gain": 27.0,
+   "llm_share": 0.329,
+   "rules_share": 0.331
+  }
+ },
+ "loss": [
+  2.1775414615869524,
+  1.6038650661706924,
+  1.5553103148937226,
+  2.271834397315979,
+  1.316873061656952,
+  1.3930969268083573,
+  1.1514279127120972,
+  1.1039820790290833,
+  1.930042213201523,
+  1.2630772680044173,
+  1.0848337322473527,
+  0.8293158731597942,
+  0.7030535626290657,
+  1.3490137100219726,
+  1.1474928975105285,
+  1.1573692560195923,
+  1.5899020552635192,
+  1.5920930713415147,
+  1.3332519620656966,
+  1.5469220906496048,
+  1.2345812678337098,
+  1.3357916295528411,
+  1.174920842051506,
+  1.4418326318264008,
+  1.493051391839981,
+  2.099911403656006,
+  1.5817715227603912,
+  1.161567273948458,
+  0.7380440795852337,
+  1.153329668880906,
+  1.2185978770256043,
+  1.2034064412117005,
+  1.8040275037288667,
+  1.3417192637920379,
+  1.578798633813858,
+  1.6427642464637757,
+  1.544109109044075,
+  1.65576052069664,
+  2.248113566637039,
+  1.358105903863907,
+  1.5523358762264252,
+  1.4482198923826217,
+  1.4022280156612397,
+  1.2360143724828958,
+  0.7274660914205014,
+  1.0518920449074358,
+  1.400893235206604,
+  1.1014680236577987,
+  1.0822330191731453
+ ],
+ "seconds": 5985.807682514191
+}
