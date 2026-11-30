@@ -81,6 +81,8 @@ def main():
     ap.add_argument("--n", type=int, default=3, help="passages per equation")
     ap.add_argument("--k", type=int, default=12, help="proposals per equation in the learning loop")
     ap.add_argument("--pack", type=int, default=1024)
+    ap.add_argument("--eqs", nargs="+", default=list(QUERY))
+    ap.add_argument("--limit", type=int, default=0, help="keep only this many other candidates (quick check)")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -90,7 +92,7 @@ def main():
     base = pso.llm_text(o)
     rng = np.random.default_rng(0)
     plan = {}
-    for eq in QUERY:
+    for eq in a.eqs:
         hit = index.top(QUERY[eq], a.n)
         other = [int(i) for i in rng.choice(len(ps), size=a.n, replace=False)]
         feats = theory.features(o, eq)
@@ -107,6 +109,9 @@ def main():
     rows = []
     for eq, p in plan.items():
         cands = list(range(p["n_acc"], len(p["feats"])))
+        if a.limit:
+            rest = [k for k in cands if k not in p["hyp"]]
+            cands = sorted(p["hyp"] + [rest[i] for i in rng.choice(len(rest), size=a.limit, replace=False)])
         frags = [pso.term_text(o, eq, p["feats"][k]) for k in cands]
         for cond, extra in (("A ontology", ""), ("B + retrieved", as_comment([ps[i] for i in p["retrieved"]])),
                             ("C + unrelated", as_comment([ps[i] for i in p["control"]]))):

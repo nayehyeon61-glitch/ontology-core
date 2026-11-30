@@ -1,6 +1,6 @@
 """Tables for the LLM tendency-core runs: dev learning curve, generator benchmark, structure transfer, test scores.
 
-    python scripts/summarize_llm.py runs/llm/pso_onto-llama_ll runs/llm/pso_llama_ll ... --eval runs/llm_eval
+    python scripts/summarize_llm.py runs/llm/pso_onto-llama_ll runs/llm/pso_llama_zs ... --eval runs/llm_eval_a runs/llm_eval_b
 """
 import argparse
 import csv
@@ -19,7 +19,7 @@ def md(rows, head):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+")
-    ap.add_argument("--eval", default=None)
+    ap.add_argument("--eval", nargs="*", default=[], help="directories written by scripts/evaluate.py")
     a = ap.parse_args()
     out = []
     # learning curve on the dev year
@@ -87,15 +87,23 @@ def main():
         out.append("\n### 교재 가설별 결과\n")
         out.append(md(hrows, ["run", "방정식", "가설 항", "판정", "출처"]))
     if a.eval:
-        sc = list(csv.DictReader(open(os.path.join(a.eval, "scores.csv"))))
-        rows = [[x["model"]] + [f"{float(x[f'nrmse_d{L}']):.4f}" for L in (1, 3, 5, 10)] +
-                [f"{float(x['acc_d10']):.3f}", f"{float(x['activity_d10']):.2f}"] for x in sc]
+        # several scoring runs are merged: a model is listed once, at its first appearance
+        sc, var = {}, {}
+        for d in a.eval:
+            for x in csv.DictReader(open(os.path.join(d, "scores.csv"))):
+                sc.setdefault(x["model"], x)
+            for x in csv.DictReader(open(os.path.join(d, "variables.csv"))):
+                var.setdefault((x["variable"], x["model"]), x)
+        rows = [[m] + [f"{float(x[f'nrmse_d{L}']):.4f}" for L in (1, 3, 5, 10)] +
+                [f"{float(x['acc_d10']):.3f}", f"{float(x['activity_d10']):.2f}"] for m, x in sc.items()]
         out.append("\n### 테스트 2017 (초기장 119개): 64채널 nRMSE\n")
         out.append(md(rows, ["모델", "1일", "3일", "5일", "10일", "ACC 10일", "activity 10일"]))
-        var = list(csv.DictReader(open(os.path.join(a.eval, "variables.csv"))))
-        rows = [[x["model"], x["variable"]] + [f"{float(x[f'd{L}']):.2f}" for L in (1, 3, 5, 10)] for x in var]
-        out.append("\n### 변수별 RMSE (msl은 hPa)\n")
-        out.append(md(rows, ["모델", "변수", "1일", "3일", "5일", "10일"]))
+        unit = {"z500": "m²/s², 9.81로 나누면 m", "t850": "K", "u850": "m/s", "t2m": "K", "msl": "hPa"}
+        for v in dict.fromkeys(k[0] for k in var):
+            rows = [[m] + [f"{float(x[f'd{L}']):.1f}" if v == "z500" else f"{float(x[f'd{L}']):.2f}"
+                           for L in (1, 3, 5, 10)] for (vv, m), x in var.items() if vv == v]
+            out.append(f"\n### 테스트 2017 면적 가중 RMSE: {v} ({unit.get(v, '')})\n")
+            out.append(md(rows, ["모델", "1일", "3일", "5일", "10일"]))
     print("\n".join(out))
 
 
