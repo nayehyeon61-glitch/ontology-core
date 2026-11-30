@@ -181,6 +181,10 @@ class Core(torch.nn.Module):
         for name in self.sources:
             setattr(self, "amp_" + name, zeros(self.L))  # in FORCE_UNIT per standard deviation of the source
             setattr(self, "raw_tau_" + name, torch.nn.Parameter(torch.tensor(self._inv_softplus(5.0))))  # days
+        self.has_memory = "memory" in self.processes
+        if self.has_memory:  # the part of the error of the day before the start that keeps acting, and for how long
+            self.amp_memory = zeros(self.L)  # 1: the whole error of that day is added again during the first day
+            self.raw_tau_memory = torch.nn.Parameter(torch.tensor(self._inv_softplus(3.0)))  # days
 
     @staticmethod
     def _inv_softplus(y):
@@ -321,17 +325,32 @@ class Core(torch.nn.Module):
             return None
         return self._on_levels(self.oro_idx, self.oro)[None, :, None, None] * self.topo[None, None]
 
-    def forcing(self, src, day):
+    def forcing(self, src, day, mem=None):
         """(B, L, H, W) forcing of q during `day` (1 = the first day) from the initial anomalies src (B, sources,
-        H, W), each fading with a time scale of its own; None without such a process."""
-        if not self.sources or src is None:
-            return None
-        out = 0.0
-        for k, name in enumerate(self.sources):
-            tau = torch.nn.functional.softplus(getattr(self, "raw_tau_" + name))
-            amp = getattr(self, "amp_" + name) * torch.exp(-(day - 0.5) / tau) * FORCE_UNIT
-            out = out + amp[None, :, None, None] * src[:, k, None]
+        H, W) and from the error of the day before the start mem (B, L, H, W; Fields.memory), each fading with a
+        time scale of its own; None without such a process."""
+        out = None
+        if self.sources and src is not None:
+            out = 0.0
+            for k, name in enumerate(self.sources):
+                tau = torch.nn.functional.softplus(getattr(self, "raw_tau_" + name))
+                amp = getattr(self, "amp_" + name) * torch.exp(-(day - 0.5) / tau) * FORCE_UNIT
+                out = out + amp[None, :, None, None] * src[:, k, None]
+        if self.has_memory and mem is not None:
+            tau = torch.nn.functional.softplus(self.raw_tau_memory)
+            amp = self.amp_memory * torch.exp(-(day - 0.5) / tau) / C.DAY
+            out = (0.0 if out is None else out) + amp[None, :, None, None] * mem
         return out
+
+    def day_error(self, zeta_before, zeta0, zc, src=None):
+        """q of a day minus the q that the transition forecast for it from the day before (B, L, H, W), without the
+        process memory: what that process reads. zc (B, 2, L, H, W): the climatology of the two days."""
+        mu2, rate = self.mu2(), self.rate()
+        G, mode_mu2, E = self.vertical(mu2)
+        zb, z0 = self.polar(zeta_before), self.polar(zeta0)
+        q = self.q_of(zb, self.inverse(zb), mu2, G)
+        q = self.one_day(q, zc[:, 0], zc[:, 1], mu2, rate, False, G, mode_mu2, E, self.forcing(src, 1))
+        return self.q_of(z0, self.inverse(z0), mu2, G) - q
 
     def tendency(self, q, mu2, rate, qc, zc, adv_c, dqc, G=None, mode_mu2=None, E=None, stc=None, force=None):
         psi = self.psi_of(q, mu2, G, mode_mu2, E)
@@ -389,10 +408,11 @@ class Core(torch.nn.Module):
                 q = self.substep(q, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E, stc, force)
         return q
 
-    def forward(self, zeta0, zc, leads, save_memory=True, src=None):
+    def forward(self, zeta0, zc, leads, save_memory=True, src=None, mem=None):
         """zeta0 (B, L, H, W): relative vorticity of the initial day. zc (B, days + 1, L, H, W): that of the
         climatology of the initial day and of every day after it. src (B, sources, H, W): the initial anomalies
-        that force the flow (Fields.sources), for the processes that have one. Returns {lead: psi of that day}."""
+        that force the flow (Fields.sources), for the processes that have one. mem (B, L, H, W): the error of the
+        day before the start (Fields.memory), for the process memory. Returns {lead: psi of that day}."""
         mu2, rate = self.mu2(), self.rate()
         G, mode_mu2, E = self.vertical(mu2)
         zeta0 = self.polar(zeta0)
@@ -401,7 +421,7 @@ class Core(torch.nn.Module):
         for day in range(1, max(leads) + 1):
             a, b = zc[:, day - 1], zc[:, day]
             q = self.one_day(q, a, b, mu2, rate, save_memory and q.requires_grad, G, mode_mu2, E,
-                             self.forcing(src, day))
+                             self.forcing(src, day, mem))
             if day in leads:
                 out[day] = self.psi_of(q, mu2, G, mode_mu2, E)
         return out
@@ -451,6 +471,9 @@ class Core(torch.nn.Module):
             for name in self.sources:
                 out[name] = {"source": SOURCES[name], "strength": getattr(self, "amp_" + name).tolist(),
                              "fading_days": float(torch.nn.functional.softplus(getattr(self, "raw_tau_" + name)))}
+            if self.has_memory:
+                out["memory"] = {"source": "day_before", "strength": self.amp_memory.tolist(),
+                                 "fading_days": float(torch.nn.functional.softplus(self.raw_tau_memory))}
         return out
 
     def set_processes(self, numbers):
@@ -505,6 +528,19 @@ class Fields:
         cl = self.data._clim[self.data.doy[days]][:, ch]
         return _t((x - cl) / self.data.std[ch][None, :, None, None])
 
+    def memory(self, days):
+        """(B, L, H, W): what the transition got wrong over the day before each initial day (q of the initial day
+        minus the forecast for it that started a day earlier), read without gradient; None if the transition has
+        no process memory. An initial day without a day before it gets zero."""
+        if not self.core.has_memory:
+            return None
+        days = np.asarray(days)
+        before = np.maximum(days - 1, 0)
+        with torch.no_grad():
+            e = self.core.day_error(self.zeta(before), self.zeta(days), self.clim(before, 1), self.sources(before))
+            e[torch.as_tensor(days < 1)] = 0.0
+        return e
+
 
 class Learned:
     """A trained Core with the interface the probe uses (scripts/transition_test.py): the change of psi per lead.
@@ -535,16 +571,16 @@ class Learned:
                 z0 = self.fields.zeta(d)
                 psi0 = self.core.inverse(z0)
                 zc = self.fields.clim(d, max(leads))
-                src = self.fields.sources(d)
+                src, mem = self.fields.sources(d), self.fields.memory(d)
                 if self.members <= 1:
-                    psi = self.core(z0, zc, leads, src=src)
+                    psi = self.core(z0, zc, leads, src=src, mem=mem)
                 else:
                     psi = {L: 0.0 for L in leads}
                     for k in range((self.members + 1) // 2):
                         ab = np.array([self._perturbation(t, k) for t in d])
                         dz = self.eps * (self.fields.zeta(ab[:, 0]) - self.fields.zeta(ab[:, 1]))
                         for sign in ((1.0, -1.0) if 2 * k + 1 < self.members else (1.0,)):
-                            one = self.core(z0 + sign * dz, zc, leads, src=src)
+                            one = self.core(z0 + sign * dz, zc, leads, src=src, mem=mem)
                             for L in leads:
                                 psi[L] = psi[L] + one[L] / self.members
                 for L in leads:

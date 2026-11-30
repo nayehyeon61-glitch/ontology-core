@@ -36,7 +36,7 @@ def loss_of(core, fields, days, leads, w):
     with torch.no_grad():
         psi0 = core.inverse(z0)
         truth = {L: core.inverse(fields.zeta(days + L)) for L in leads}
-    psi = core(z0, fields.clim(days, max(leads)), leads, src=fields.sources(days))
+    psi = core(z0, fields.clim(days, max(leads)), leads, src=fields.sources(days), mem=fields.memory(days))
     rel = {}
     for L in leads:
         num = ((psi[L] - truth[L]) ** 2 * w).mean((0, 2, 3))
@@ -52,7 +52,7 @@ def moments(core, fields, days, leads, w):
     zc = fields.clim(days, max(leads))
     with torch.no_grad():
         psi0 = core.inverse(z0)
-    psi = core(z0, zc, leads, src=fields.sources(days))
+    psi = core(z0, zc, leads, src=fields.sources(days), mem=fields.memory(days))
     out = {}
     for L in leads:
         with torch.no_grad():

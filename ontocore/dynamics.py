@@ -164,6 +164,7 @@ RELATIONS = [  # (property, domain, range, super-property)
     (TC.actsOn, TC.Forcing, PSO.PhysicalProperty, None),
     (TC.forcedBy, TC.Forcing, BFO.SpecificallyDependentContinuant, None),
     (TC.distinguishes, TC.Forcing, TC.LatitudeBelt, None),
+    (TC.correctsStartOf, TC.Forcing, TC.Transition, None),
 ]
 PV_LAW = ("conservation of quasi-geostrophic potential vorticity", "Satoh eq. 3.2.32, 5.5.100")
 STABILITY = ("static stability between two pressure levels, -(R T / (p theta)) d(theta)/dp", "Satoh eq. 5.5.100")
@@ -291,6 +292,8 @@ def store_processes(o: Onto, procs):
             g.add((TC.shape_orography, BFO.sDependsOn, TC.obj_earth))
         if uses:
             g.add((f, TC.forcedBy, TC[uses]))
+        if name in PR.CORRECTS:  # it reads the error of this transition over the day before the forecast starts
+            g.add((f, TC.correctsStartOf, TC[PR.CORRECTS[name]]))
         if name == "orography":
             g.add((f, TC.strength, _json(n["strength"])))
             g.add((f, TC.depthM, _dec(n["depth_m"])))
@@ -325,7 +328,9 @@ def candidate_text(name):
     return (f'tc:{c} a owl:Class ; rdfs:subClassOf tc:Forcing ; rdfs:label "{PR.CLASSES[c]}" .\n'
             f'tc:forc_{name} a tc:Forcing , tc:{c} ; rdfs:label "{label}" ; bfo:processProfileOf '
             f'tc:proc_atmospheric_flow ; tc:followsLaw tc:law_{law} ; tc:addsTo tc:trans_vorticity ; tc:actsOn {acts}'
-            + (f' ; tc:forcedBy tc:{uses}' if uses else "") + (f' ; tc:statedIn "{source}"' if source else "") + " .")
+            + (f' ; tc:forcedBy tc:{uses}' if uses else "")
+            + (f' ; tc:correctsStartOf tc:{PR.CORRECTS[name]}' if name in PR.CORRECTS else "")
+            + (f' ; tc:statedIn "{source}"' if source else "") + " .")
 
 
 def processes(o: Onto):
@@ -349,7 +354,8 @@ def processes(o: Onto):
             out[name] = {"names": [r[0] for r in PR.REGIONS], "factor": np.asarray(cols).T.tolist(),
                          "edges": [float(g.value(_belt(belt), TC.latitudeTo)) for belt, _, _ in PR.REGIONS[:-1]]}
         else:
-            out[name] = {"source": PR.SOURCES[name], "strength": J(TC.strength), "fading_days": float(g.value(f, TC.fadingDays))}
+            out[name] = {"source": PR.SOURCES.get(name, "day_before"), "strength": J(TC.strength),
+                         "fading_days": float(g.value(f, TC.fadingDays))}
     return out
 
 
@@ -427,6 +433,8 @@ def check(o: Onto):
             problems.append(f"process {name}: it does not say which transition it adds to, or on which levels")
         if PR.CATALOG[name][3] and (f, TC.forcedBy, None) not in g:
             problems.append(f"process {name}: it does not say what forces it")
+        if name in PR.CORRECTS and (f, TC.correctsStartOf, None) not in g:
+            problems.append(f"process {name}: it does not say the start of which transition it corrects")
     if procs and not problems:
         problems += PR.signs(procs, [1.0 / float(g.value(_lev(p), TC.relaxationTimeDays)) for p in LEVELS])
     notes.append("the transition moves the rotational flow only; q, tcwv are not reached" if procs else
@@ -492,6 +500,7 @@ def _section(o: Onto):
                  f'{objs(f, BFO.processProfileOf)} ; tc:followsLaw {objs(f, TC.followsLaw)} ; tc:addsTo '
                  f'{objs(f, TC.addsTo)} ; tc:actsOn {objs(f, TC.actsOn)}'
                  + (f' ; tc:forcedBy {objs(f, TC.forcedBy)}' if (f, TC.forcedBy, None) in g else "")
+                 + (f' ; tc:correctsStartOf {objs(f, TC.correctsStartOf)}' if (f, TC.correctsStartOf, None) in g else "")
                  + (f' ; tc:statedIn {objs(f, TC.statedIn)}' if (f, TC.statedIn, None) in g else "")
                  + (f' ; tc:distinguishes {objs(f, TC.distinguishes)}' if (f, TC.distinguishes, None) in g else "")
                  + (f' ; {num}' if num else "") + " .")

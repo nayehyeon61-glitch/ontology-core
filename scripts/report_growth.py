@@ -9,9 +9,9 @@ import json
 import os
 
 KO = {"orography": "지형 강제", "thermal": "층 두께의 열 감쇠", "friction": "지표 마찰", "diffusion": "층별 확산",
-      "regions": "위도대별 이완", "moisture": "수증기 강제", "surface": "지표 온도 강제"}
+      "regions": "위도대별 이완", "moisture": "수증기 강제", "surface": "지표 온도 강제", "memory": "전날 오차로 하는 초기 보정"}
 CLASS_KO = {"BoundaryForcing": "경계 강제", "ThermalForcing": "열 강제", "ScaleSelectiveDamping": "규모 선택 감쇠",
-            "RegionalRelaxation": "지역별 이완"}
+            "RegionalRelaxation": "지역별 이완", "InitialCorrection": "초기 보정"}
 
 
 def numbers(name, num):
@@ -29,7 +29,7 @@ def numbers(name, num):
     if name == "regions":
         e = num.get("edges_deg") or num.get("edges")
         return "위도대 경계 " + f(e, 1) + "도" if e else ""
-    if name in ("moisture", "surface"):
+    if name in ("moisture", "surface", "memory"):
         return "세기 " + f(num["strength"]) + f", 소멸 시간 {num['fading_days']:.1f}일"
     return ""
 

@@ -143,18 +143,29 @@ def test_processes_start_without_effect_have_gradients_and_keep_the_climatology(
     with torch.no_grad():
         a, b = plain(zeta[1:2], zc, [2])[2], full(zeta[1:2], zc, [2], src=src)[2]
         assert float((a - b).abs().max()) < 1e-5 * float(a.abs().max())  # every process starts at no effect
-    out = full(zeta[1:2], zc, [1, 2], src=src)
+    with torch.no_grad():  # what the process memory reads: the error of the forecast for day 1 that started on day 0
+        before = zeta[:1] + 0.3 * torch.roll(zeta[:1], 5, -1)  # a day before that is not the climatology
+        mem = full.day_error(before, zeta[1:2], zc[:, :2], src)
+        same = full.day_error(zeta[:1], zeta[:1], zc[:, :2], 0 * src)  # the climatology is forecast without error
+        assert mem.shape == zeta[1:2].shape and float(mem.abs().max()) > 0
+        assert float(same.abs().max()) < 1e-3 * float(mem.abs().max())
+        b = full(zeta[1:2], zc, [2], src=src, mem=mem)[2]
+        assert float((a - b).abs().max()) < 1e-5 * float(a.abs().max())
+    out = full(zeta[1:2], zc, [1, 2], src=src, mem=mem)
     (sum((out[L] ** 2).mean() for L in out) / float((a ** 2).mean())).backward()
     grads = {k: p.grad for k, p in full.named_parameters() if k in ("oro", "thermal", "friction", "log_nu", "region",
-                                                                     "amp_moisture", "amp_surface")}
-    assert len(grads) == 7
+                                                                     "amp_moisture", "amp_surface", "amp_memory")}
+    assert len(grads) == 8
     for k, gr in grads.items():
         assert gr is not None and torch.isfinite(gr).all() and float(gr.abs().max()) > 0, k
     with torch.no_grad():  # numbers away from zero: the forecast changes, the climatology stays a solution
         full.oro.fill_(0.5), full.thermal.fill_(0.1), full.friction.fill_(0.2), full.log_nu.fill_(0.5)
         full.region.normal_(0, 0.3), full.amp_moisture.fill_(0.3)
-        c = full(zeta[1:2], zc, [2], src=src)[2]
+        full.amp_memory.fill_(0.4)
+        c = full(zeta[1:2], zc, [2], src=src, mem=mem)[2]
         assert float((c - a).abs().max()) > 1e-3 * float(a.abs().max())
+        without = full(zeta[1:2], zc, [2], src=src)[2]  # the correction alone changes the forecast
+        assert float((c - without).abs().max()) > 1e-4 * float(a.abs().max())
         psi_c = full.inverse(zeta[:1])
         still = full(zeta[:1], zc, [2], src=0 * src)[2]
         assert float((still - psi_c).abs().max()) < 1e-3 * float(psi_c.abs().max())
@@ -164,5 +175,5 @@ def test_processes_start_without_effect_have_gradients_and_keep_the_climatology(
     again.load_state_dict(plain.state_dict(), strict=False)
     again.set_processes(d)
     with torch.no_grad():
-        e = again(zeta[1:2], zc, [2], src=src)[2]
+        e = again(zeta[1:2], zc, [2], src=src, mem=mem)[2]
     assert float((e - c).abs().max()) < 1e-4 * float(c.abs().max())

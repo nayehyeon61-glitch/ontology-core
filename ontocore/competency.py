@@ -132,6 +132,11 @@ QUESTIONS = {
              "SELECT ?process ?property WHERE { ?process a tc:Forcing ; tc:forcedBy ?property . "
              "FILTER NOT EXISTS { ?t a tc:Transition ; tc:moves ?property } }",
              lambda o, r: None),
+    "CQ26": ("dynamics", "Which processes correct the start of a forecast from the error of the day before, and "
+                         "over how many days does the correction fade?",
+             "SELECT ?process ?transition ?days WHERE { ?process a tc:Forcing ; tc:correctsStartOf ?transition ; "
+             "tc:fadingDays ?days }",
+             lambda o, r: None),
 }
 
 

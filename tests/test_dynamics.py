@@ -121,6 +121,7 @@ def test_processes_are_stored_as_individuals_and_the_model_comes_back():
     with torch.no_grad():
         core.oro.copy_(torch.tensor([0.2, 0.5, 0.9])), core.thermal.fill_(0.05), core.friction.fill_(0.15)
         core.log_nu.normal_(0, 0.3), core.region.normal_(0, 0.3), core.amp_moisture.normal_(0, 0.2)
+        core.amp_memory.fill_(0.3)
     o = _onto()
     assert competency.ask(o, "CQ22") == [] and "processes" not in dynamics.numbers(o)
     dynamics.store(o, core.describe())
@@ -130,6 +131,8 @@ def test_processes_are_stored_as_individuals_and_the_model_comes_back():
     assert rows == {n: len(PR.levels_of(n)) for n in PR.PROCESSES}
     forced = {str(r[1]).split("#")[1] for r in competency.ask(o, "CQ23")}
     assert forced == {"shape_orography", "prop_T", "prop_tcwv", "prop_t2m"}
+    starts = {str(r[0]).split("#forc_")[1]: str(r[1]).split("#")[1] for r in competency.ask(o, "CQ26")}
+    assert starts == {"memory": "trans_vorticity"}  # the correction of the start says which transition it corrects
     assert len(list(o.g.subjects(dynamics.RDF.type, TC.LatitudeBelt))) == len(PR.REGIONS)
     text = pso.llm_text(o, with_terms=False)
     assert "tc:forc_orography a tc:Forcing" in text and "tc:belt_tropics a tc:LatitudeBelt" in text
@@ -141,7 +144,9 @@ def test_processes_are_stored_as_individuals_and_the_model_comes_back():
     zc = zeta[:1, None].repeat(1, 3, 1, 1, 1)
     src = torch.as_tensor(np.random.default_rng(0).normal(size=(1, 2, g.H, g.W)).astype(np.float32))
     with torch.no_grad():
-        a, b = core(zeta[1:], zc, [2], src=src)[2], back(zeta[1:], zc, [2], src=src)[2]
+        mem = core.day_error(zeta[:1] + 0.3 * torch.roll(zeta[:1], 5, -1), zeta[1:], zc[:, :2], src)
+        a, b = core(zeta[1:], zc, [2], src=src, mem=mem)[2], back(zeta[1:], zc, [2], src=src, mem=mem)[2]
+        assert float((a - core(zeta[1:], zc, [2], src=src)[2]).abs().max()) > 1e-4 * float(a.abs().max())
     assert float((a - b).abs().max()) < 2e-3 * float(a.abs().max())
     # a number without physical meaning is a problem of the layer
     bad = core.describe()

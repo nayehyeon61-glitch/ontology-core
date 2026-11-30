@@ -8,9 +8,11 @@ the model (ontocore.transition_learn) and the ontology (ontocore.dynamics) need 
 """
 from . import contract as C
 
-PROCESSES = ("orography", "thermal", "friction", "diffusion", "regions", "moisture", "surface")
+PROCESSES = ("orography", "thermal", "friction", "diffusion", "regions", "moisture", "surface", "memory")
 ACTS_ON = {"orography": [850, 925, 1000], "friction": [925, 1000]}  # levels (hPa); the others act on every level
 SOURCES = {"moisture": "tcwv", "surface": "t2m"}  # the state property whose initial anomaly forces the flow
+CORRECTS = {"memory": "trans_vorticity"}  # the transition whose error over the day before the start is read
+FADING = tuple(SOURCES) + tuple(CORRECTS)  # processes that act from the initial day on and fade
 REGIONS = (("south_polar", -90.0, -60.0), ("south_midlat", -60.0, -20.0), ("tropics", -20.0, 20.0),
            ("north_midlat", 20.0, 60.0), ("north_polar", 60.0, 90.0))
 
@@ -18,10 +20,12 @@ REGIONS = (("south_polar", -90.0, -60.0), ("south_midlat", -60.0, -20.0), ("trop
 CLASSES = {"BoundaryForcing": "a process by which the lower boundary acts on the flow",
            "ThermalForcing": "a process by which heating or cooling acts on the flow",
            "ScaleSelectiveDamping": "a process that removes the smallest scales",
-           "RegionalRelaxation": "a return to the seasonal state whose time depends on where the anomaly is"}
+           "RegionalRelaxation": "a return to the seasonal state whose time depends on where the anomaly is",
+           "InitialCorrection": "a process that corrects the start of a forecast from what the transition got "
+                                "wrong on the day before"}
 CLASS_OF = {"orography": "BoundaryForcing", "friction": "BoundaryForcing", "thermal": "ThermalForcing",
             "moisture": "ThermalForcing", "surface": "ThermalForcing", "diffusion": "ScaleSelectiveDamping",
-            "regions": "RegionalRelaxation"}
+            "regions": "RegionalRelaxation", "memory": "InitialCorrection"}
 BELT_EDGES = [r[2] for r in REGIONS[:-1]]  # first values of the latitudes where one belt ends (they are learned)
 # first values of the pressures where one class of layers ends, hPa (they are learned)
 LAYER_EDGES = {2: [150.0], 3: [150.0, 775.0], 4: [150.0, 350.0, 775.0], 6: [75.0, 150.0, 350.0, 550.0, 775.0]}
@@ -41,6 +45,9 @@ CATALOG = {
                  "(latent heating)", "thermodynamic", "", "prop_tcwv"),
     "surface": ("an anomaly of the 2 m temperature of the initial day forces the flow while it fades (heating "
                 "from the surface)", "thermodynamic", "", "prop_t2m"),
+    "memory": ("what the transition got wrong over the day before the initial day (the initial state minus the "
+               "forecast for it that started a day earlier) keeps acting on the flow while it fades", "empirical",
+               "", None),
 }
 
 
@@ -66,6 +73,6 @@ def signs(numbers, relaxation_per_day=None):
             out.append("regions: a factor that is not positive")
         if name == "regions" and list(n["edges"]) != sorted(n["edges"]):
             out.append("regions: the latitude belts are out of order")
-        if name in SOURCES and n["fading_days"] <= 0:
+        if name in FADING and n["fading_days"] <= 0:
             out.append(f"{name}: a fading time that is not positive")
     return out
