@@ -98,7 +98,7 @@ def main():
     ap.add_argument("--processes", nargs="*", default=[], choices=list(TL.PROCESSES),
                     help="processes added to the transition (entities of the dynamics layer); their numbers start "
                          "at no effect")
-    ap.add_argument("--layers", type=int, default=0, choices=[0, 2, 3, 4],
+    ap.add_argument("--layers", type=int, default=0, choices=[0, *TL.LAYER_EDGES],
                     help="classes of layers: the levels share deformation length and return time within a class, "
                          "and the pressures where a class ends are learned (0: every level has its own numbers)")
     ap.add_argument("--lr-new", type=float, default=None,

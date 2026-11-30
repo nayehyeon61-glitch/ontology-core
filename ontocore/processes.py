@@ -23,7 +23,8 @@ CLASS_OF = {"orography": "BoundaryForcing", "friction": "BoundaryForcing", "ther
             "moisture": "ThermalForcing", "surface": "ThermalForcing", "diffusion": "ScaleSelectiveDamping",
             "regions": "RegionalRelaxation"}
 BELT_EDGES = [r[2] for r in REGIONS[:-1]]  # first values of the latitudes where one belt ends (they are learned)
-LAYER_EDGES = {2: [150.0], 3: [150.0, 775.0], 4: [150.0, 350.0, 775.0]}  # first values of the layer boundaries, hPa
+# first values of the pressures where one class of layers ends, hPa (they are learned)
+LAYER_EDGES = {2: [150.0], 3: [150.0, 775.0], 4: [150.0, 350.0, 775.0], 6: [75.0, 150.0, 350.0, 550.0, 775.0]}
 
 # name: (label, law, source in the textbooks or "", what it uses besides the flow or None)
 CATALOG = {
