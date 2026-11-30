@@ -95,6 +95,10 @@ def main():
     ap.add_argument("--init", default=None, help="core.pt to start from (numbers it does not hold keep their first value)")
     ap.add_argument("--couple", type=float, default=0.0,
                     help="first value of the learned factor on the stretching coupling between levels (0: none)")
+    ap.add_argument("--level-weights", type=float, nargs="+", default=None,
+                    help="weight of each level in the loss and in the choice on the dev year (default: equal)")
+    ap.add_argument("--lead-weights", type=float, nargs="+", default=None,
+                    help="weight of each lead in the loss and in the choice on the dev year (default: equal)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     torch.manual_seed(0)
@@ -115,6 +119,15 @@ def main():
     for name, p in (("S", core.S), ("mu", core.raw_mu2), ("r", core.raw_r)):
         p.requires_grad_(name not in a.freeze)
     w = torch.as_tensor(data.grid.w)[None, None]
+    wlev = torch.tensor(a.level_weights or [1.0] * len(C.LEVELS_HPA), dtype=torch.float64)
+    wlead = torch.tensor(a.lead_weights or [1.0] * len(a.leads), dtype=torch.float64)
+    wlev, wlead = wlev / wlev.sum(), wlead / wlead.sum()
+    i500 = list(C.LEVELS_HPA).index(500)
+
+    def pooled(rel):
+        """One number from {lead: (levels,)}: the weighted mean over levels and leads."""
+        return sum(wl * (torch.as_tensor(rel[L]).double() * wlev).sum() for wl, L in zip(wlead, a.leads))
+
     hi = max(a.leads)
     tr = data.days(TRAIN, hi=hi)
     tr = tr[data.train[tr + hi]][::a.every]
@@ -133,21 +146,23 @@ def main():
                     mom = moments(core, fields, dev[i:i + 20], a.leads, w)
                     tot = mom if tot is None else {L: tot[L] + mom[L] for L in a.leads}
                 per = {L: unexplained(tot[L]).numpy() for L in a.leads}
-                return float(np.mean([v.mean() for v in per.values()])), per
+                return float(pooled(per)), per
             tot, per = [], {L: [] for L in a.leads}
             for i in range(0, len(dev), 20):
                 l, rel = loss_of(core, fields, dev[i:i + 20], a.leads, w)
                 tot.append(float(l) * len(dev[i:i + 20]))
                 for L in a.leads:
                     per[L].append(rel[L].numpy() * len(dev[i:i + 20]))
-        return sum(tot) / len(dev), {L: (np.sum(v, 0) / len(dev)) for L, v in per.items()}
+        per = {L: (np.sum(v, 0) / len(dev)) for L, v in per.items()}
+        return float(pooled(per)), per
 
     def train_loss(days):
         if a.loss == "blend":
             mom = moments(core, fields, days, a.leads, w)
             rel = {L: unexplained(mom[L]) for L in a.leads}
-            return torch.stack([v.mean() for v in rel.values()]).mean(), rel
-        return loss_of(core, fields, days, a.leads, w)
+            return pooled(rel), rel
+        rel = loss_of(core, fields, days, a.leads, w)[1]
+        return pooled(rel), rel
 
     t0 = time.time()
     d0, per0 = on_dev()
@@ -174,8 +189,10 @@ def main():
         if step % a.dev_every == 0 or step == steps or (a.limit and step == a.limit):
             d, per = on_dev()
             hist.append({"step": step, "dev": d, "train": float(loss),
-                         "by_lead": {L: float(per[L].mean()) for L in a.leads}})
-            msg += f" | dev {d:.4f} " + " ".join(f"{L}d {per[L].mean():.3f}" for L in a.leads)
+                         "by_lead": {L: float(per[L].mean()) for L in a.leads},
+                         "by_lead_500": {L: float(per[L][i500]) for L in a.leads}})
+            msg += f" | dev {d:.4f} " + " ".join(f"{L}d {per[L].mean():.3f}" for L in a.leads) + \
+                " | 500 hPa " + " ".join(f"{per[L][i500]:.3f}" for L in a.leads)
             if d < best[0]:
                 best = (d, step)
                 torch.save({"config": cfg, "state": core.state_dict(), "step": step, "dev": d,

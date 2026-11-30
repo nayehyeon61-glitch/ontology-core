@@ -1,0 +1,2 @@
+runs/transition_learn/core.pt members 1 eps 0: unexplained, all levels 1d 0.153 3d 0.503 5d 0.717 7d 0.832 10d 0.900 | 500 hPa 1d 0.126 3d 0.483 5d 0.750 7d 0.890 10d 0.968 | damped persistence at 500 hPa 1d 0.331 3d 0.810 5d 0.911 7d 0.951 10d 0.979 | 17s
+runs/transition_learn/core.pt members 8 eps 0.15: unexplained, all levels 1d 0.153 3d 0.503 5d 0.716 7d 0.831 10d 0.900 | 500 hPa 1d 0.127 3d 0.484 5d 0.749 7d 0.888 10d 0.967 | damped persistence at 500 hPa 1d 0.331 3d 0.810 5d 0.911 7d 0.951 10d 0.979 | 131s
