@@ -1,0 +1,55 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix tc: <https://github.com/nayehyeon61-glitch/ontology-core/ns#> .
+@prefix pso: <https://github.com/nayehyeon61-glitch/ontology-core/pso#> .
+@prefix bfo: <https://github.com/nayehyeon61-glitch/ontology-core/bfo#> .
+
+# PSO-Physics: every dependent entity has a bearer, every behaviour belongs to a process and follows a law
+tc:DependentShape a sh:NodeShape ;
+    sh:targetClass pso:PhysicalProperty, pso:MaterialProperty, pso:Shape, pso:Field ;
+    sh:property [ sh:path bfo:sDependsOn ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+tc:ContactShape a sh:NodeShape ; sh:targetClass pso:Contact ;
+    sh:property [ sh:path bfo:sDependsOn ; sh:minCount 2 ; sh:maxCount 2 ; sh:class pso:FiatObjectSurface ] .
+
+tc:MaterialPropertyShape a sh:NodeShape ; sh:targetClass pso:MaterialProperty ;
+    sh:property [ sh:path bfo:sDependsOn ; sh:class pso:MaterialSubstance ] ;
+    sh:property [ sh:path tc:value ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:double ] .
+
+tc:BehaviourShape a sh:NodeShape ; sh:targetClass pso:PhysicalBehaviour, tc:Mechanism ;
+    sh:property [ sh:path bfo:processProfileOf ; sh:minCount 1 ; sh:class bfo:Process ] ;
+    sh:property [ sh:path tc:followsLaw ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tc:PhysicalLaw ] .
+
+tc:ProcessShape a sh:NodeShape ; sh:targetClass bfo:Process ;
+    sh:property [ sh:path bfo:hasParticipant ; sh:minCount 1 ] ;
+    sh:property [ sh:path bfo:occupiesTemporalRegion ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:class bfo:OneDimensionalTemporalRegion ] .
+
+tc:PartShape a sh:NodeShape ; sh:targetClass bfo:FiatObjectPart, pso:FiatObjectSurface ;
+    sh:property [ sh:path bfo:continuantPartOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class bfo:Object ] .
+
+tc:ObjectShape a sh:NodeShape ; sh:targetNode tc:obj_atmosphere ;
+    sh:property [ sh:path pso:madeOf ; sh:minCount 1 ; sh:class pso:MaterialSubstance ] .
+
+# PSO-Sim: every information entity is about something physical; every symbol has one implementation
+tc:AboutShape a sh:NodeShape ;
+    sh:targetClass pso:Domain, pso:Mesh, pso:TimeStep, pso:InitialCondition, pso:BoundaryCondition, tc:Equation,
+                   tc:PrognosticVariable, tc:DiagnosticVariable, tc:CoordinateField, tc:Constant ;
+    sh:property [ sh:path pso:isAbout ; sh:minCount 1 ] .
+
+tc:SymbolShape a sh:NodeShape ;
+    sh:targetClass tc:PrognosticVariable, tc:DiagnosticVariable, tc:CoordinateField, tc:Constant ;
+    sh:property [ sh:path tc:implementedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path tc:inputs ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+
+tc:PrognosticShape a sh:NodeShape ; sh:targetClass tc:PrognosticVariable ;
+    sh:property [ sh:path pso:isAbout ; sh:class pso:PhysicalProperty ] .
+
+tc:TermMechanismShape a sh:NodeShape ; sh:targetClass tc:Term ;
+    sh:property [ sh:path tc:represents ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tc:Mechanism ] .
+
+tc:OperatorImplShape a sh:NodeShape ; sh:targetClass tc:Operator ;
+    sh:property [ sh:path tc:implementedBy ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+tc:BoundaryConditionShape a sh:NodeShape ; sh:targetClass pso:BoundaryCondition ;
+    sh:property [ sh:path pso:isAbout ; sh:minCount 3 ] .

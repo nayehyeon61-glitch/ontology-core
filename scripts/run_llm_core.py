@@ -28,11 +28,10 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from ontocore import contract as C, gate, propose  # noqa: E402
+from ontocore import contract as C, gate, propose, pso  # noqa: E402
 from ontocore import llm_core as L  # noqa: E402
 from ontocore.llm_fit import NL, Evidence, Independent, Shared, dev_skill, score  # noqa: E402
-from ontocore.onto import EQUATION_VARS, TC, Onto, Term, signature  # noqa: E402
-from rdflib import Literal  # noqa: E402
+from ontocore.onto import EQUATION_VARS, Onto, Term, signature  # noqa: E402
 
 MODELS = {"onto-llama": "/home/user/models/Llama-3.2-1B-OntlogyLearning-DBpediaArchivo-StructSelect-Q1-e1",
           "llama": "/home/user/models/Llama-3.2-1B"}
@@ -83,7 +82,9 @@ class Embedder:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--embed", required=True, choices=["onto-llama", "llama", "random", "onehot"])
-    ap.add_argument("--gen", default="ll", choices=["ll", "zs", "random", "rules"])
+    ap.add_argument("--gen", default="ll", choices=["ll", "zs", "mix", "random", "rules"])
+    ap.add_argument("--onto", default="pso", choices=["pso", "flat"],
+                    help="pso: physics and simulation layers after Cheong & Butscher (2019); flat: terms only")
     ap.add_argument("--out", required=True)
     ap.add_argument("--cache", default="runs/cache_leads")
     ap.add_argument("--emb-cache", default="runs/cache_emb")
@@ -94,6 +95,7 @@ def main():
     ap.add_argument("--delta", type=float, default=1e-3, help="least gain in dev score to accept a term")
     ap.add_argument("--no-terms-prefix", action="store_true", help="ablation: the LLM does not see the terms")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--no-bench", action="store_true", help="skip the per-round comparison of the generators")
     a = ap.parse_args()
     os.makedirs(os.path.join(a.out, "ontology"), exist_ok=True)
     t_start = time.time()
@@ -102,12 +104,14 @@ def main():
         print(f"[{time.time() - t_start:7.0f}s] {s}", flush=True)
 
     o = Onto.v000()
+    if a.onto == "pso":
+        pso.extend(o)
     feats = {eq: features(o, eq) for eq in EQUATION_VARS}
     ev = load_evidence(feats, a.cache)
     frags, owner = [], []
     for eq in EQUATION_VARS:
         for k, f in enumerate(feats[eq]):
-            frags.append(L.term_text(eq, f))
+            frags.append(pso.term_text(o, eq, f) if a.onto == "pso" else L.term_text(eq, f))
             owner.append((eq, k))
     emb = Embedder(a.embed, a.emb_cache, a.seed)
     tag = f"llm:{a.embed}" if a.embed in MODELS else a.embed
@@ -115,6 +119,7 @@ def main():
     kinds = {(eq, k): t.kind for eq in EQUATION_VARS for k, t in enumerate(o.terms(eq))}
     tried = {eq: set() for eq in EQUATION_VARS}
     rows, enc_info = [], []
+    bench_log = open(os.path.join(a.out, "generators.jsonl"), "w")
     cand_log = open(os.path.join(a.out, "candidates.jsonl"), "w")
     val_log = open(os.path.join(a.out, "validation.jsonl"), "w")
     json.dump({**vars(a), "model": HF_ID.get(a.embed, a.embed), "python": platform.python_version(),
@@ -125,7 +130,10 @@ def main():
     def encode():
         if a.embed == "onehot":
             return None, None
-        prefix = L.ontology_text(o, with_terms=not a.no_terms_prefix)
+        if a.onto == "pso":
+            prefix = pso.llm_text(o, with_terms=not a.no_terms_prefix)
+        else:
+            prefix = L.ontology_text(o, with_terms=not a.no_terms_prefix)
         H, LL, info = emb(prefix, frags, log)
         enc_info.append(info)
         log(f"encoded: {info}")
@@ -139,18 +147,23 @@ def main():
     def predictor(Z):
         return Independent(ev, a.lam) if Z is None else Shared(ev, Z, a.lam)
 
-    def commit(rnd, coefs, sk, extra):
-        ver = f"v{rnd:03d}"
+    def write(coefs):
+        """The coefficients the predictor gives every accepted term go into the ontology (per lead)."""
         for eq in EQUATION_VARS:
             for i, k in enumerate(S[eq]):
                 c = [coefs[eq][j][:, i] for j in range(NL)]
-                t = Term(eq, feats[eq][k], list(c[0]), "Accepted", kinds.get((eq, k), "learned"),
-                         "primitive_equations" if (eq, k) in kinds else tag, extra["round_of"].get((eq, k), 0))
-                o.add_term(t)
-                o.g.set((TC[t.tid], TC.coefficientByLead,
-                         Literal(json.dumps({str(Ld): [float(f"{v:.6g}") for v in cc] for Ld, cc in zip(C.LEADS, c)}))))
-        prob = gate.check_graph(o)
+                o.add_term(Term(eq, feats[eq][k], list(c[0]), "Accepted", kinds.get((eq, k), "learned"),
+                                "primitive_equations" if (eq, k) in kinds else tag, round_of.get((eq, k), 0),
+                                gain_of.get((eq, k)), {str(Ld): list(cc) for Ld, cc in zip(C.LEADS, c)}))
+        learned = pso.sync(o) if a.onto == "pso" else []
+        prob = gate.check_graph(o) + (pso.check(o)[0] if a.onto == "pso" else [])
         assert not prob, prob
+        return learned
+
+    def commit(rnd, coefs, sk, extra):
+        ver = f"v{rnd:03d}"
+        learned = write(coefs)
+        extra = {**extra, "relations_learned": len(learned)}
         o.save(os.path.join(a.out, "ontology", f"{ver}.ttl"), ver)
         row = {"round": rnd, "version": ver, "embed": a.embed, "gen": a.gen, "terms": len(o.terms()),
                **{k: v for k, v in extra.items() if k != "round_of"},
@@ -166,7 +179,58 @@ def main():
             w.writeheader()
             w.writerows(rows)
 
-    round_of = {}
+    def rankings(rnd, eq, cands, pred, LLs, only=None):
+        """{generator: candidates in the order that generator proposes them} for the current ontology."""
+        out = {}
+        if only in (None, "rules"):
+            fr = propose.rank_rules(o, eq, [feats[eq][k] for k in cands], seed=a.seed)
+            pos = {signature(feats[eq][k]): k for k in cands}
+            out["rules"] = [pos[signature(f)] for f in fr]
+        if only in (None, "random"):
+            out["random"] = list(cands)
+            random.Random(f"{a.seed}-{rnd}-{eq}").shuffle(out["random"])
+        if LLs is not None and only in (None, "ll", "mix"):
+            out["ll"] = sorted(cands, key=lambda k: -LLs[eq][k])
+        if isinstance(pred, Shared) and only in (None, "zs", "mix"):
+            zs = {k: pred.zero_shot_gain(S, eq, k) for k in cands}
+            out["zs"] = sorted(cands, key=lambda k: -zs[k])
+        if "ll" in out and "zs" in out:  # mean rank of the structure prior and the predicted gain
+            r1 = {k: r for r, k in enumerate(out["ll"])}
+            r2 = {k: r for r, k in enumerate(out["zs"])}
+            out["mix"] = sorted(cands, key=lambda k: r1[k] + r2[k])
+        return out
+
+    def benchmark(rnd, pred, LLs):
+        """Every generator on the same state: the dev gain of each untried candidate added alone (the answer key
+        of an exhaustive search) against the order in which each generator would propose them."""
+        base = score(dev_skill(ev, S, pred.fit(S)))
+        agg = {}
+        for eq in EQUATION_VARS:
+            cands = [k for k in range(len(feats[eq])) if k not in S[eq] and k not in tried[eq]]
+            if not cands:
+                continue
+            gain = {k: score(dev_skill(ev, {**S, eq: S[eq] + [k]}, pred.refit_with(S, eq, S[eq] + [k]))) - base
+                    for k in cands}
+            good = {k for k in cands if gain[k] >= a.delta}
+            best = max(cands, key=lambda k: gain[k])
+            for name, order in rankings(rnd, eq, cands, pred, LLs).items():
+                top = order[:a.k]
+                rec = {"round": rnd, "eq": eq, "generator": name, "candidates": len(cands), "useful": len(good),
+                       "hits": len(good & set(top)), "gain_top": float(sum(max(gain[k], 0.0) for k in top)),
+                       "best_in_top": float(max(gain[k] for k in top)), "best": float(gain[best]),
+                       "rank_of_best": order.index(best) + 1}
+                bench_log.write(json.dumps(rec) + "\n")
+                g = agg.setdefault(name, {"hits": 0, "useful": 0, "mrr": [], "regret": []})
+                g["hits"] += rec["hits"]
+                g["useful"] += min(len(good), a.k)
+                g["mrr"].append(1.0 / rec["rank_of_best"])
+                g["regret"].append(rec["best_in_top"] / rec["best"] if rec["best"] > 0 else 1.0)
+        bench_log.flush()
+        log("generators " + json.dumps({n: {"hits": f"{g['hits']}/{g['useful']}", "mrr": round(float(np.mean(g["mrr"])), 3),
+                                              "best_found": round(float(np.mean(g["regret"])), 3)}
+                                         for n, g in agg.items()}))
+
+    round_of, gain_of = {}, {}
     # v000: the primitive equations as written (coefficient +-1 for every lead)
     v0 = {eq: [np.array([t.coef for t in o.terms(eq)]).T.reshape(-1, len(S[eq])) if S[eq] else
                np.zeros((len(L.slot_of(eq)), 0))] * NL for eq in EQUATION_VARS}
@@ -211,26 +275,19 @@ def main():
         best = score(dev_skill(ev, S, coefs))
         best_reenc = best
         n_prop = n_acc = 0
+        if not a.no_bench:
+            benchmark(rnd, pred, LLs)
         for eq in EQUATION_VARS:
             cands = [k for k in range(len(feats[eq])) if k not in S[eq] and k not in tried[eq]]
             if not cands:
                 continue
-            if a.gen == "ll":
-                ranked = sorted(cands, key=lambda k: -LLs[eq][k])
-            elif a.gen == "zs":
-                ranked = sorted(cands, key=lambda k: -pred.zero_shot_gain(S, eq, k))
-            elif a.gen == "rules":
-                fr = propose.rank_rules(o, eq, [feats[eq][k] for k in cands], seed=a.seed)
-                pos = {signature(f): k for k, f in zip(cands, [feats[eq][k] for k in cands])}
-                ranked = [pos[signature(f)] for f in fr]
-            else:
-                ranked = list(cands)
-                random.Random(f"{a.seed}-{rnd}-{eq}").shuffle(ranked)
+            ranked = rankings(rnd, eq, cands, pred, LLs, only=a.gen)[a.gen]
             props = ranked[:a.k]
             n_prop += len(props)
             for r, k in enumerate(props):
                 tried[eq].add(k)
                 cand_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[eq][k]), "rank": r,
+                                           "mechanism": pso.mechanism_of(o, eq, feats[eq][k]),
                                            "generator": f"{tag}/{a.gen}",
                                            "loglik": None if LLs is None else float(LLs[eq][k])}) + "\n")
             ok = [k for k in props if gate.check_hard(o, eq, feats[eq][k]) is None]
@@ -252,6 +309,7 @@ def main():
                 S[eq].append(k)
                 round_of[(eq, k)] = rnd
                 gains[k] = g
+                gain_of[(eq, k)] = g
                 left.remove(k)
                 coefs = pred.fit(S)
                 best = score(dev_skill(ev, S, coefs))
@@ -277,7 +335,8 @@ def main():
     sk = dev_skill(ev, S, coefs)
     if Z is not None:
         loeo["final"] = leave_one_equation_out(pred, ev, S)
-    o.save(os.path.join(a.out, "ontology", "final.ttl"))
+    learned = write(coefs)
+    o.save(os.path.join(a.out, "ontology", "final.ttl"), "final")
     np.savez(os.path.join(a.out, "model.npz"),
              model=json.dumps({eq: {"sigs": [signature(feats[eq][k]) for k in S[eq]],
                                     "factors": [feats[eq][k] for k in S[eq]],
@@ -285,9 +344,19 @@ def main():
                                for eq in EQUATION_VARS}),
              dev_skill=json.dumps({eq: v.tolist() for eq, v in sk.items()}))
     json.dump({"final_dev_score": score(sk), "final_dev_skill": {eq: v.tolist() for eq, v in sk.items()},
+               "terms": {eq: len(S[eq]) for eq in EQUATION_VARS}, "relations_learned": learned,
+               "mechanisms": mech_count(o),
                "leave_one_equation_out": loeo, "encodings": enc_info, "seconds": round(time.time() - t_start)},
               open(os.path.join(a.out, "summary.json"), "w"), indent=1)
     log(f"done: final dev score {score(sk):.4f}, loeo {json.dumps(loeo)}")
+
+
+def mech_count(o):
+    out = {}
+    for t in o.terms():
+        m = pso.mechanism_of(o, t.eq, t.factors)
+        out[m] = out.get(m, 0) + 1
+    return out
 
 
 def leave_one_equation_out(pred, ev, S):
