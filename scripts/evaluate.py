@@ -47,6 +47,8 @@ def main():
     ap.add_argument("--train", type=int, nargs="+", default=[2012, 2013, 2014, 2015])
     ap.add_argument("--test", type=int, default=2017)
     ap.add_argument("--rollout", action="store_true")
+    ap.add_argument("--scheme", default="rk4", choices=["rk4", "heun", "euler"], help="solver of --rollout")
+    ap.add_argument("--sub", type=int, default=None, help="substeps per day of --rollout (euler with 1 iterates the fitted one-day map)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     data = Data(a.data, a.train + [2016, a.test], a.train)
@@ -72,7 +74,9 @@ def main():
         lc = all(t.lead_coef for t in o.terms())
         jobs.append((name, onto_job(o, lc)))
         if a.rollout and lc:
-            jobs.append((name + "+rollout", lambda o=o: F.rollout(F.model_of(o), data, Q, ics)))
+            tag = f"+rollout[{a.scheme},{a.sub or F.N_SUB}/day]"
+            jobs.append((name + tag, lambda o=o: F.rollout(F.model_of(o), data, Q, ics, n_sub=a.sub,
+                                                         scheme=a.scheme)))
     rows, var_rows = [], []
     for name, make in jobs:
         fc = make()
