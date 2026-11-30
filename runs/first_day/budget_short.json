@@ -1,0 +1,83 @@
+{
+ "core": "runs/transition_short/core.pt",
+ "year": 2016,
+ "days": 119,
+ "levels_hPa": [
+  50,
+  100,
+  200,
+  250,
+  300,
+  400,
+  500,
+  600,
+  700,
+  850,
+  925,
+  1000
+ ],
+ "relative_error": 0.5404335924054402,
+ "by_level": {
+  "relative_error": [
+   0.6786403069200406,
+   0.6092252007377664,
+   0.5668832305320765,
+   0.47434644975458784,
+   0.450363647661529,
+   0.4417762363820472,
+   0.45309565368118243,
+   0.4761122379929117,
+   0.5168680624448974,
+   0.5481073692329634,
+   0.5705960867399598,
+   0.635315733832376
+  ]
+ },
+ "by_belt": {
+  "south_polar": {
+   "share": 0.06315173526423178,
+   "relative_error": 0.5255300684040012
+  },
+  "south_midlat": {
+   "share": 0.30863080822951067,
+   "relative_error": 0.42494966939842366
+  },
+  "tropics": {
+   "share": 0.33218937138576204,
+   "relative_error": 0.8278040124603284
+  },
+  "north_midlat": {
+   "share": 0.2535824824564491,
+   "relative_error": 0.5415590525179232
+  },
+  "north_polar": {
+   "share": 0.04244560266404648,
+   "relative_error": 0.5571896491873845
+  }
+ },
+ "by_scale": {
+  "zonal_mean": {
+   "share": 0.10540029083890805,
+   "relative_error": 0.8018762486057593
+  },
+  "planetary": {
+   "share": 0.5094313547352878,
+   "relative_error": 0.6396554175426025
+  },
+  "synoptic": {
+   "share": 0.2888460525828277,
+   "relative_error": 0.43154715691123197
+  },
+  "small": {
+   "share": 0.09632230184297651,
+   "relative_error": 0.45568360956222825
+  }
+ },
+ "z500": {
+  "rmse": 205.14515788084717,
+  "rmse_with_the_true_change_of_psi": 114.54483664687396,
+  "climatology": 801.3516942998431,
+  "share_of_handover": 0.3117658149825355
+ },
+ "text": "\n# where the forecast of the first day goes wrong (development year). tc:relativeError: the error of the stream function after one day over the change that happened; tc:shareOfError: part of the whole error\ntc:err_day1 a tc:ForecastError ; rdfs:label \"what the forecast of the transition gets wrong after one day\" ; tc:errorOf tc:trans_vorticity ; tc:leadDays 1 ; tc:relativeError 0.54 ; tc:largestOn tc:prop_psi_50 , tc:prop_psi_1000 , tc:prop_psi_100 ; tc:smallestOn tc:prop_psi_400 , tc:prop_psi_300 , tc:prop_psi_500 .\ntc:prop_psi_50 tc:relativeErrorAfterOneDay 0.68 . tc:prop_psi_100 tc:relativeErrorAfterOneDay 0.61 . tc:prop_psi_200 tc:relativeErrorAfterOneDay 0.57 . tc:prop_psi_250 tc:relativeErrorAfterOneDay 0.47 . tc:prop_psi_300 tc:relativeErrorAfterOneDay 0.45 . tc:prop_psi_400 tc:relativeErrorAfterOneDay 0.44 . tc:prop_psi_500 tc:relativeErrorAfterOneDay 0.45 . tc:prop_psi_600 tc:relativeErrorAfterOneDay 0.48 . tc:prop_psi_700 tc:relativeErrorAfterOneDay 0.52 . tc:prop_psi_850 tc:relativeErrorAfterOneDay 0.55 . tc:prop_psi_925 tc:relativeErrorAfterOneDay 0.57 . tc:prop_psi_1000 tc:relativeErrorAfterOneDay 0.64 .\ntc:err_day1_zonal_mean a tc:ForecastError ; rdfs:label \"the error of the first day in the zonal mean (zonal wavenumber 0)\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.11 ; tc:relativeError 0.80 .\ntc:err_day1_planetary a tc:ForecastError ; rdfs:label \"the error of the first day in planetary waves (zonal wavenumbers 1 to 3)\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.51 ; tc:relativeError 0.64 .\ntc:err_day1_synoptic a tc:ForecastError ; rdfs:label \"the error of the first day in synoptic waves (zonal wavenumbers 4 to 7)\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.29 ; tc:relativeError 0.43 .\ntc:err_day1_small a tc:ForecastError ; rdfs:label \"the error of the first day in the smallest scales of the grid (zonal wavenumbers 8 and more)\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.10 ; tc:relativeError 0.46 .\ntc:err_day1_south_polar a tc:ForecastError ; rdfs:label \"the error of the first day in the latitude belt south polar\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.06 ; tc:relativeError 0.53 .\ntc:err_day1_south_midlat a tc:ForecastError ; rdfs:label \"the error of the first day in the latitude belt south midlat\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.31 ; tc:relativeError 0.42 .\ntc:err_day1_tropics a tc:ForecastError ; rdfs:label \"the error of the first day in the latitude belt tropics\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.33 ; tc:relativeError 0.83 .\ntc:err_day1_north_midlat a tc:ForecastError ; rdfs:label \"the error of the first day in the latitude belt north midlat\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.25 ; tc:relativeError 0.54 .\ntc:err_day1_north_polar a tc:ForecastError ; rdfs:label \"the error of the first day in the latitude belt north polar\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.04 ; tc:relativeError 0.56 .\ntc:err_day1_handover a tc:ForecastError ; rdfs:label \"the part of the error of geopotential at 500 hPa after one day that the balance relations leave when the change of the stream function is the true one\" ; tc:partOfError tc:err_day1 ; tc:shareOfError 0.31 ."
+}
