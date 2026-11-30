@@ -1,0 +1,40 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix tc: <https://github.com/nayehyeon61-glitch/ontology-core/ns#> .
+
+tc:EquationShape a sh:NodeShape ; sh:targetClass tc:Equation ;
+    sh:property [ sh:path tc:tendencyOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tc:PrognosticVariable ] ;
+    sh:property [ sh:path tc:hasTerm ; sh:class tc:Term ] .
+
+tc:TermShape a sh:NodeShape ; sh:targetClass tc:Term ;
+    sh:property [ sh:path tc:hasFactor ; sh:minCount 1 ; sh:maxCount 4 ; sh:class tc:Factor ] ;
+    sh:property [ sh:path tc:coefficient ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path tc:status ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( tc:Accepted tc:Candidate tc:Rejected tc:Retracted ) ] ;
+    sh:property [ sh:path tc:proposedBy ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path tc:round ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path [ sh:inversePath tc:hasTerm ] ; sh:maxCount 1 ] .
+
+tc:FactorShape a sh:NodeShape ; sh:targetClass tc:Factor ;
+    sh:property [ sh:path tc:hasOperator ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tc:Operator ] ;
+    sh:property [ sh:path tc:ofQuantity ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path tc:power ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                  sh:minInclusive 1 ; sh:maxInclusive 2 ] .
+
+tc:DimensionedShape a sh:NodeShape ; sh:targetClass tc:Operator ;
+    sh:property [ sh:path tc:dimM ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:dimL ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:dimT ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:dimK ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:parity ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( 1 -1 ) ] .
+
+tc:QuantityShape a sh:NodeShape ;
+    sh:targetClass tc:PrognosticVariable, tc:DiagnosticVariable, tc:CoordinateField, tc:Constant ;
+    sh:property [ sh:path tc:name ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path tc:dimM ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:dimL ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:dimT ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:dimK ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path tc:parity ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( 1 -1 ) ] ;
+    sh:property [ sh:path tc:shape ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "level" "surface" "coord" "coordp" "const" ) ] .

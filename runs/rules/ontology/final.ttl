@@ -1,0 +1,5122 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix tc: <https://github.com/nayehyeon61-glitch/ontology-core/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+tc: a owl:Ontology ;
+    rdfs:label "Tendency core ontology" ;
+    owl:versionInfo "v004" .
+
+tc:Candidate a tc:Status .
+
+tc:hasFactor a owl:ObjectProperty ;
+    rdfs:domain tc:Term ;
+    rdfs:range tc:Factor .
+
+tc:hasOperator a owl:ObjectProperty ;
+    rdfs:domain tc:Factor ;
+    rdfs:range tc:Operator .
+
+tc:hasTerm a owl:ObjectProperty ;
+    rdfs:domain tc:Equation ;
+    rdfs:range tc:Term .
+
+tc:ofQuantity a owl:ObjectProperty ;
+    rdfs:domain tc:Factor ;
+    rdfs:range tc:Quantity .
+
+tc:q_Phi1000 a tc:DiagnosticVariable ;
+    rdfs:label "geopotential at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:name "Phi1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_Phi .
+
+tc:q_Phi500 a tc:DiagnosticVariable ;
+    rdfs:label "geopotential at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:name "Phi500" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_Phi .
+
+tc:q_Rd_over_p a tc:CoordinateField ;
+    rdfs:label "R_d / p" ;
+    tc:dimK -1 ;
+    tc:dimL 3 ;
+    tc:dimM -1 ;
+    tc:dimT 0 ;
+    tc:name "Rd_over_p" ;
+    tc:parity 1 ;
+    tc:shape "coordp" .
+
+tc:q_T1000 a tc:DiagnosticVariable ;
+    rdfs:label "temperature at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "T1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_T .
+
+tc:q_T850 a tc:DiagnosticVariable ;
+    rdfs:label "temperature at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "T850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_T .
+
+tc:q_omega1000 a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:name "omega1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_omega .
+
+tc:q_omega500 a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:name "omega500" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_omega .
+
+tc:q_omega850 a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:name "omega850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_omega .
+
+tc:sliceOf a owl:ObjectProperty ;
+    rdfs:domain tc:Quantity ;
+    rdfs:range tc:Quantity .
+
+tc:tendencyOf a owl:ObjectProperty ;
+    rdfs:domain tc:Equation ;
+    rdfs:range tc:PrognosticVariable .
+
+tc:term_Phi_05686e8d0b a tc:Term ;
+    rdfs:label "dlag(Phi)*id(div)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.67672e-04 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_195aa42a5f a tc:Term ;
+    rdfs:label "anom(Phi)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.53076e-03 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_20204ac025 a tc:Term ;
+    rdfs:label "anom(Phi)*id(div)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.85927e-04 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_233e41e9ab a tc:Term ;
+    rdfs:label "dlag(Phi)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.97203e-05 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_2d2d7eb90c a tc:Term ;
+    rdfs:label "id(Phi)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.49549e-03 ;
+    tc:hasFactor tc:fac_id_Phi,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_2f54e20ea3 a tc:Term ;
+    rdfs:label "ddp(Phi)*id(msl)*id(rate)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.97827e-05 ;
+    tc:hasFactor tc:fac_ddp_Phi,
+        tc:fac_id_msl,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_3432ecaa1d a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.07926e-04 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_44325e892c a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.24952e-04 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_61c99bea23 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.61152e-04 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_68d912be13 a tc:Term ;
+    rdfs:label "dlag(Phi)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -5.32859e-06 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_78a7dbaf78 a tc:Term ;
+    rdfs:label "dlag(Phi)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.02069e-03 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_7a166501fa a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(div)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.61921e-04 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_89a7938e98 a tc:Term ;
+    rdfs:label "anom(Phi)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.16227e-05 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_94a6b67370 a tc:Term ;
+    rdfs:label "anom(Phi)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.2856e-05 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_96df2b063d a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(f)*id(q)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.80011e-03 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_f,
+        tc:fac_id_q ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_ac90dba137 a tc:Term ;
+    rdfs:label "dlag(Phi)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.76969e-04 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_b03c4ca8bd a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.64467e-05 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_b6d92376bb a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(inv_a)*id(v)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.60768e-04 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_c3ad7ea357 a tc:Term ;
+    rdfs:label "id(Phi)*id(rate)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.33377e-04 ;
+    tc:hasFactor tc:fac_id_Phi,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_d8fd8dc863 a tc:Term ;
+    rdfs:label "anom(Phi)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.86877e-04 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_dd17d1aa4a a tc:Term ;
+    rdfs:label "id(Phi)*id(nu)*lap(q)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.04109e-04 ;
+    tc:hasFactor tc:fac_id_Phi,
+        tc:fac_id_nu,
+        tc:fac_lap_q ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_e44ce0b050 a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.99162e-03 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_00cf47da02 a tc:Term ;
+    rdfs:label "anom(T)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.58807e-03 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_057b4f5f2e a tc:Term ;
+    rdfs:label "ddphi(v)*id(T)*id(inv_a)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.87152e-03 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_T,
+        tc:fac_id_inv_a ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_1058e6500b a tc:Term ;
+    rdfs:label "anom(T)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.47285e-04 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_14767bcf81 a tc:Term ;
+    rdfs:label "ddlam(T)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.05487e-03 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_2152ed8baf a tc:Term ;
+    rdfs:label "ddlam(T)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.15431e-04 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_2c3638d03e a tc:Term ;
+    rdfs:label "dlag(T)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.53474e-04 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_2d9fc18b49 a tc:Term ;
+    rdfs:label "dlag(T)*id(div)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.91325e-04 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_30e36a6325 a tc:Term ;
+    rdfs:label "ddp(T)*id(rate)*id(sp)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.29414e-03 ;
+    tc:hasFactor tc:fac_ddp_T,
+        tc:fac_id_rate,
+        tc:fac_id_sp ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_4be67e6038 a tc:Term ;
+    rdfs:label "dlag(T)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.81808e-04 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_58f7beec27 a tc:Term ;
+    rdfs:label "ddphi(T)*id(f)*id(q)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.18314e-03 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_f,
+        tc:fac_id_q ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_619c400ade a tc:Term ;
+    rdfs:label "dlag(T)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.65849e-04 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_634663b7b3 a tc:Term ;
+    rdfs:label "id(T)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.65126e-04 ;
+    tc:hasFactor tc:fac_id_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_68295e9002 a tc:Term ;
+    rdfs:label "ddphi(T)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.76846e-04 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_72d6f10629 a tc:Term ;
+    rdfs:label "ddlam(T)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.2251e-03 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_74c7ffaf59 a tc:Term ;
+    rdfs:label "anom(T)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.63176e-06 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_7847249b07 a tc:Term ;
+    rdfs:label "anom(T)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.28341e-04 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_832775857f a tc:Term ;
+    rdfs:label "id(T)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.31759e-04 ;
+    tc:hasFactor tc:fac_id_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_95dfbd8fbf a tc:Term ;
+    rdfs:label "ddlam(T)*id(div)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.4119e-04 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_9bef8b3a63 a tc:Term ;
+    rdfs:label "id(T)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.35758e-04 ;
+    tc:hasFactor tc:fac_id_T,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_b6851a3882 a tc:Term ;
+    rdfs:label "ddp(T)*id(msl)*id(rate)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.26428e-03 ;
+    tc:hasFactor tc:fac_ddp_T,
+        tc:fac_id_msl,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_b76cf1f081 a tc:Term ;
+    rdfs:label "id(Tv)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]" ;
+    tc:evidence 8.77526e-04 ;
+    tc:hasFactor tc:fac_id_Tv,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:kind "adiabatic" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Retracted .
+
+tc:term_T_b80bd47e24 a tc:Term ;
+    rdfs:label "anom(u)*id(T)*id(inv_a)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.74227e-04 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_T,
+        tc:fac_id_inv_a ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_bb130f963b a tc:Term ;
+    rdfs:label "dlag(T)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.66306e-04 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_d1ddfdc081 a tc:Term ;
+    rdfs:label "ddphi(T)*id(f)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.56934e-04 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_f ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_T_dd701c7d3a a tc:Term ;
+    rdfs:label "ddphi(T)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.09022e-04 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_e7bc5b3697 a tc:Term ;
+    rdfs:label "anom(T)*id(div)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.0755e-04 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_T_edb5b34ec3 a tc:Term ;
+    rdfs:label "dlag(u)*id(T)*id(inv_a_cosphi)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.25827e-04 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_T,
+        tc:fac_id_inv_a_cosphi ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_01598f7fad a tc:Term ;
+    rdfs:label "ddphi(msl)*id(f)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.13258e-06 ;
+    tc:hasFactor tc:fac_ddphi_msl,
+        tc:fac_id_f ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_02fec68efb a tc:Term ;
+    rdfs:label "dlag(msl)*id(div1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.64153e-04 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_0554017d96 a tc:Term ;
+    rdfs:label "anom(msl)*id(inv_a)*id(u700)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.13867e-05 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_083dcf694d a tc:Term ;
+    rdfs:label "anom(msl)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.49073e-06 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_09256545cc a tc:Term ;
+    rdfs:label "anom(msl)*id(tanphi_over_a)*id(v700)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -4.45309e-06 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v700 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_1582e79335 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.92859e-05 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_16ef03d58d a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -2.85447e-06 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_35e61591dc a tc:Term ;
+    rdfs:label "ddlam(msl)*id(div1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.1038e-04 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_48351a5e0b a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.67453e-04 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_7422435586 a tc:Term ;
+    rdfs:label "ddphi(msl)*id(tanphi_over_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -4.58138e-05 ;
+    tc:hasFactor tc:fac_ddphi_msl,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_7ff7b7d628 a tc:Term ;
+    rdfs:label "anom(msl)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.96755e-03 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_99e54200c9 a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.46713e-04 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_9c969afc74 a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.72648e-04 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_9cd51dc3e0 a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a)*id(u700)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.00444e-04 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_9e3ae351e8 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(div850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.08851e-05 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_a9a2241953 a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.86583e-04 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_ad2b1cee06 a tc:Term ;
+    rdfs:label "anom(msl)*id(tanphi_over_a)*id(v500)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -6.95784e-07 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v500 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_b01750d73b a tc:Term ;
+    rdfs:label "anom(msl)*id(tanphi_over_a)*id(v850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -3.57955e-06 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v850 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_b172dd9402 a tc:Term ;
+    rdfs:label "anom(msl)*id(div850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.53098e-04 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_b5b1d6ec67 a tc:Term ;
+    rdfs:label "anom(msl)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.06605e-04 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_b5b250629d a tc:Term ;
+    rdfs:label "dlag(msl)*id(div850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.0079e-04 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_d5faba7dbf a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a)*id(u700)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.71436e-04 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_d7f832f1c7 a tc:Term ;
+    rdfs:label "anom(msl)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.75548e-04 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_e842e4693e a tc:Term ;
+    rdfs:label "dlag(msl)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.72432e-03 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_q_012b948514 a tc:Term ;
+    rdfs:label "id(inv_a_cosphi)*id(q)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.91796e-04 ;
+    tc:hasFactor tc:fac_id_inv_a_cosphi,
+        tc:fac_id_q,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_170d4c0cc4 a tc:Term ;
+    rdfs:label "ddphi(q)*id(f)*id(q)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.41419e-03 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_f,
+        tc:fac_id_q ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_1897b9567b a tc:Term ;
+    rdfs:label "ddlam(q)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.74874e-05 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_26668b7cd1 a tc:Term ;
+    rdfs:label "dlag(q)*id(rate)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.88235e-04 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_q_274fd52a99 a tc:Term ;
+    rdfs:label "ddlam(q)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.88519e-04 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_37d496c7a5 a tc:Term ;
+    rdfs:label "anom(q)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.27108e-04 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_q_3cdbfefdbf a tc:Term ;
+    rdfs:label "anom(q)*id(div)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.46336e-04 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_49b16478c7 a tc:Term ;
+    rdfs:label "ddlam(u)*id(inv_a_cosphi)*id(q)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.56483e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_q ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_74d5aa32e3 a tc:Term ;
+    rdfs:label "dlag(q)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.05934e-04 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_q_7b1e003c32 a tc:Term ;
+    rdfs:label "dlag(q)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.79761e-04 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_q_7fc88e785d a tc:Term ;
+    rdfs:label "id(inv_a)*id(q)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.16625e-04 ;
+    tc:hasFactor tc:fac_id_inv_a,
+        tc:fac_id_q,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_810b8462cd a tc:Term ;
+    rdfs:label "id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -9.75429e-05 ;
+    tc:hasFactor tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_907a421d40 a tc:Term ;
+    rdfs:label "dlag(q)*id(div)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.8291e-04 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_95215ba451 a tc:Term ;
+    rdfs:label "dlag(q)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.11113e-05 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_a1c049c212 a tc:Term ;
+    rdfs:label "ddphi(q)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.81563e-04 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_b113dbda13 a tc:Term ;
+    rdfs:label "id(q)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.73347e-05 ;
+    tc:hasFactor tc:fac_id_q,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_b2db465fcd a tc:Term ;
+    rdfs:label "ddphi(q)*id(f)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.56524e-04 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_f ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_q_bc3214dbe9 a tc:Term ;
+    rdfs:label "dlag(u)*id(inv_a_cosphi)*id(q)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.04004e-03 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_q ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_q_cade75ae97 a tc:Term ;
+    rdfs:label "anom(q)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.33717e-04 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_q_e5e2f8ccca a tc:Term ;
+    rdfs:label "ddlam(q)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.80098e-03 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_f7e1d4174b a tc:Term ;
+    rdfs:label "ddlam(q)*id(div)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.53502e-04 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_037d0a37a5 a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a)*id(u700)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.00035e-05 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_055b1118d3 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(inv_a)*id(u500)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 6.69374e-05 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_0c119fe343 a tc:Term ;
+    rdfs:label "dlag(sp)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.29615e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_0fe4416bd2 a tc:Term ;
+    rdfs:label "dlag(sp)*id(div850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.96867e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_10e863e32b a tc:Term ;
+    rdfs:label "dlag(sp)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.27182e-03 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_1772fa45d2 a tc:Term ;
+    rdfs:label "dlag(sp)*id(inv_a_cosphi)*id(u700)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.24797e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_1ba39b8ab7 a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a_cosphi)*id(u850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 7.47048e-05 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_1be474c054 a tc:Term ;
+    rdfs:label "anom(sp)*id(div850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 7.015e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_1ecd79f8d0 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(rate)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.70565e-04 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_34d74ff8de a tc:Term ;
+    rdfs:label "dlag(sp)*id(tanphi_over_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.09261e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_4fa693154b a tc:Term ;
+    rdfs:label "dlag(sp)*id(inv_a)*id(u500)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.24623e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_5211a31bf7 a tc:Term ;
+    rdfs:label "ddphi(sp)*id(inv_a)*id(v500)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.17809e-05 ;
+    tc:hasFactor tc:fac_ddphi_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_v500 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_5b371a4e95 a tc:Term ;
+    rdfs:label "anom(sp)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.21493e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_64892e7fb8 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(div850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 6.48369e-05 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_66ef748fcc a tc:Term ;
+    rdfs:label "anom(sp)*id(tanphi_over_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.77887e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_78c55c8799 a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.81786e-05 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_8195e84fdf a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.08714e-05 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_876822572c a tc:Term ;
+    rdfs:label "ddlam(sp)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 9.20215e-05 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_88f29d5212 a tc:Term ;
+    rdfs:label "id(nu)*lap(sp)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.73534e-05 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_sp ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_8e3a3067c1 a tc:Term ;
+    rdfs:label "dlag(sp)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -2.70353e-05 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_95466e72be a tc:Term ;
+    rdfs:label "ddlam(sp)*id(div1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.23035e-05 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_964d51f9e2 a tc:Term ;
+    rdfs:label "anom(sp)*id(tanphi_over_a)*id(v700)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.1113e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v700 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_a0577ebe2f a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a_cosphi)*id(u700)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.74775e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_c4768528cb a tc:Term ;
+    rdfs:label "dlag(sp)*id(div1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.2545e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_d2bb20987e a tc:Term ;
+    rdfs:label "dlag(sp)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 6.13617e-05 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_d8b33a52cb a tc:Term ;
+    rdfs:label "dlag(sp)*id(tanphi_over_a)*id(v850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 9.41645e-05 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v850 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_d963de8e01 a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -4.62028e-06 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_ec31a7b8a6 a tc:Term ;
+    rdfs:label "dlag(sp)*id(tanphi_over_a)*id(v700)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -2.61721e-05 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v700 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_f39b5490e3 a tc:Term ;
+    rdfs:label "ddphi(sp)*id(f)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.0787e-04 ;
+    tc:hasFactor tc:fac_ddphi_sp,
+        tc:fac_id_f ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_f6b1eb2921 a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.71656e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_0c2f6af8c7 a tc:Term ;
+    rdfs:label "anom(t2m)*id(div850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.64895e-04 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_0e690d6578 a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.32661e-04 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_0f7fab1d2e a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(inv_a_cosphi)*id(u700)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.12161e-04 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_1aa1ac0307 a tc:Term ;
+    rdfs:label "anom(t2m)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.12876e-04 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_1b29280d3a a tc:Term ;
+    rdfs:label "anom(t2m)*id(tanphi_over_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -4.58116e-04 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_28c87a583b a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(div1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.41452e-04 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_28d2ed70b0 a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(div850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.22041e-04 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_2cb70b4867 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(tanphi_over_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.82609e-05 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_3b28270371 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(f)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.77359e-03 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_f ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_3b33859020 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(tanphi_over_a)*id(v850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.86824e-04 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v850 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_45eb8cf24d a tc:Term ;
+    rdfs:label "anom(t2m)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.75409e-04 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_791e8d5f23 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(inv_a_cosphi)*id(u850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.76389e-05 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_7f1e83c613 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(inv_a_cosphi)*id(u700)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.9074e-04 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_8f2e75fafb a tc:Term ;
+    rdfs:label "dlag(t2m)*id(q850)*id(rate)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 6.69633e-05 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_9001878406 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.48425e-05 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_9e05af6ef9 a tc:Term ;
+    rdfs:label "anom(t2m)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.438e-04 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_ab7534790e a tc:Term ;
+    rdfs:label "anom(t2m)*id(div1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 6.30126e-04 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_b7f019bfd2 a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.71896e-04 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_ce3b3431b8 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.96418e-03 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_d85fa3f89b a tc:Term ;
+    rdfs:label "anom(t2m)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.77061e-05 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_d861fc4168 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(inv_a)*id(u500)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.81006e-03 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_e3f4eec0b0 a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.233e-04 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_ee71632b92 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(tanphi_over_a)*id(v500)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.34424e-04 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v500 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_f369a4a012 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(div850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -9.59737e-06 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_f9c48468eb a tc:Term ;
+    rdfs:label "dlag(t2m)*id(div1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.53171e-04 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_013697aefb a tc:Term ;
+    rdfs:label "anom(tcwv)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.5616e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_0210f4e353 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(inv_a)*id(u500)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.88556e-04 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_12df2ffe8d a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(div850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.72043e-06 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_16db38af45 a tc:Term ;
+    rdfs:label "id(nu)*id(q850)*lap(tcwv)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -3.13436e-05 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_id_q850,
+        tc:fac_lap_tcwv ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_189439db0c a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.30566e-06 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_233d571269 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(inv_a_cosphi)*id(u700)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.29617e-04 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_2b6075b9cc a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(tanphi_over_a)*id(v500)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.13398e-05 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v500 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_38f820fccc a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.85854e-03 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_4b3ff31d37 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -3.3468e-06 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_6747b2e476 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(inv_a_cosphi)*id(u850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.32672e-05 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_6b1ee2c729 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(inv_a)*id(u700)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.16129e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_6edff3ea32 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(div850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.38426e-03 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_6efa6196d1 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(div1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.32435e-04 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_80312c532c a tc:Term ;
+    rdfs:label "anom(tcwv)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.69219e-05 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_8195a17070 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(inv_a_cosphi)*id(u850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.1059e-05 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_82a295b1c9 a tc:Term ;
+    rdfs:label "ddphi(tcwv)*id(f)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.01294e-04 ;
+    tc:hasFactor tc:fac_ddphi_tcwv,
+        tc:fac_id_f ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_885d07b3c4 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(div850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -7.40703e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_div850 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_898384c09b a tc:Term ;
+    rdfs:label "anom(tcwv)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.59649e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_8e37d9ca7f a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(tanphi_over_a)*id(v500)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.38407e-04 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v500 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_9b941a0ee2 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(inv_a_cosphi)*id(u700)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -6.43882e-07 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_bd050b5065 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(div1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -9.30762e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_fab9c42b4a a tc:Term ;
+    rdfs:label "anom(tcwv)*id(tanphi_over_a)*id(v700)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.50255e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v700 ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_fdf029fae5 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 6.23547e-04 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_05664eade2 a tc:Term ;
+    rdfs:label "id(inv_a)*id(u)^2" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.24235e-04 ;
+    tc:hasFactor tc:fac_id_inv_a,
+        tc:fac_id_u_p2 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_10891c3a11 a tc:Term ;
+    rdfs:label "anom(u)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.00313e-04 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_167abd7019 a tc:Term ;
+    rdfs:label "id(inv_a_cosphi)*id(u)^2" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.75437e-04 ;
+    tc:hasFactor tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u_p2 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_24f294312d a tc:Term ;
+    rdfs:label "dlag(u)*id(rate)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.05518e-04 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_386452548b a tc:Term ;
+    rdfs:label "anom(u)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.55995e-04 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_520aa9d0cb a tc:Term ;
+    rdfs:label "ddlam(u)*id(div)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.07193e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_583bbc2ce5 a tc:Term ;
+    rdfs:label "ddphi(u)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.74769e-03 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_732e0dcad1 a tc:Term ;
+    rdfs:label "ddlam(u)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.33334e-03 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_841cb83f4f a tc:Term ;
+    rdfs:label "dlag(u)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.58144e-04 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_85d19bc3f3 a tc:Term ;
+    rdfs:label "anom(u)*id(div)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.30451e-03 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_8645f61b77 a tc:Term ;
+    rdfs:label "dlag(u)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.04257e-04 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_9775fff74d a tc:Term ;
+    rdfs:label "ddphi(u)*id(f)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.20443e-04 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_f ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_97c200c579 a tc:Term ;
+    rdfs:label "ddphi(u)*id(vort)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.39402e-03 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_vort ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_aa0f1002eb a tc:Term ;
+    rdfs:label "dlag(u)*id(div)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.91262e-04 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_b28250834c a tc:Term ;
+    rdfs:label "anom(u)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.89854e-04 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_b9712e94e1 a tc:Term ;
+    rdfs:label "id(rate)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.76058e-04 ;
+    tc:hasFactor tc:fac_id_rate,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_c08396b59a a tc:Term ;
+    rdfs:label "dlag(u)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.20924e-04 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_u_c3f0df2850 a tc:Term ;
+    rdfs:label "ddp(u)*id(msl)*id(rate)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.90778e-04 ;
+    tc:hasFactor tc:fac_ddp_u,
+        tc:fac_id_msl,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_c515c30893 a tc:Term ;
+    rdfs:label "anom(u)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.21288e-04 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_cf047ba520 a tc:Term ;
+    rdfs:label "anom(v)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.05397e-04 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_d4aa42625b a tc:Term ;
+    rdfs:label "ddlam(u)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.21936e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_d92eb3afdb a tc:Term ;
+    rdfs:label "ddp(u)*id(rate)*id(sp)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.01989e-04 ;
+    tc:hasFactor tc:fac_ddp_u,
+        tc:fac_id_rate,
+        tc:fac_id_sp ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_u_e19859e420 a tc:Term ;
+    rdfs:label "ddphi(u)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.3065e-03 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_f3b514e57f a tc:Term ;
+    rdfs:label "dlag(v)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.89724e-03 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0312fb2cad a tc:Term ;
+    rdfs:label "ddlam(v)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.57568e-03 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0ae02fb95c a tc:Term ;
+    rdfs:label "dlag(v)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.14525e-04 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0b68ce7f5c a tc:Term ;
+    rdfs:label "dlag(v)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.75307e-04 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0b9ef5ae34 a tc:Term ;
+    rdfs:label "anom(v)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.73787e-04 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_1bb42df8dc a tc:Term ;
+    rdfs:label "dlag(v)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.77918e-03 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_2964d39747 a tc:Term ;
+    rdfs:label "anom(v)*id(div)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.43073e-04 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_2a447f5d26 a tc:Term ;
+    rdfs:label "anom(v)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.64676e-05 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_3596863df5 a tc:Term ;
+    rdfs:label "id(inv_a)*id(u)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -6.39951e-05 ;
+    tc:hasFactor tc:fac_id_inv_a,
+        tc:fac_id_u,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_3dbcdbfe4c a tc:Term ;
+    rdfs:label "ddphi(v)*id(vort)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.16142e-04 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_vort ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_4a129bcde1 a tc:Term ;
+    rdfs:label "dlag(v)*id(rate)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.1759e-03 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_52e43d2233 a tc:Term ;
+    rdfs:label "ddphi(v)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.20428e-04 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_63ab4ffe86 a tc:Term ;
+    rdfs:label "dlag(v)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.85394e-04 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_681e312e9d a tc:Term ;
+    rdfs:label "ddlam(u)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.74091e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_6d0f1b2fce a tc:Term ;
+    rdfs:label "anom(v)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.68126e-04 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_874708f598 a tc:Term ;
+    rdfs:label "ddlam(v)*id(div)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.83578e-04 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_8a89f15c45 a tc:Term ;
+    rdfs:label "ddp(v)*id(omega)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]" ;
+    tc:evidence 3.56027e-04 ;
+    tc:hasFactor tc:fac_ddp_v,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Retracted .
+
+tc:term_v_944885cd9a a tc:Term ;
+    rdfs:label "anom(v)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.27274e-04 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_9475bc7f0c a tc:Term ;
+    rdfs:label "id(rate)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -1.26339e-04 ;
+    tc:hasFactor tc:fac_id_rate,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_9f99f2f9df a tc:Term ;
+    rdfs:label "ddphi(v)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.1334e-04 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_a4a4fd669d a tc:Term ;
+    rdfs:label "id(tanphi_over_a)*id(v)^2" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.91172e-04 ;
+    tc:hasFactor tc:fac_id_tanphi_over_a,
+        tc:fac_id_v_p2 ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_aaa419a2ce a tc:Term ;
+    rdfs:label "ddlam(u)*id(inv_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.19522e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_c6dc7afcda a tc:Term ;
+    rdfs:label "dlag(u)*id(inv_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.37012e-03 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_cf348be3f3 a tc:Term ;
+    rdfs:label "ddlam(v)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.4308e-04 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_dabfc59889 a tc:Term ;
+    rdfs:label "ddp(v)*id(msl)*id(rate)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.37438e-03 ;
+    tc:hasFactor tc:fac_ddp_v,
+        tc:fac_id_msl,
+        tc:fac_id_rate ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_df62a010db a tc:Term ;
+    rdfs:label "ddphi(v)*id(f)*id(q)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.72378e-04 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_f,
+        tc:fac_id_q ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_e684544927 a tc:Term ;
+    rdfs:label "ddphi(u)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.23554e-04 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:term_v_ef920b2577 a tc:Term ;
+    rdfs:label "dlag(v)*id(div)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.62477e-04 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_div ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_f544a92a1e a tc:Term ;
+    rdfs:label "id(inv_a_cosphi)*id(u)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.58283e-04 ;
+    tc:hasFactor tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u,
+        tc:fac_id_v ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Rejected .
+
+tc:term_v_f618687b4d a tc:Term ;
+    rdfs:label "ddp(v)*id(rate)*id(sp)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.46176e-03 ;
+    tc:hasFactor tc:fac_ddp_v,
+        tc:fac_id_rate,
+        tc:fac_id_sp ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Rejected .
+
+tc:fac_ddphi_t2m a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:fac_ddphi_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_id_Tv a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_Tv ;
+    tc:power 1 .
+
+tc:fac_id_q_p2 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 2 .
+
+tc:fac_id_v_p2 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 2 .
+
+tc:fac_lap_sp a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_lap_v a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:q_Tv a tc:DiagnosticVariable ;
+    rdfs:label "virtual temperature" ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "Tv" ;
+    tc:parity 1 ;
+    tc:shape "level" .
+
+tc:q_div1000 a tc:DiagnosticVariable ;
+    rdfs:label "horizontal divergence at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "div1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_div .
+
+tc:q_div850 a tc:DiagnosticVariable ;
+    rdfs:label "horizontal divergence at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "div850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_div .
+
+tc:q_f a tc:CoordinateField ;
+    rdfs:label "Coriolis parameter" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "f" ;
+    tc:parity -1 ;
+    tc:shape "coord" .
+
+tc:q_inv_a a tc:CoordinateField ;
+    rdfs:label "1 / a" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "inv_a" ;
+    tc:parity 1 ;
+    tc:shape "coord" .
+
+tc:q_inv_a_cosphi a tc:CoordinateField ;
+    rdfs:label "1 / (a cos(lat))" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "inv_a_cosphi" ;
+    tc:parity 1 ;
+    tc:shape "coord" .
+
+tc:q_kappa_over_p a tc:CoordinateField ;
+    rdfs:label "R_d / (c_p p)" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM -1 ;
+    tc:dimT 2 ;
+    tc:name "kappa_over_p" ;
+    tc:parity 1 ;
+    tc:shape "coordp" .
+
+tc:q_nu a tc:Constant ;
+    rdfs:label "reference diffusivity 1e6 m2/s" ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "nu" ;
+    tc:parity 1 ;
+    tc:shape "const" .
+
+tc:q_q850 a tc:DiagnosticVariable ;
+    rdfs:label "specific humidity at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "q850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_q .
+
+tc:q_rate a tc:Constant ;
+    rdfs:label "1 / day" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "rate" ;
+    tc:parity 1 ;
+    tc:shape "const" .
+
+tc:q_tanphi_over_a a tc:CoordinateField ;
+    rdfs:label "tan(lat) / a" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "tanphi_over_a" ;
+    tc:parity -1 ;
+    tc:shape "coord" .
+
+tc:q_u1000 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "u1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u .
+
+tc:q_u500 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "u500" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u .
+
+tc:q_u700 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 700 hPa" ;
+    tc:atLevelHPa 700 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "u700" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u .
+
+tc:q_u850 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "u850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u .
+
+tc:q_v1000 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "v1000" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v .
+
+tc:q_v500 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "v500" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v .
+
+tc:q_v700 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 700 hPa" ;
+    tc:atLevelHPa 700 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "v700" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v .
+
+tc:q_v850 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "v850" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v .
+
+tc:q_vort a tc:DiagnosticVariable ;
+    rdfs:label "relative vorticity" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "vort" ;
+    tc:parity -1 ;
+    tc:shape "level" .
+
+tc:term_Phi_563ab31801 a tc:Term ;
+    rdfs:label "dlag(Phi)*id(rate)" ;
+    tc:coefficient "[0.575589, 0.535904, 0.399369, 0.340844, 0.312478, 0.319687, 0.347092, 0.354874, 0.334346, 0.26686, 0.227126, 0.194996]" ;
+    tc:evidence 3.82e-02 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_5a2b2f06c1 a tc:Term ;
+    rdfs:label "id(nu)*lap(Phi)" ;
+    tc:coefficient "[0.287154, 0.580679, 1.04018, 0.905636, 0.752867, 0.608625, 0.56015, 0.517689, 0.345656, 0.067992, 0.0432313, 0.0349512]" ;
+    tc:evidence 1.36316e-02 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_Phi ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_5ac85ff82c a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(rate)" ;
+    tc:coefficient "[-0.0713907, -0.0388839, -0.0425061, -0.0459348, -0.0455666, -0.0414635, -0.0390749, -0.0417237, -0.0493349, -0.065744, -0.0723026, -0.0764211]" ;
+    tc:evidence 1.26441e-01 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_5b01bf9df1 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(vort)" ;
+    tc:coefficient "[-0.00265113, -0.00437218, -0.00356679, -0.00487874, -0.00616953, -0.00847504, -0.0106073, -0.0123589, -0.0140504, -0.0150166, -0.0153625, -0.02121]" ;
+    tc:evidence 1.0102e-01 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_vort ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_5ce4c9a28e a tc:Term ;
+    rdfs:label "dlag(Phi)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.277722, -0.407563, -0.371547, -0.360168, -0.360688, -0.427057, -0.512796, -0.555959, -0.551679, -0.556861, -0.565709, -0.861329]" ;
+    tc:evidence 3.88686e-03 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_6301024634 a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(q)*id(rate)" ;
+    tc:coefficient "[23399.6, 12050.6, 941.518, 297.571, 119.372, 33.2694, 14.1734, 9.18648, 7.76482, 5.95866, 5.02334, 4.56763]" ;
+    tc:evidence 3.96305e-03 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_70da451685 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(f)" ;
+    tc:coefficient "[0.000767114, 0.0011371, 0.00132889, 0.0013357, 0.00135378, 0.00157042, 0.00180165, 0.00183551, 0.00165813, 0.00128211, 0.0011337, 0.00060989]" ;
+    tc:evidence 5.39606e-03 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_f ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_8d2d445f57 a tc:Term ;
+    rdfs:label "anom(Phi)*id(rate)" ;
+    tc:coefficient "[-0.0550361, -0.0619544, -0.0660721, -0.0879241, -0.109067, -0.124842, -0.128403, -0.137843, -0.164028, -0.210557, -0.224342, -0.235042]" ;
+    tc:evidence 4.12093e-02 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_99247e7162 a tc:Term ;
+    rdfs:label "anom(Phi)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.0592328, -0.0679819, -0.0140234, 0.0890209, 0.174207, 0.28012, 0.338879, 0.367809, 0.401788, 0.399133, 0.383632, 0.206534]" ;
+    tc:evidence 2.3377e-03 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_abf511936c a tc:Term ;
+    rdfs:label "id(Phi)*id(inv_a)*id(u)" ;
+    tc:coefficient "[0.00134252, 0.0018697, 0.00214892, 0.00226235, 0.00258106, 0.00466284, 0.00822239, 0.0120799, 0.0159631, 0.0290778, 0.0547995, 0.329053]" ;
+    tc:evidence 4.96317e-03 ;
+    tc:hasFactor tc:fac_id_Phi,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_ad6cef99d2 a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.089035, -0.107218, -0.047641, -0.0483499, -0.053778, -0.0712116, -0.0838082, -0.0843047, -0.07299, -0.0483595, -0.0428854, -0.0579777]" ;
+    tc:evidence 2.43625e-03 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_c5a2b77dfa a tc:Term ;
+    rdfs:label "id(nu)*id(q)*lap(Phi)" ;
+    tc:coefficient "[-972.937, -1950.38, -12812.6, -3976.03, -1340.42, -209.524, -53.454, -17.856, 36.5967, 86.7668, 79.5607, 72.9263]" ;
+    tc:evidence 3.7814e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_id_q,
+        tc:fac_lap_Phi ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_f7fb0ce670 a tc:Term ;
+    rdfs:label "ddp(Phi)*id(omega)" ;
+    tc:coefficient "[-0.000286254, 3.85112e-05, -0.00334747, -0.00448717, -0.00476049, -0.004019, -0.00295422, -0.00202314, -0.00130306, -0.000753294, -0.000809523, -0.00116906]" ;
+    tc:evidence 3.61038e-03 ;
+    tc:hasFactor tc:fac_ddp_Phi,
+        tc:fac_id_omega ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_fb95b2e361 a tc:Term ;
+    rdfs:label "ddp(Phi)*id(rate)*id(sp)" ;
+    tc:coefficient "[-2.00178e-05, -2.79284e-05, -4.93686e-05, -6.23047e-05, -8.44778e-05, -0.000116246, -0.00013017, -0.000126541, -0.000105714, -6.36732e-05, -5.25996e-05, 9.65406e-06]" ;
+    tc:evidence 2.44611e-03 ;
+    tc:hasFactor tc:fac_ddp_Phi,
+        tc:fac_id_rate,
+        tc:fac_id_sp ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_T_00b24d0cd6 a tc:Term ;
+    rdfs:label "id(nu)*lap(T)" ;
+    tc:coefficient "[0.415706, 0.4284, 0.692736, 0.448908, 0.351578, 0.51304, 0.443433, 0.156403, -0.00215516, 0.0104369, 0.010684, 0.00811194]" ;
+    tc:evidence 2.32107e-02 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_T ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_T_284df24f22 a tc:Term ;
+    rdfs:label "ddp(T)*id(omega)" ;
+    tc:coefficient "[0.263009, 0.0560458, 0.00826051, 0.00856167, 0.0113103, 0.026024, 0.0303308, 0.031791, 0.0288484, 0.0139427, 0.00178259, -0.00415134]" ;
+    tc:hasFactor tc:fac_ddp_T,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_T_2d38dcd817 a tc:Term ;
+    rdfs:label "id(nu)*id(q)*lap(T)" ;
+    tc:coefficient "[39135.8, 113547.0, 4076.84, 649.383, 562.327, 123.487, 141.44, 205.458, 151.691, 67.2502, 34.9281, 19.0893]" ;
+    tc:evidence 4.13801e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_id_q,
+        tc:fac_lap_T ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_T_7d70a62af0 a tc:Term ;
+    rdfs:label "dlag(T)*id(rate)" ;
+    tc:coefficient "[0.282004, 0.204514, 0.132756, 0.117987, 0.149181, 0.139075, 0.152689, 0.17117, 0.191214, 0.185003, 0.171808, 0.184423]" ;
+    tc:evidence 7.9513e-03 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_T_7fe8d52f76 a tc:Term ;
+    rdfs:label "id(T)*id(rate)" ;
+    tc:coefficient "[0.00010088, 0.000101825, -5.91681e-05, 0.0001146, 0.000224417, 0.000112262, 0.000114924, 0.000136332, 0.000202458, 0.000334426, 0.000380681, 0.000235373]" ;
+    tc:evidence 2.28911e-03 ;
+    tc:hasFactor tc:fac_id_T,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_T_85ac9a7f83 a tc:Term ;
+    rdfs:label "ddphi(T)*id(inv_a)*id(v)" ;
+    tc:coefficient "[-0.0213692, -0.040987, -0.112428, -0.0824917, -0.0368068, -0.114778, -0.127388, -0.0856854, -0.037679, -0.0592829, -0.0737883, -0.0520091]" ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_T_89f03e2442 a tc:Term ;
+    rdfs:label "anom(T)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.0464655, -0.116152, -0.246002, -0.224988, -0.205941, -0.220437, -0.314781, -0.36758, -0.447771, -0.691386, -0.866822, -1.19926]" ;
+    tc:evidence 8.63801e-02 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_T_8aa5cd9be5 a tc:Term ;
+    rdfs:label "dlag(T)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.026124, -0.346447, -0.575629, -0.472674, -0.306683, -0.573062, -0.820383, -1.04989, -1.28676, -1.48641, -1.439, -1.71331]" ;
+    tc:evidence 1.05473e-02 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_T_9e03186b61 a tc:Term ;
+    rdfs:label "ddlam(T)*id(inv_a)*id(u)" ;
+    tc:coefficient "[0.00122515, 0.0365778, 0.0244119, -0.0223958, 0.0141773, -0.0645298, -0.130406, -0.195251, -0.311216, -0.342103, -0.245664, -0.224375]" ;
+    tc:evidence 2.49174e-03 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_T_d3f8030682 a tc:Term ;
+    rdfs:label "ddphi(T)*id(vort)" ;
+    tc:coefficient "[0.000417271, 0.000850679, 0.00166906, 0.00238349, 0.00172705, 0.000349545, 0.00125151, 0.0021336, 0.0042068, 0.011151, 0.0122319, 0.0122181]" ;
+    tc:evidence 1.56045e-02 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_vort ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_T_d81f257d0b a tc:Term ;
+    rdfs:label "ddlam(T)*id(rate)" ;
+    tc:coefficient "[-0.0353091, -0.0305988, -0.0318842, -0.0256588, -0.0299819, -0.0382625, -0.0355369, -0.0314489, -0.0262337, -0.0207668, -0.0152016, -0.010715]" ;
+    tc:evidence 2.61543e-02 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_T_e7ab51bed7 a tc:Term ;
+    rdfs:label "anom(T)*id(rate)" ;
+    tc:coefficient "[-0.082237, -0.0925608, -0.0995168, -0.172925, -0.203186, -0.190956, -0.194098, -0.223337, -0.245954, -0.261083, -0.274079, -0.268673]" ;
+    tc:evidence 4.77352e-02 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_T_f493f89e01 a tc:Term ;
+    rdfs:label "ddlam(T)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.0517857, -0.147382, -0.157838, -0.107696, -0.113218, -0.144052, -0.13833, -0.0997516, -0.0315561, -0.0438983, -0.0618366, -0.0377245]" ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_018f0eecc2 a tc:Term ;
+    rdfs:label "id(nu)*id(q850)*lap(msl)" ;
+    tc:coefficient "[104.822]" ;
+    tc:evidence 1.33976e-02 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_id_q850,
+        tc:fac_lap_msl ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_038a2021ec a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a)*id(u500)" ;
+    tc:coefficient "[-0.201823]" ;
+    tc:evidence 1.20086e-02 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_29ea049cf3 a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a)*id(u500)" ;
+    tc:coefficient "[-0.664287]" ;
+    tc:evidence 5.41147e-03 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_2dcfee19b0 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(q850)*id(rate)" ;
+    tc:coefficient "[4.76998]" ;
+    tc:evidence 3.95704e-03 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_30fd1edd59 a tc:Term ;
+    rdfs:label "anom(msl)*id(div1000)" ;
+    tc:coefficient "[0.0520749]" ;
+    tc:evidence 3.82155e-03 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_div1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_6bd3f80d2d a tc:Term ;
+    rdfs:label "ddlam(msl)*id(rate)" ;
+    tc:coefficient "[-0.0450767]" ;
+    tc:evidence 1.04187e-01 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_a20221b27c a tc:Term ;
+    rdfs:label "dlag(msl)*id(rate)" ;
+    tc:coefficient "[0.281627]" ;
+    tc:evidence 8.64925e-03 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_bdac923fa0 a tc:Term ;
+    rdfs:label "anom(msl)*id(rate)" ;
+    tc:coefficient "[-0.232185]" ;
+    tc:evidence 1.20968e-01 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_c09b6d744e a tc:Term ;
+    rdfs:label "anom(msl)*id(inv_a)*id(u500)" ;
+    tc:coefficient "[-0.191208]" ;
+    tc:evidence 5.10107e-03 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_e385ef291f a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a)*id(u1000)" ;
+    tc:coefficient "[-0.36475]" ;
+    tc:evidence 9.41218e-03 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_f3d159b805 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a)*id(u1000)" ;
+    tc:coefficient "[0.137168]" ;
+    tc:evidence 2.09933e-03 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_f5304c0408 a tc:Term ;
+    rdfs:label "id(nu)*lap(msl)" ;
+    tc:coefficient "[0.0481668]" ;
+    tc:evidence 5.65787e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_msl ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_1e28a3a857 a tc:Term ;
+    rdfs:label "ddp(q)*id(rate)*id(sp)" ;
+    tc:coefficient "[0.00163667, -0.00102507, -0.00470956, -0.0101045, -0.0133786, -0.01492, -0.025811, -0.0501037, -0.0656559, -0.0553346, -0.00400514, -0.000174946]" ;
+    tc:evidence 2.08768e-03 ;
+    tc:hasFactor tc:fac_ddp_q,
+        tc:fac_id_rate,
+        tc:fac_id_sp ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_q_227600465f a tc:Term ;
+    rdfs:label "dlag(q)*id(q)*id(rate)" ;
+    tc:coefficient "[33927.1, 22557.9, 1603.93, 436.17, 247.053, 101.906, 44.2935, 27.3622, 15.9799, 7.09424, 11.1412, 15.3357]" ;
+    tc:evidence 5.41558e-03 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_2acc98dd7d a tc:Term ;
+    rdfs:label "ddlam(q)*id(rate)" ;
+    tc:coefficient "[-0.109362, -0.0244311, -0.00940335, -0.0047877, -0.00460269, -0.00662996, -0.00588274, -0.00747978, -0.0146458, -0.029141, -0.0307037, -0.026784]" ;
+    tc:evidence 5.12382e-03 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_q_43090cbcc0 a tc:Term ;
+    rdfs:label "ddphi(q)*id(tanphi_over_a)*id(u)" ;
+    tc:coefficient "[0.00349003, 0.000777959, -0.00527727, -0.0083178, -0.00553206, -0.00100427, -0.000348989, 0.0042455, 0.0112353, 0.0274067, 0.0329743, 0.0793849]" ;
+    tc:evidence 2.99846e-03 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_437ecb31fe a tc:Term ;
+    rdfs:label "ddlam(q)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.180049, -0.286398, -0.167553, -0.208109, -0.23945, -0.294416, -0.337015, -0.360249, -0.378531, -0.34843, -0.276406, -0.306501]" ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_q_45a6dc94d5 a tc:Term ;
+    rdfs:label "anom(q)*id(q)*id(rate)" ;
+    tc:coefficient "[35292.5, 43695.8, -1717.2, -651.69, -236.526, -28.8633, 0.61952, 5.32062, 9.09227, 11.8715, 4.66248, 1.33478]" ;
+    tc:evidence 1.29002e-02 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_q_76a4a9391f a tc:Term ;
+    rdfs:label "anom(q)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[0.00858074, -0.0538227, -0.221007, -0.268641, -0.365218, -0.423629, -0.547005, -0.685955, -0.739087, -0.52911, -0.143401, -0.408707]" ;
+    tc:evidence 5.40675e-02 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_7d2de4bde0 a tc:Term ;
+    rdfs:label "id(nu)*id(q)*lap(q)" ;
+    tc:coefficient "[16689.7, 232203.0, -89.2947, 188.847, 339.423, 217.446, 138.52, 86.6728, 54.512, 30.2047, 14.9602, 7.89364]" ;
+    tc:evidence 2.4409e-02 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_id_q,
+        tc:fac_lap_q ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_q_9395bf6725 a tc:Term ;
+    rdfs:label "anom(q)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.237683, 0.000496819, 0.13393, 0.197473, 0.255192, 0.126538, 0.209753, 0.309047, 0.271706, -0.165514, -0.959746, -0.752198]" ;
+    tc:evidence 2.03718e-03 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_980f7b54e6 a tc:Term ;
+    rdfs:label "anom(q)*id(rate)" ;
+    tc:coefficient "[-0.135711, -0.262105, -0.156542, -0.17797, -0.192522, -0.208211, -0.232855, -0.251036, -0.289565, -0.376961, -0.323755, -0.319745]" ;
+    tc:evidence 1.06307e-01 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_q_ba7f298f9f a tc:Term ;
+    rdfs:label "ddp(q)*id(omega)" ;
+    tc:coefficient "[-0.00269256, 0.00466958, -0.00937194, -0.0203152, -0.0331161, -0.0438854, -0.0312952, -0.0237166, -0.0159262, -0.00729595, -0.00240129, -0.00609056]" ;
+    tc:hasFactor tc:fac_ddp_q,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_q_c2af33cf1d a tc:Term ;
+    rdfs:label "dlag(q)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.264376, -0.389636, -0.0718265, -0.16871, -0.310067, -0.529882, -0.650886, -0.724795, -0.76702, -0.875135, -1.02568, -1.41743]" ;
+    tc:evidence 7.16964e-03 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_cf9ec5f6ba a tc:Term ;
+    rdfs:label "ddp(q)*id(msl)*id(rate)" ;
+    tc:coefficient "[-0.00155287, 0.000972664, 0.00343048, 0.00727325, 0.0106422, 0.014372, 0.0224478, 0.0449848, 0.0608354, 0.0556781, 0.00574784, 0.00229878]" ;
+    tc:evidence 3.85755e-03 ;
+    tc:hasFactor tc:fac_ddp_q,
+        tc:fac_id_msl,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_q_e2a561d375 a tc:Term ;
+    rdfs:label "ddphi(q)*id(inv_a)*id(v)" ;
+    tc:coefficient "[-0.153001, -0.248974, -0.135335, -0.1768, -0.204689, -0.259638, -0.308071, -0.339575, -0.365327, -0.305023, -0.174872, -0.176107]" ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_q_e4a3288335 a tc:Term ;
+    rdfs:label "id(nu)*lap(q)" ;
+    tc:coefficient "[0.165795, -0.0804554, 0.7384, 0.678684, 0.607195, 0.478316, 0.364583, 0.314865, 0.298956, 0.188355, 0.144958, 0.112219]" ;
+    tc:evidence 6.21909e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_q ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_q_f11c9ee532 a tc:Term ;
+    rdfs:label "ddphi(q)*id(vort)" ;
+    tc:coefficient "[-0.00150171, 0.000797722, 0.00163513, 0.00190448, 0.00226225, 0.0025335, 0.00186423, 0.00173759, 0.00278271, 0.00619023, 0.0105789, 0.0164125]" ;
+    tc:evidence 5.46839e-03 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_vort ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_q_f8e4dcc116 a tc:Term ;
+    rdfs:label "id(q)^2*id(rate)" ;
+    tc:coefficient "[-55.5605, 537.32, 545.582, 246.246, 102.17, 21.4658, 16.7356, 9.47961, 5.28314, 1.07809, 0.391929, 0.309974]" ;
+    tc:evidence 2.71703e-03 ;
+    tc:hasFactor tc:fac_id_q_p2,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_q_febea515ca a tc:Term ;
+    rdfs:label "ddlam(q)*id(q)*id(rate)" ;
+    tc:coefficient "[35360.1, 3495.48, 156.113, 31.8188, 15.3629, 7.84219, 3.83794, 2.63192, 2.92573, 3.34876, 2.57967, 1.59092]" ;
+    tc:evidence 3.56679e-03 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_sp_25f6be91b1 a tc:Term ;
+    rdfs:label "dlag(sp)*id(inv_a)*id(u700)" ;
+    tc:coefficient "[-0.839216]" ;
+    tc:evidence 1.29212e-02 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_sp_56ad6f8c1c a tc:Term ;
+    rdfs:label "anom(sp)*id(inv_a)*id(u500)" ;
+    tc:coefficient "[-0.206657]" ;
+    tc:evidence 2.33988e-03 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u500 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_sp_78fcce9816 a tc:Term ;
+    rdfs:label "anom(sp)*id(rate)" ;
+    tc:coefficient "[-0.295139]" ;
+    tc:evidence 1.20448e-01 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_sp_b3b49bb3f1 a tc:Term ;
+    rdfs:label "anom(sp)*id(div1000)" ;
+    tc:coefficient "[0.0732233]" ;
+    tc:evidence 3.15723e-03 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_div1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_sp_b6f3a47fb3 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(inv_a)*id(u700)" ;
+    tc:coefficient "[-0.013068]" ;
+    tc:evidence 2.66819e-03 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_sp_eedde8ff41 a tc:Term ;
+    rdfs:label "dlag(sp)*id(rate)" ;
+    tc:coefficient "[0.344664]" ;
+    tc:evidence 3.93349e-02 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_245f2de149 a tc:Term ;
+    rdfs:label "anom(t2m)*id(inv_a)*id(u850)" ;
+    tc:coefficient "[-0.971887]" ;
+    tc:evidence 6.76547e-03 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_37e1b445e9 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(inv_a)*id(u1000)" ;
+    tc:coefficient "[-1.20456]" ;
+    tc:evidence 1.2936e-02 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_47ce236e1e a tc:Term ;
+    rdfs:label "anom(t2m)*id(inv_a_cosphi)*id(u850)" ;
+    tc:coefficient "[0.094502]" ;
+    tc:evidence 2.52736e-03 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_76c1a2992c a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:coefficient "[0.0787046]" ;
+    tc:evidence 7.28081e-03 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_7fb495b98c a tc:Term ;
+    rdfs:label "id(nu)*id(q850)*lap(t2m)" ;
+    tc:coefficient "[11.0636]" ;
+    tc:evidence 2.00764e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_id_q850,
+        tc:fac_lap_t2m ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_80380c59ff a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(inv_a_cosphi)*id(u850)" ;
+    tc:coefficient "[-0.0603841]" ;
+    tc:evidence 1.28611e-02 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_8d7083c4c5 a tc:Term ;
+    rdfs:label "id(nu)*lap(t2m)" ;
+    tc:coefficient "[0.00822565]" ;
+    tc:evidence 2.37428e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_t2m ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_9a7022ae5d a tc:Term ;
+    rdfs:label "dlag(t2m)*id(rate)" ;
+    tc:coefficient "[0.196134]" ;
+    tc:evidence 3.21693e-02 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_9ab2e25fb6 a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(inv_a)*id(u850)" ;
+    tc:coefficient "[-0.158488]" ;
+    tc:evidence 3.35047e-03 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_c5c5fac940 a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(rate)" ;
+    tc:coefficient "[-0.00818503]" ;
+    tc:evidence 1.54284e-02 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_f77244a02c a tc:Term ;
+    rdfs:label "anom(t2m)*id(rate)" ;
+    tc:coefficient "[-0.23256]" ;
+    tc:evidence 9.21685e-02 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_0a5faa68b4 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(q850)*id(rate)" ;
+    tc:coefficient "[2.18632]" ;
+    tc:evidence 3.62941e-03 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_2c8629ea2b a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(rate)" ;
+    tc:coefficient "[0.0522823]" ;
+    tc:evidence 2.63495e-02 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_34c201b725 a tc:Term ;
+    rdfs:label "id(nu)*lap(tcwv)" ;
+    tc:coefficient "[0.328424]" ;
+    tc:evidence 2.75737e-02 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_tcwv ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_4896bddc30 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:coefficient "[-0.0340111]" ;
+    tc:evidence 5.53734e-03 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_4fdc7f3fc4 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(inv_a_cosphi)*id(u850)" ;
+    tc:coefficient "[-0.151753]" ;
+    tc:evidence 5.18707e-03 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_6655051be4 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(q850)*id(rate)" ;
+    tc:coefficient "[15.3352]" ;
+    tc:evidence 1.32139e-02 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_683fc284ff a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(div1000)" ;
+    tc:coefficient "[0.18748]" ;
+    tc:evidence 2.94925e-03 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_div1000 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_6a51f42f52 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(inv_a_cosphi)*id(u700)" ;
+    tc:coefficient "[-0.462164]" ;
+    tc:evidence 3.52149e-02 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_7532ae1ad0 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(rate)" ;
+    tc:coefficient "[-0.0198591]" ;
+    tc:evidence 6.73393e-03 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_810f4e1e5d a tc:Term ;
+    rdfs:label "anom(tcwv)*id(q850)*id(rate)" ;
+    tc:coefficient "[11.2789]" ;
+    tc:evidence 7.11264e-03 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_q850,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_ba1dab4ca3 a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(inv_a)*id(u850)" ;
+    tc:coefficient "[-1.10598]" ;
+    tc:evidence 4.25308e-03 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_f6076d1c29 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(rate)" ;
+    tc:coefficient "[-0.308229]" ;
+    tc:evidence 1.20537e-01 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_f8f5927974 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(inv_a_cosphi)*id(u500)" ;
+    tc:coefficient "[-0.109306]" ;
+    tc:evidence 8.08823e-02 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_u_10b5f8a68f a tc:Term ;
+    rdfs:label "anom(u)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.0862589, 0.039298, -0.042337, -0.0612009, -0.0728299, -0.112657, -0.152534, -0.170263, -0.177188, -0.137403, -0.10712, -0.0290329]" ;
+    tc:evidence 4.88111e-02 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_u_14d1657f87 a tc:Term ;
+    rdfs:label "ddlam(u)*id(q)*id(rate)" ;
+    tc:coefficient "[39513.8, 6615.91, 579.328, 203.032, 87.6806, 24.9925, 11.2105, 7.52772, 6.41773, 4.31081, 3.44245, 2.89954]" ;
+    tc:evidence 3.57905e-03 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_u_1a1e94e43c a tc:Term ;
+    rdfs:label "ddp(u)*id(omega)" ;
+    tc:coefficient "[0.0108879, -0.118496, -0.117051, -0.0372346, -0.0120008, 0.0110776, 0.0166361, 0.0145703, 0.0245624, 0.0392032, 0.0468311, 0.0102594]" ;
+    tc:hasFactor tc:fac_ddp_u,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_u_1ac65cd3ef a tc:Term ;
+    rdfs:label "ddlam(u)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.104176, -0.227807, -0.214921, -0.138833, -0.105281, -0.103086, -0.120608, -0.114732, -0.080634, -0.0592077, -0.0711984, -0.0692078]" ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_u_284c49e8c1 a tc:Term ;
+    rdfs:label "id(q)*id(rate)*id(u)" ;
+    tc:coefficient "[2636.3, 1620.39, 939.682, 388.815, 210.72, 86.5739, 43.2564, 24.317, 14.5696, 6.57661, 4.74425, 3.30032]" ;
+    tc:evidence 3.49759e-03 ;
+    tc:hasFactor tc:fac_id_q,
+        tc:fac_id_rate,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_u_288c6e9c71 a tc:Term ;
+    rdfs:label "ddlam(u)*id(rate)" ;
+    tc:coefficient "[-0.130525, -0.0407386, -0.0385827, -0.0388322, -0.0372205, -0.0346607, -0.0321722, -0.0316864, -0.0383893, -0.053812, -0.0608968, -0.0618252]" ;
+    tc:evidence 1.62581e-02 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_u_374e9e778d a tc:Term ;
+    rdfs:label "anom(u)*id(rate)" ;
+    tc:coefficient "[-0.066992, -0.149823, -0.136476, -0.162286, -0.184407, -0.191009, -0.191659, -0.20813, -0.237186, -0.29353, -0.328336, -0.332925]" ;
+    tc:evidence 8.23114e-02 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_u_3a5894bb46 a tc:Term ;
+    rdfs:label "id(nu)*id(q)*lap(u)" ;
+    tc:coefficient "[-19132.7, 101088.0, 10016.9, 3070.39, 1594.61, 676.279, 332.498, 200.073, 131.396, 70.7276, 56.4537, 41.2685]" ;
+    tc:evidence 4.46417e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_id_q,
+        tc:fac_lap_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_u_516007a2bd a tc:Term ;
+    rdfs:label "dlag(u)*id(q)*id(rate)" ;
+    tc:coefficient "[20879.5, 40540.2, 4122.21, 1577.7, 795.883, 270.578, 123.748, 74.6058, 54.5301, 29.1477, 20.0081, 16.1995]" ;
+    tc:evidence 4.73119e-03 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_u_59e9278675 a tc:Term ;
+    rdfs:label "ddphi(u)*id(inv_a)*id(v)" ;
+    tc:coefficient "[-0.20369, -0.239055, -0.166942, -0.122809, -0.11174, -0.131558, -0.160884, -0.173033, -0.132361, -0.0766703, -0.0532883, -0.0444707]" ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_u_67af7cc803 a tc:Term ;
+    rdfs:label "ddphi(u)*id(f)*id(q)" ;
+    tc:coefficient "[19.8302, 138.098, 1.74153, 1.81704, 1.03706, 0.309061, 0.103682, 0.038767, -0.0196072, -0.101478, -0.0837013, -0.0845841]" ;
+    tc:evidence 2.11167e-03 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_f,
+        tc:fac_id_q ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_u_8bac8f5b2d a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(inv_a_cosphi)" ;
+    tc:coefficient "[-0.156874, -0.197364, -0.120436, -0.0679489, -0.0506687, -0.0630293, -0.0851384, -0.093424, -0.0528049, -0.0185211, -0.0084002, -0.00064566]" ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_inv_a_cosphi ;
+    tc:kind "pressure_gradient" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_u_ab39121e48 a tc:Term ;
+    rdfs:label "id(tanphi_over_a)*id(u)*id(v)" ;
+    tc:coefficient "[0.145047, 0.240597, 0.230365, 0.148264, 0.110816, 0.105624, 0.123774, 0.116169, 0.0770756, 0.0403293, 0.0137652, 0.0189418]" ;
+    tc:hasFactor tc:fac_id_tanphi_over_a,
+        tc:fac_id_u,
+        tc:fac_id_v ;
+    tc:kind "metric" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_u_b820643284 a tc:Term ;
+    rdfs:label "ddlam(v)*id(tanphi_over_a)*id(u)" ;
+    tc:coefficient "[0.00330239, -0.00153117, 0.0128584, 0.0121212, 0.00769653, -0.0022547, -0.0139726, -0.0281958, -0.0462541, -0.0772161, -0.0813496, -0.066833]" ;
+    tc:evidence 2.22372e-03 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_u_beab5fc033 a tc:Term ;
+    rdfs:label "ddlam(u)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.226495, -0.0451051, 0.0430998, -0.00926345, -0.0522757, -0.098278, -0.127011, -0.169382, -0.193236, -0.141895, -0.0803457, -0.101475]" ;
+    tc:evidence 4.70212e-03 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_u_e3ad3fc479 a tc:Term ;
+    rdfs:label "id(f)*id(v)" ;
+    tc:coefficient "[0.155021, 0.19067, 0.109395, 0.0591228, 0.0427496, 0.0545706, 0.0763135, 0.0854959, 0.0487812, 0.0199718, 0.012986, 0.00808524]" ;
+    tc:hasFactor tc:fac_id_f,
+        tc:fac_id_v ;
+    tc:kind "coriolis" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_u_e598120124 a tc:Term ;
+    rdfs:label "id(nu)*lap(u)" ;
+    tc:coefficient "[0.310652, 0.212802, 0.419058, 0.393141, 0.320341, 0.242778, 0.189994, 0.104422, 0.0251364, 0.0050731, 0.00341683, 0.00293131]" ;
+    tc:evidence 1.57697e-02 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_u_ee9bb08205 a tc:Term ;
+    rdfs:label "dlag(u)*id(inv_a)*id(u)" ;
+    tc:coefficient "[0.0557713, -0.218843, -0.144607, -0.226247, -0.295581, -0.390549, -0.470503, -0.558443, -0.62705, -0.68642, -0.634037, -0.798811]" ;
+    tc:evidence 4.50834e-03 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_v_0554a2ee41 a tc:Term ;
+    rdfs:label "id(f)*id(u)" ;
+    tc:coefficient "[-0.0607415, -0.0983069, -0.0509381, -0.0271086, -0.0149515, -0.0116385, -0.0164865, -0.022381, -0.0237978, -0.0155001, -0.0108537, -0.00671369]" ;
+    tc:hasFactor tc:fac_id_f,
+        tc:fac_id_u ;
+    tc:kind "coriolis" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_v_05dbbae4b4 a tc:Term ;
+    rdfs:label "ddlam(v)*id(q)*id(rate)" ;
+    tc:coefficient "[20907.1, 8425.29, 822.837, 225.201, 78.6443, 25.1299, 15.786, 11.9057, 9.41009, 6.13928, 4.63491, 3.90058]" ;
+    tc:evidence 7.13157e-03 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_v_29861bcae9 a tc:Term ;
+    rdfs:label "ddlam(v)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.137769, -0.0428347, 0.0609754, -0.000733962, -0.0354709, -0.070234, -0.10177, -0.148808, -0.214877, -0.19902, -0.158538, -0.227611]" ;
+    tc:evidence 7.23558e-03 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_v_59f127b827 a tc:Term ;
+    rdfs:label "anom(v)*id(rate)" ;
+    tc:coefficient "[-0.2312, -0.238839, -0.174875, -0.234968, -0.284376, -0.296158, -0.286331, -0.295888, -0.344227, -0.407282, -0.440569, -0.450323]" ;
+    tc:evidence 8.60532e-02 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:term_v_5e1d28a444 a tc:Term ;
+    rdfs:label "dlag(v)*id(inv_a)*id(u)" ;
+    tc:coefficient "[0.0136141, -0.127266, -0.210847, -0.382468, -0.498643, -0.651855, -0.788558, -0.926687, -1.09219, -1.28501, -1.3113, -1.71749]" ;
+    tc:evidence 1.6616e-02 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_v_6a34670a1a a tc:Term ;
+    rdfs:label "ddphi(v)*id(f)" ;
+    tc:coefficient "[0.000924628, 0.000903104, 0.000280856, 0.000154187, 0.000235247, 0.000453697, 0.000547701, 0.000542239, 0.000513344, 0.000313468, 0.000367292, 0.000390399]" ;
+    tc:evidence 2.18191e-03 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_f ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_v_745629314a a tc:Term ;
+    rdfs:label "id(nu)*lap(v)" ;
+    tc:coefficient "[0.16631, 0.425552, 0.657107, 0.464852, 0.311716, 0.230651, 0.214182, 0.175504, 0.0779922, 0.0608254, 0.0638815, 0.049944]" ;
+    tc:evidence 1.2137e-02 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_v ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 4 ;
+    tc:status tc:Accepted .
+
+tc:term_v_74e3e8a2df a tc:Term ;
+    rdfs:label "id(tanphi_over_a)*id(u)^2" ;
+    tc:coefficient "[-0.0552563, -0.0869884, -0.100461, -0.103152, -0.104878, -0.116286, -0.133897, -0.144808, -0.128778, -0.0868687, -0.0705506, -0.0620628]" ;
+    tc:hasFactor tc:fac_id_tanphi_over_a,
+        tc:fac_id_u_p2 ;
+    tc:kind "metric" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_v_c5963fc690 a tc:Term ;
+    rdfs:label "anom(v)*id(inv_a)*id(u)" ;
+    tc:coefficient "[0.0283624, 0.036923, -0.0607425, -0.0434548, -0.0319252, -0.0683822, -0.119838, -0.139995, -0.096407, -0.185972, -0.408139, -0.739585]" ;
+    tc:evidence 1.23982e-01 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_v_c82b316942 a tc:Term ;
+    rdfs:label "ddphi(v)*id(inv_a)*id(v)" ;
+    tc:coefficient "[-0.0942308, -0.147627, -0.106386, -0.0836245, -0.0752971, -0.0838417, -0.0976885, -0.105458, -0.0992755, -0.0735387, -0.061334, -0.0301852]" ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_v_cc22269cae a tc:Term ;
+    rdfs:label "ddlam(v)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.061985, -0.170135, -0.180597, -0.123577, -0.101691, -0.10085, -0.109247, -0.104548, -0.0726019, -0.0426829, -0.050631, -0.0590034]" ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_v_ec543c81b2 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(inv_a)" ;
+    tc:coefficient "[-0.0621094, -0.099854, -0.0560181, -0.0332827, -0.021177, -0.0179327, -0.0229569, -0.0287656, -0.0290977, -0.0180831, -0.0124584, -0.00543664]" ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_inv_a ;
+    tc:kind "pressure_gradient" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:round 0 ;
+    tc:status tc:Accepted .
+
+tc:term_v_ffa05e064a a tc:Term ;
+    rdfs:label "ddlam(v)*id(rate)" ;
+    tc:coefficient "[-0.082848, -0.0388733, -0.0424983, -0.0443459, -0.0429961, -0.0423335, -0.0441343, -0.046992, -0.0528217, -0.0696548, -0.0767945, -0.0792258]" ;
+    tc:evidence 2.54447e-02 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:proposedBy "rules" ;
+    tc:round 3 ;
+    tc:status tc:Accepted .
+
+tc:Retracted a tc:Status .
+
+tc:fac_ddphi_msl a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_ddphi_sp a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_lap_Phi a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_lap_T a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_lap_msl a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_lap_t2m a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:fac_lap_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_lap_u a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_ddp_Phi a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_ddp_T a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_ddp_q a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_ddp_u a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_ddp_v a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_id_u_p2 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 2 .
+
+tc:fac_id_v850 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v850 ;
+    tc:power 1 .
+
+tc:fac_lap_q a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:q_div a tc:DiagnosticVariable ;
+    rdfs:label "horizontal divergence" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "div" ;
+    tc:parity 1 ;
+    tc:shape "level" .
+
+tc:fac_id_Phi a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_id_v1000 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v1000 ;
+    tc:power 1 .
+
+tc:fac_id_v700 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v700 ;
+    tc:power 1 .
+
+tc:q_omega a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:name "omega" ;
+    tc:parity 1 ;
+    tc:shape "level" .
+
+tc:Constant a owl:Class ;
+    rdfs:subClassOf tc:Quantity .
+
+tc:fac_id_msl a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_id_sp a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_id_v500 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v500 ;
+    tc:power 1 .
+
+tc:fac_id_vort a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_vort ;
+    tc:power 1 .
+
+tc:op_ddp a tc:Operator ;
+    rdfs:label "d / d(pressure)" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM -1 ;
+    tc:dimT 2 ;
+    tc:name "ddp" ;
+    tc:parity 1 .
+
+tc:fac_ddlam_sp a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_ddphi_T a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_ddphi_q a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:q_t2m a tc:PrognosticVariable ;
+    rdfs:label "2 m temperature" ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "t2m" ;
+    tc:parity 1 ;
+    tc:shape "surface" .
+
+tc:q_tcwv a tc:PrognosticVariable ;
+    rdfs:label "total column water vapour" ;
+    tc:dimK 0 ;
+    tc:dimL -2 ;
+    tc:dimM 1 ;
+    tc:dimT 0 ;
+    tc:name "tcwv" ;
+    tc:parity 1 ;
+    tc:shape "surface" .
+
+tc:Quantity a owl:Class ;
+    owl:disjointWith tc:Equation,
+        tc:Factor,
+        tc:Operator,
+        tc:Term .
+
+tc:fac_anom_Phi a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_anom_T a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_anom_q a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_ddlam_T a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_ddlam_q a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_ddphi_Phi a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_ddphi_u a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_ddphi_v a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_dlag_Phi a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_dlag_T a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_dlag_q a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_id_T a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:q_msl a tc:PrognosticVariable ;
+    rdfs:label "mean sea-level pressure" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -2 ;
+    tc:name "msl" ;
+    tc:parity 1 ;
+    tc:shape "surface" .
+
+tc:q_sp a tc:PrognosticVariable ;
+    rdfs:label "surface pressure" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -2 ;
+    tc:name "sp" ;
+    tc:parity 1 ;
+    tc:shape "surface" .
+
+tc:CoordinateField a owl:Class ;
+    rdfs:subClassOf tc:Quantity ;
+    owl:disjointWith tc:Constant .
+
+tc:fac_anom_u a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_anom_v a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_ddlam_Phi a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_ddlam_v a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_dlag_v a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:Operator a owl:Class ;
+    owl:disjointWith tc:Factor .
+
+tc:op_anom a tc:Operator ;
+    rdfs:label "departure from the day-of-year climatology" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "anom" ;
+    tc:parity 1 .
+
+tc:op_ddlam a tc:Operator ;
+    rdfs:label "d / d(longitude)" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "ddlam" ;
+    tc:parity 1 .
+
+tc:op_ddphi a tc:Operator ;
+    rdfs:label "d / d(latitude)" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "ddphi" ;
+    tc:parity -1 .
+
+tc:op_dlag a tc:Operator ;
+    rdfs:label "change since the previous day (memory)" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "dlag" ;
+    tc:parity 1 .
+
+tc:op_lap a tc:Operator ;
+    rdfs:label "horizontal Laplacian" ;
+    tc:dimK 0 ;
+    tc:dimL -2 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "lap" ;
+    tc:parity 1 .
+
+tc:PrognosticVariable a owl:Class ;
+    rdfs:subClassOf tc:Quantity ;
+    owl:disjointWith tc:Constant,
+        tc:CoordinateField,
+        tc:DiagnosticVariable .
+
+tc:fac_anom_t2m a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:fac_ddlam_msl a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_ddlam_t2m a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:fac_ddlam_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_ddlam_u a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_dlag_msl a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_dlag_u a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:q_Phi a tc:PrognosticVariable ;
+    rdfs:label "geopotential" ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:name "Phi" ;
+    tc:parity 1 ;
+    tc:shape "level" .
+
+tc:q_T a tc:PrognosticVariable ;
+    rdfs:label "temperature" ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "T" ;
+    tc:parity 1 ;
+    tc:shape "level" .
+
+tc:q_q a tc:PrognosticVariable ;
+    rdfs:label "specific humidity" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "q" ;
+    tc:parity 1 ;
+    tc:shape "level" .
+
+tc:fac_anom_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_anom_msl a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_dlag_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_id_div1000 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_div1000 ;
+    tc:power 1 .
+
+tc:fac_id_div850 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_div850 ;
+    tc:power 1 .
+
+tc:Equation a owl:Class .
+
+tc:fac_dlag_sp a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_dlag_t2m a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:q_u a tc:PrognosticVariable ;
+    rdfs:label "zonal wind" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "u" ;
+    tc:parity 1 ;
+    tc:shape "level" .
+
+tc:q_v a tc:PrognosticVariable ;
+    rdfs:label "meridional wind" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:name "v" ;
+    tc:parity -1 ;
+    tc:shape "level" .
+
+tc:fac_anom_sp a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_id_u700 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u700 ;
+    tc:power 1 .
+
+tc:fac_id_div a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_div ;
+    tc:power 1 .
+
+tc:fac_id_q850 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_q850 ;
+    tc:power 1 .
+
+tc:fac_id_f a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_f ;
+    tc:power 1 .
+
+tc:fac_id_kappa_over_p a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_kappa_over_p ;
+    tc:power 1 .
+
+tc:fac_id_nu a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_nu ;
+    tc:power 1 .
+
+tc:fac_id_u500 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u500 ;
+    tc:power 1 .
+
+tc:fac_id_u850 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u850 ;
+    tc:power 1 .
+
+tc:eq_q a tc:Equation ;
+    rdfs:label "d(q)/dt" ;
+    tc:hasTerm tc:term_q_1e28a3a857,
+        tc:term_q_227600465f,
+        tc:term_q_2acc98dd7d,
+        tc:term_q_43090cbcc0,
+        tc:term_q_437ecb31fe,
+        tc:term_q_45a6dc94d5,
+        tc:term_q_76a4a9391f,
+        tc:term_q_7d2de4bde0,
+        tc:term_q_9395bf6725,
+        tc:term_q_980f7b54e6,
+        tc:term_q_ba7f298f9f,
+        tc:term_q_c2af33cf1d,
+        tc:term_q_cf9ec5f6ba,
+        tc:term_q_e2a561d375,
+        tc:term_q_e4a3288335,
+        tc:term_q_f11c9ee532,
+        tc:term_q_f8e4dcc116,
+        tc:term_q_febea515ca ;
+    tc:tendencyOf tc:q_q .
+
+tc:fac_id_omega a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_omega ;
+    tc:power 1 .
+
+tc:fac_id_u1000 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u1000 ;
+    tc:power 1 .
+
+tc:eq_Phi a tc:Equation ;
+    rdfs:label "d(Phi)/dt" ;
+    tc:hasTerm tc:term_Phi_563ab31801,
+        tc:term_Phi_5a2b2f06c1,
+        tc:term_Phi_5ac85ff82c,
+        tc:term_Phi_5b01bf9df1,
+        tc:term_Phi_5ce4c9a28e,
+        tc:term_Phi_6301024634,
+        tc:term_Phi_70da451685,
+        tc:term_Phi_8d2d445f57,
+        tc:term_Phi_99247e7162,
+        tc:term_Phi_abf511936c,
+        tc:term_Phi_ad6cef99d2,
+        tc:term_Phi_c5a2b77dfa,
+        tc:term_Phi_f7fb0ce670,
+        tc:term_Phi_fb95b2e361 ;
+    tc:tendencyOf tc:q_Phi .
+
+tc:DiagnosticVariable a owl:Class ;
+    rdfs:subClassOf tc:Quantity ;
+    owl:disjointWith tc:Constant,
+        tc:CoordinateField .
+
+tc:eq_tcwv a tc:Equation ;
+    rdfs:label "d(tcwv)/dt" ;
+    tc:hasTerm tc:term_tcwv_0a5faa68b4,
+        tc:term_tcwv_2c8629ea2b,
+        tc:term_tcwv_34c201b725,
+        tc:term_tcwv_4896bddc30,
+        tc:term_tcwv_4fdc7f3fc4,
+        tc:term_tcwv_6655051be4,
+        tc:term_tcwv_683fc284ff,
+        tc:term_tcwv_6a51f42f52,
+        tc:term_tcwv_7532ae1ad0,
+        tc:term_tcwv_810f4e1e5d,
+        tc:term_tcwv_ba1dab4ca3,
+        tc:term_tcwv_f6076d1c29,
+        tc:term_tcwv_f8f5927974 ;
+    tc:tendencyOf tc:q_tcwv .
+
+tc:eq_msl a tc:Equation ;
+    rdfs:label "d(msl)/dt" ;
+    tc:hasTerm tc:term_msl_018f0eecc2,
+        tc:term_msl_038a2021ec,
+        tc:term_msl_29ea049cf3,
+        tc:term_msl_2dcfee19b0,
+        tc:term_msl_30fd1edd59,
+        tc:term_msl_6bd3f80d2d,
+        tc:term_msl_a20221b27c,
+        tc:term_msl_bdac923fa0,
+        tc:term_msl_c09b6d744e,
+        tc:term_msl_e385ef291f,
+        tc:term_msl_f3d159b805,
+        tc:term_msl_f5304c0408 ;
+    tc:tendencyOf tc:q_msl .
+
+tc:eq_u a tc:Equation ;
+    rdfs:label "d(u)/dt" ;
+    tc:hasTerm tc:term_u_10b5f8a68f,
+        tc:term_u_14d1657f87,
+        tc:term_u_1a1e94e43c,
+        tc:term_u_1ac65cd3ef,
+        tc:term_u_284c49e8c1,
+        tc:term_u_288c6e9c71,
+        tc:term_u_374e9e778d,
+        tc:term_u_3a5894bb46,
+        tc:term_u_516007a2bd,
+        tc:term_u_59e9278675,
+        tc:term_u_67af7cc803,
+        tc:term_u_8bac8f5b2d,
+        tc:term_u_ab39121e48,
+        tc:term_u_b820643284,
+        tc:term_u_beab5fc033,
+        tc:term_u_e3ad3fc479,
+        tc:term_u_e598120124,
+        tc:term_u_ee9bb08205 ;
+    tc:tendencyOf tc:q_u .
+
+tc:eq_t2m a tc:Equation ;
+    rdfs:label "d(t2m)/dt" ;
+    tc:hasTerm tc:term_t2m_245f2de149,
+        tc:term_t2m_37e1b445e9,
+        tc:term_t2m_47ce236e1e,
+        tc:term_t2m_76c1a2992c,
+        tc:term_t2m_7fb495b98c,
+        tc:term_t2m_80380c59ff,
+        tc:term_t2m_8d7083c4c5,
+        tc:term_t2m_9a7022ae5d,
+        tc:term_t2m_9ab2e25fb6,
+        tc:term_t2m_c5c5fac940,
+        tc:term_t2m_f77244a02c ;
+    tc:tendencyOf tc:q_t2m .
+
+tc:eq_T a tc:Equation ;
+    rdfs:label "d(T)/dt" ;
+    tc:hasTerm tc:term_T_00b24d0cd6,
+        tc:term_T_284df24f22,
+        tc:term_T_2d38dcd817,
+        tc:term_T_7d70a62af0,
+        tc:term_T_7fe8d52f76,
+        tc:term_T_85ac9a7f83,
+        tc:term_T_89f03e2442,
+        tc:term_T_8aa5cd9be5,
+        tc:term_T_9e03186b61,
+        tc:term_T_d3f8030682,
+        tc:term_T_d81f257d0b,
+        tc:term_T_e7ab51bed7,
+        tc:term_T_f493f89e01 ;
+    tc:tendencyOf tc:q_T .
+
+tc:eq_v a tc:Equation ;
+    rdfs:label "d(v)/dt" ;
+    tc:hasTerm tc:term_v_0554a2ee41,
+        tc:term_v_05dbbae4b4,
+        tc:term_v_29861bcae9,
+        tc:term_v_59f127b827,
+        tc:term_v_5e1d28a444,
+        tc:term_v_6a34670a1a,
+        tc:term_v_745629314a,
+        tc:term_v_74e3e8a2df,
+        tc:term_v_c5963fc690,
+        tc:term_v_c82b316942,
+        tc:term_v_cc22269cae,
+        tc:term_v_ec543c81b2,
+        tc:term_v_ffa05e064a ;
+    tc:tendencyOf tc:q_v .
+
+tc:eq_sp a tc:Equation ;
+    rdfs:label "d(sp)/dt" ;
+    tc:hasTerm tc:term_sp_25f6be91b1,
+        tc:term_sp_56ad6f8c1c,
+        tc:term_sp_78fcce9816,
+        tc:term_sp_b3b49bb3f1,
+        tc:term_sp_b6f3a47fb3,
+        tc:term_sp_eedde8ff41 ;
+    tc:tendencyOf tc:q_sp .
+
+tc:op_id a tc:Operator ;
+    rdfs:label "identity" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:name "id" ;
+    tc:parity 1 .
+
+tc:fac_id_q a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_id_v a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_id_tanphi_over_a a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_tanphi_over_a ;
+    tc:power 1 .
+
+tc:fac_id_u a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_id_inv_a_cosphi a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_inv_a_cosphi ;
+    tc:power 1 .
+
+tc:fac_id_inv_a a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_inv_a ;
+    tc:power 1 .
+
+tc:fac_id_rate a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_rate ;
+    tc:power 1 .
+
+tc:Factor a owl:Class ;
+    owl:disjointWith tc:Term .
+
+tc:Accepted a tc:Status .
+
+tc:Rejected a tc:Status .
+
+tc:Term a owl:Class ;
+    owl:disjointWith tc:Equation .
+
