@@ -179,12 +179,12 @@ def store(o: Onto, numbers, handover=None, learned=True, threshold=0.1, coupled_
         fac = [float(f"{x:.4g}") for x in numbers["stretching_factor"]]
         g.set((t, TC.stretchingFactor, Literal(json.dumps(fac))))
         g.set((t, TC.staticStability, Literal(json.dumps([float(f"{x:.4g}") for x in numbers["static_stability"]]))))
-        g.add((t, TC.followsLaw, TC.law_potential_vorticity))
+        g.set((t, TC.followsLaw, TC.law_potential_vorticity))  # one law: it holds the vorticity equation
         for i, x in enumerate(fac):  # neighbouring levels whose thickness the flow carries
             if x >= coupled_from:
                 g.add((_lev(LEVELS[i]), TC.coupledByStretching, _lev(LEVELS[i + 1])))
     else:
-        g.remove((t, TC.followsLaw, TC.law_potential_vorticity))
+        g.set((t, TC.followsLaw, TC.law_momentum))
     if handover is not None:
         g.set((t, TC.handoverWeights, Literal(json.dumps(handover))))
     return o
@@ -275,7 +275,7 @@ def _section(o: Onto):
         L.append(f'tc:law_potential_vorticity a tc:PhysicalLaw ; rdfs:label "{PV_LAW[0]}" ; tc:statedIn "{PV_LAW[1]}" .')
         L.append(f'tc:prop_static_stability a pso:PhysicalProperty ; rdfs:label "{STABILITY[0]}" ; '
                  f'tc:relatedByHydrostatics tc:prop_T .')
-        L.append(f'{n_(t)} tc:followsLaw tc:law_potential_vorticity ; tc:stretchingFactor {objs(t, TC.stretchingFactor)} ; '
+        L.append(f'{n_(t)} tc:stretchingFactor {objs(t, TC.stretchingFactor)} ; '
                  f'tc:staticStability {objs(t, TC.staticStability)} .')
         for p in LEVELS:
             if (_lev(p), TC.coupledByStretching, None) in g:

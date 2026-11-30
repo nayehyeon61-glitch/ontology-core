@@ -95,6 +95,9 @@ def test_coupling_between_levels_is_stored_and_rebuilt():
     pairs = sorted((int(r[0]), int(r[1])) for r in competency.ask(o, "CQ21"))
     assert len(pairs) == C.NLEV - 2 and (250, 300) not in pairs and (500, 600) in pairs
     assert gate.check_graph(o) == [] and competency.check(o)[0] == [] and dynamics.check(o)[0] == []
+    assert pso.check(o)[0] == []  # a transition follows one law: with coupling it is the potential-vorticity law
+    assert [str(x).split("#")[-1] for x in o.g.objects(dynamics.TC.trans_vorticity, dynamics.TC.followsLaw)] \
+        == ["law_potential_vorticity"]
     text = pso.llm_text(o, with_terms=False)
     assert "tc:coupledByStretching" in text and "Satoh eq. 3.2.32" in text
     assert [t for t in Graph().parse(data=text, format="turtle") if t not in o.g] == []
@@ -104,3 +107,4 @@ def test_coupling_between_levels_is_stored_and_rebuilt():
     assert np.allclose(a["mode_deformation_km"], b["mode_deformation_km"], rtol=1e-2)
     dynamics.store(o, TL.Core(g).describe())  # a transition without coupling again: the relations are taken back
     assert competency.ask(o, "CQ21") == [] and "stretching_factor" not in dynamics.numbers(o)
+    assert pso.check(o)[0] == []
