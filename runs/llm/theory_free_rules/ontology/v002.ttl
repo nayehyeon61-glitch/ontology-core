@@ -1,0 +1,4353 @@
+@prefix bfo: <https://github.com/nayehyeon61-glitch/ontology-core/bfo#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pso: <https://github.com/nayehyeon61-glitch/ontology-core/pso#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix tc: <https://github.com/nayehyeon61-glitch/ontology-core/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+bfo:Site a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000029"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:IndependentContinuant .
+
+bfo:continuantPartOf a owl:ObjectProperty ;
+    rdfs:domain bfo:Continuant ;
+    rdfs:range bfo:Continuant .
+
+bfo:hasParticipant a owl:ObjectProperty ;
+    rdfs:domain bfo:Process ;
+    rdfs:range bfo:Continuant .
+
+bfo:locatedIn a owl:ObjectProperty ;
+    rdfs:domain bfo:IndependentContinuant ;
+    rdfs:range bfo:IndependentContinuant .
+
+bfo:occupiesTemporalRegion a owl:ObjectProperty ;
+    rdfs:domain bfo:Occurrent ;
+    rdfs:range bfo:OneDimensionalTemporalRegion .
+
+bfo:processProfileOf a owl:ObjectProperty ;
+    rdfs:domain bfo:ProcessProfile ;
+    rdfs:range bfo:Process .
+
+bfo:sDependsOn a owl:ObjectProperty ;
+    rdfs:domain bfo:SpecificallyDependentContinuant ;
+    rdfs:range bfo:IndependentContinuant .
+
+tc: a owl:Ontology ;
+    rdfs:label "Tendency core ontology" ;
+    owl:versionInfo "v002" .
+
+tc:Candidate a tc:Status .
+
+tc:Hypothesis a tc:Status .
+
+tc:bc_ground a pso:BoundaryCondition ;
+    rdfs:label "no air crosses the ground: omega at the lowest layer is the rate of change of surface pressure following the flow" ;
+    tc:implementedBy "the terms of tc:eq_sp" ;
+    tc:statedIn "Satoh eq. 20.2.23, 20.2.25" ;
+    pso:isAbout tc:obj_atmosphere,
+        tc:prop_omega,
+        tc:prop_sp,
+        tc:surf_ground .
+
+tc:bc_top a pso:BoundaryCondition ;
+    rdfs:label "no vertical motion through the top of the atmosphere" ;
+    tc:statedIn "Satoh eq. 20.2.23" ;
+    tc:value 0e+00 ;
+    pso:isAbout tc:obj_atmosphere,
+        tc:prop_omega,
+        tc:surf_top .
+
+tc:contact_ground a pso:Contact ;
+    rdfs:label "contact between the atmosphere and the surface of the Earth" ;
+    bfo:sDependsOn tc:surf_earth,
+        tc:surf_ground .
+
+tc:derivedFrom a owl:ObjectProperty ;
+    rdfs:domain tc:Quantity ;
+    rdfs:range tc:Quantity .
+
+tc:domain_atmosphere a pso:Domain ;
+    rdfs:label "computational domain: the global atmosphere" ;
+    pso:isAbout tc:obj_atmosphere .
+
+tc:field_gravity a pso:Field ;
+    rdfs:label "gravitational field of the Earth" ;
+    bfo:sDependsOn tc:obj_earth ;
+    tc:unit "m s-2" ;
+    tc:value 9.80665e+00 .
+
+tc:followsLaw a owl:ObjectProperty ;
+    rdfs:domain pso:PhysicalBehaviour ;
+    rdfs:range tc:PhysicalLaw .
+
+tc:hasFactor a owl:ObjectProperty ;
+    rdfs:domain tc:Term ;
+    rdfs:range tc:Factor .
+
+tc:hasOperator a owl:ObjectProperty ;
+    rdfs:domain tc:Factor ;
+    rdfs:range tc:Operator .
+
+tc:hasTerm a owl:ObjectProperty ;
+    rdfs:domain tc:Equation ;
+    rdfs:range tc:Term .
+
+tc:ic_reanalysis a pso:InitialCondition ;
+    rdfs:label "state of the atmosphere at the start of the forecast" ;
+    tc:dataItem "ERA5 daily mean of 00/06/12/18 UTC (WeatherBench2)" ;
+    pso:isAbout tc:obj_atmosphere .
+
+tc:mat_gas_constant_vapour a pso:MaterialProperty ;
+    rdfs:label "specific gas constant of water vapour" ;
+    bfo:sDependsOn tc:sub_moist_air ;
+    tc:unit "J kg-1 K-1" ;
+    tc:value 4.615e+02 .
+
+tc:mat_latent_heat a pso:MaterialProperty ;
+    rdfs:label "latent heat of vaporisation of water" ;
+    bfo:sDependsOn tc:sub_moist_air ;
+    tc:unit "J kg-1" ;
+    tc:value 2.501e+06 .
+
+tc:mat_saturation_pressure a pso:MaterialProperty ;
+    rdfs:label "saturation vapour pressure of water at 273.15 K" ;
+    bfo:sDependsOn tc:sub_moist_air ;
+    tc:unit "Pa" ;
+    tc:value 6.112e+02 .
+
+tc:mat_triple_temperature a pso:MaterialProperty ;
+    rdfs:label "reference temperature of the saturation pressure" ;
+    bfo:sDependsOn tc:sub_moist_air ;
+    tc:unit "K" ;
+    tc:value 2.7315e+02 .
+
+tc:mat_virtual_coefficient a pso:MaterialProperty ;
+    rdfs:label "virtual temperature coefficient of water vapour" ;
+    bfo:sDependsOn tc:sub_moist_air ;
+    tc:unit "1" ;
+    tc:value 6.08e-01 .
+
+tc:mech_convergence a tc:Mechanism ;
+    rdfs:label "stretching by the divergence of the flow" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_continuity ;
+    tc:pdeType tc:pde_hyperbolic_system .
+
+tc:mech_coupling a tc:Mechanism ;
+    rdfs:label "local coupling to another property" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_empirical ;
+    tc:pdeType tc:pde_algebraic .
+
+tc:mech_gradient_forcing a tc:Mechanism ;
+    rdfs:label "forcing by the gradient of another property" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_empirical ;
+    tc:pdeType tc:pde_hyperbolic_system .
+
+tc:mesh_latlon a pso:Mesh ;
+    rdfs:label "latitude-longitude grid on pressure levels" ;
+    tc:levelsHPa "50 100 200 250 300 400 500 600 700 850 925 1000" ;
+    tc:nlat 32 ;
+    tc:nlon 64 ;
+    pso:isAbout tc:shape_atmosphere .
+
+tc:ofQuantity a owl:ObjectProperty ;
+    rdfs:domain tc:Factor ;
+    rdfs:range tc:Quantity .
+
+tc:pdeType a owl:ObjectProperty ;
+    rdfs:domain pso:PhysicalBehaviour ;
+    rdfs:range tc:PdeType .
+
+tc:prop_reference_pressure a pso:PhysicalProperty ;
+    rdfs:label "reference pressure of the potential temperature" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:unit "Pa" ;
+    tc:value 1e+05 .
+
+tc:q_Phi1000 a tc:DiagnosticVariable ;
+    rdfs:label "geopotential at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:derivedFrom tc:q_Phi ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_Phi" ;
+    tc:name "Phi1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_Phi ;
+    pso:isAbout tc:layer_1000,
+        tc:prop_Phi .
+
+tc:q_Phi500 a tc:DiagnosticVariable ;
+    rdfs:label "geopotential at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:derivedFrom tc:q_Phi ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_Phi" ;
+    tc:name "Phi500" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_Phi ;
+    pso:isAbout tc:layer_500,
+        tc:prop_Phi .
+
+tc:q_T1000 a tc:DiagnosticVariable ;
+    rdfs:label "temperature at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:derivedFrom tc:q_T ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_T" ;
+    tc:name "T1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_T ;
+    pso:isAbout tc:layer_1000,
+        tc:prop_T .
+
+tc:q_T850 a tc:DiagnosticVariable ;
+    rdfs:label "temperature at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:derivedFrom tc:q_T ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_T" ;
+    tc:name "T850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_T ;
+    pso:isAbout tc:layer_850,
+        tc:prop_T .
+
+tc:q_colq a tc:DiagnosticVariable ;
+    rdfs:label "water vapour of the air column: integral of q dp / g over the levels" ;
+    tc:derivedFrom tc:q_q ;
+    tc:dimK 0 ;
+    tc:dimL -2 ;
+    tc:dimM 1 ;
+    tc:dimT 0 ;
+    tc:implementedBy "column_integral" ;
+    tc:inputs "q_q field_gravity" ;
+    tc:name "colq" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sign "positive" ;
+    tc:statedIn "Satoh eq. 3.3.43" ;
+    pso:isAbout tc:prop_colq .
+
+tc:q_omega500 a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:derivedFrom tc:q_omega ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_omega" ;
+    tc:name "omega500" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_omega ;
+    pso:isAbout tc:layer_500,
+        tc:prop_omega .
+
+tc:q_omega850 a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:derivedFrom tc:q_omega ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_omega" ;
+    tc:name "omega850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_omega ;
+    pso:isAbout tc:layer_850,
+        tc:prop_omega .
+
+tc:q_q850 a tc:DiagnosticVariable ;
+    rdfs:label "specific humidity at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:derivedFrom tc:q_q ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_q" ;
+    tc:name "q850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_q ;
+    pso:isAbout tc:layer_850,
+        tc:prop_q .
+
+tc:q_theta a tc:DiagnosticVariable ;
+    rdfs:label "potential temperature" ;
+    tc:derivedFrom tc:q_T ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "potential_temperature" ;
+    tc:inputs "q_T mat_gas_constant mat_heat_capacity prop_reference_pressure" ;
+    tc:name "theta" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:sign "positive" ;
+    tc:statedIn "Satoh eq. 20.2.31" ;
+    pso:isAbout tc:prop_theta .
+
+tc:relatedByContinuity a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_continuity .
+
+tc:relatedByEvidence a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_empirical .
+
+tc:relatedByGeostrophy a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_geostrophic .
+
+tc:relatedByHydrostatics a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_hydrostatic .
+
+tc:relatedByIdealGas a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_ideal_gas .
+
+tc:relatedByKinematics a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_kinematic .
+
+tc:relatedByMoisture a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_moisture .
+
+tc:relatedByMomentum a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_momentum .
+
+tc:relatedBySaturation a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_saturation .
+
+tc:relatedByThermodynamics a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_thermodynamic .
+
+tc:relatedByTransport a owl:ObjectProperty ;
+    rdfs:subPropertyOf pso:physicallyRelatedTo ;
+    tc:underLaw tc:law_transport .
+
+tc:represents a owl:ObjectProperty ;
+    rdfs:domain tc:Term ;
+    rdfs:range tc:Mechanism ;
+    rdfs:subPropertyOf pso:isAbout .
+
+tc:sliceOf a owl:ObjectProperty ;
+    rdfs:domain tc:Quantity ;
+    rdfs:range tc:Quantity .
+
+tc:src_cheong a tc:Source ;
+    rdfs:label "H. Cheong and A. Butscher, Physics-based simulation ontology, J. Engineering Design 30 (2019)" .
+
+tc:src_evans a tc:Source ;
+    rdfs:label "L. C. Evans, Partial Differential Equations, American Mathematical Society" .
+
+tc:src_satoh a tc:Source ;
+    rdfs:label "M. Satoh, Atmospheric Circulation Dynamics and General Circulation Models, 2nd ed., Springer, 2014" .
+
+tc:tendencyOf a owl:ObjectProperty ;
+    rdfs:domain tc:Equation ;
+    rdfs:range tc:PrognosticVariable .
+
+tc:term_Phi_05686e8d0b a tc:Term ;
+    rdfs:label "dlag(Phi)*id(div)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.09089e-04 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_div ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_1ff5e9715c a tc:Term ;
+    rdfs:label "id(Rd_over_p)*id(Tv)*id(omega)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.15435e-03 ;
+    tc:hasFactor tc:fac_id_Rd_over_p,
+        tc:fac_id_Tv,
+        tc:fac_id_omega ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_adiabatic ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.43, 3.3.46" ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_20204ac025 a tc:Term ;
+    rdfs:label "anom(Phi)*id(div)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.92322e-04 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_div ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_3432ecaa1d a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.31174e-03 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.46" ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_5b01bf9df1 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(vort)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.09725e-02 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_vort ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_5b6529ee34 a tc:Term ;
+    rdfs:label "ddphi(sp)*id(alpha_s)*id(inv_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -5.5469e-05 ;
+    tc:hasFactor tc:fac_ddphi_sp,
+        tc:fac_id_alpha_s,
+        tc:fac_id_inv_a,
+        tc:fac_id_v1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.43, 20.2.25" ;
+    tc:status tc:Retracted .
+
+tc:term_Phi_5d9d10cf56 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(absvort)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.41901e-04 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_absvort ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_rotational_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_61625c98b8 a tc:Term ;
+    rdfs:label "id(f)*id(psit)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.18062e-03 ;
+    tc:hasFactor tc:fac_id_f,
+        tc:fac_id_psit ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_vorticity_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 2.2.1, 20.2.41" ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_6702afb417 a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(qsat)*id(rate)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.76924e-04 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_qsat,
+        tc:fac_id_rate ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_saturation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_70da451685 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(f)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.11353e-04 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_f ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_7a166501fa a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(div)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.47567e-05 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_div ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_8b63c86f84 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(alpha_s)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -1.64131e-04 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_alpha_s,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.43, 20.2.25" ;
+    tc:status tc:Retracted .
+
+tc:term_Phi_b6d92376bb a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(inv_a)*id(v)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.40501e-03 ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.46" ;
+    tc:status tc:Rejected .
+
+tc:term_Phi_f7fb0ce670 a tc:Term ;
+    rdfs:label "ddp(Phi)*id(omega)" ;
+    tc:candidateFor tc:eq_Phi ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.16106e-03 ;
+    tc:hasFactor tc:fac_ddp_Phi,
+        tc:fac_id_omega ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_vertical_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_075bba624c a tc:Term ;
+    rdfs:label "id(omega)*id(stab)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.65412e-05 ;
+    tc:hasFactor tc:fac_id_omega,
+        tc:fac_id_stab ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_static_stability ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.49, 20.2.30" ;
+    tc:status tc:Rejected .
+
+tc:term_T_1058e6500b a tc:Term ;
+    rdfs:label "anom(T)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.11663e-02 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_1a1728f9c0 a tc:Term ;
+    rdfs:label "ddphi(T)*id(absvort)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.94385e-04 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_absvort ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_rotational_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_2152ed8baf a tc:Term ;
+    rdfs:label "ddlam(T)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.06159e-05 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_adiabatic ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_284df24f22 a tc:Term ;
+    rdfs:label "ddp(T)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -5.83135e-05 ;
+    tc:hasFactor tc:fac_ddp_T,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_vertical_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.49" ;
+    tc:status tc:Retracted .
+
+tc:term_T_4be67e6038 a tc:Term ;
+    rdfs:label "dlag(T)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.18067e-03 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_619c400ade a tc:Term ;
+    rdfs:label "dlag(T)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.03463e-05 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_68295e9002 a tc:Term ;
+    rdfs:label "ddphi(T)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.9938e-05 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_72d6f10629 a tc:Term ;
+    rdfs:label "ddlam(T)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.38973e-05 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_7847249b07 a tc:Term ;
+    rdfs:label "anom(T)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 9.66626e-06 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_8aa5cd9be5 a tc:Term ;
+    rdfs:label "dlag(T)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 4.19947e-03 ;
+    tc:hasFactor tc:fac_dlag_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_9e03186b61 a tc:Term ;
+    rdfs:label "ddlam(T)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.03381e-04 ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_T_dd701c7d3a a tc:Term ;
+    rdfs:label "ddphi(T)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_T ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.20506e-04 ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_16ef03d58d a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.02428e-03 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_35e61591dc a tc:Term ;
+    rdfs:label "ddlam(msl)*id(div1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.12338e-04 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_48351a5e0b a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a_cosphi)*id(u500)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.88605e-03 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_6810cd4b07 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a_cosphi)*id(u850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.90989e-04 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_9e3ae351e8 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(div850)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 7.64484e-05 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_div850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_a9a2241953 a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.26554e-04 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_c47e32b669 a tc:Term ;
+    rdfs:label "ddphi(msl)*id(inv_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.48591e-04 ;
+    tc:hasFactor tc:fac_ddphi_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_v1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.25" ;
+    tc:status tc:Retracted .
+
+tc:term_msl_d5faba7dbf a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a)*id(u700)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.70198e-03 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_dee06505da a tc:Term ;
+    rdfs:label "id(omega1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -1.25624e-04 ;
+    tc:hasFactor tc:fac_id_omega1000 ;
+    tc:kind "mass_convergence" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_mass_convergence ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.44, 20.2.25" ;
+    tc:status tc:Retracted .
+
+tc:term_msl_ee0ce44c80 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a_cosphi)*id(u700)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.58134e-03 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u700 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_msl_f3d159b805 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a)*id(u1000)" ;
+    tc:candidateFor tc:eq_msl ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.53964e-04 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a,
+        tc:fac_id_u1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_170d4c0cc4 a tc:Term ;
+    rdfs:label "ddphi(q)*id(f)*id(q)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.22466e-04 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_f,
+        tc:fac_id_q ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_1897b9567b a tc:Term ;
+    rdfs:label "ddlam(q)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.5031e-05 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_adiabatic ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_274fd52a99 a tc:Term ;
+    rdfs:label "ddlam(q)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.19159e-05 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_43090cbcc0 a tc:Term ;
+    rdfs:label "ddphi(q)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.38897e-04 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_76a4a9391f a tc:Term ;
+    rdfs:label "anom(q)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.49335e-03 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_95215ba451 a tc:Term ;
+    rdfs:label "dlag(q)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.1746e-03 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_a1c049c212 a tc:Term ;
+    rdfs:label "ddphi(q)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.77186e-05 ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_c2af33cf1d a tc:Term ;
+    rdfs:label "dlag(q)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.16635e-03 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_e5e2f8ccca a tc:Term ;
+    rdfs:label "ddlam(q)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.78789e-05 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_q_febea515ca a tc:Term ;
+    rdfs:label "ddlam(q)*id(q)*id(rate)" ;
+    tc:candidateFor tc:eq_q ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.02548e-04 ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_0fe4416bd2 a tc:Term ;
+    rdfs:label "dlag(sp)*id(div850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.16358e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_div850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_1694164742 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -3.50963e-05 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.25" ;
+    tc:status tc:Retracted .
+
+tc:term_sp_1be474c054 a tc:Term ;
+    rdfs:label "anom(sp)*id(div850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.88104e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_div850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_1ecd79f8d0 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(rate)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.33937e-05 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_rate ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_64892e7fb8 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(div850)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.06207e-06 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_div850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_88f29d5212 a tc:Term ;
+    rdfs:label "id(nu)*lap(sp)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 6.0267e-05 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_sp ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_diffusion ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_8f908c0658 a tc:Term ;
+    rdfs:label "ddphi(sp)*id(inv_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -2.65218e-05 ;
+    tc:hasFactor tc:fac_ddphi_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_v1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.25" ;
+    tc:status tc:Retracted .
+
+tc:term_sp_95466e72be a tc:Term ;
+    rdfs:label "ddlam(sp)*id(div1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.31129e-07 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_b3b49bb3f1 a tc:Term ;
+    rdfs:label "anom(sp)*id(div1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.55815e-04 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_b6f3a47fb3 a tc:Term ;
+    rdfs:label "ddlam(sp)*id(inv_a)*id(u700)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 9.30715e-05 ;
+    tc:hasFactor tc:fac_ddlam_sp,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_c4768528cb a tc:Term ;
+    rdfs:label "dlag(sp)*id(div1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 9.59918e-04 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_sp_dee06505da a tc:Term ;
+    rdfs:label "id(omega1000)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -7.66437e-05 ;
+    tc:hasFactor tc:fac_id_omega1000 ;
+    tc:kind "mass_convergence" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_mass_convergence ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.44, 20.2.25" ;
+    tc:status tc:Retracted .
+
+tc:term_sp_f39b5490e3 a tc:Term ;
+    rdfs:label "ddphi(sp)*id(f)" ;
+    tc:candidateFor tc:eq_sp ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 7.34872e-06 ;
+    tc:hasFactor tc:fac_ddphi_sp,
+        tc:fac_id_f ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_1b29280d3a a tc:Term ;
+    rdfs:label "anom(t2m)*id(tanphi_over_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -3.89879e-06 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_2967ca7a67 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(tanphi_over_a)*id(u700)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.24923e-04 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u700 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_2cb70b4867 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(tanphi_over_a)*id(v1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.75027e-05 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_3b28270371 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(f)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.86481e-04 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_f ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_5f5bf8c586 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(inv_a)*id(v700)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.21764e-03 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_v700 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_76c1a2992c a tc:Term ;
+    rdfs:label "ddlam(t2m)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence -2.58857e-04 ;
+    tc:hasFactor tc:fac_ddlam_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.49" ;
+    tc:status tc:Retracted .
+
+tc:term_t2m_80fecf7e69 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(inv_a)*id(v850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 9.86004e-04 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_v850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_881b38b89a a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(inv_a_cosphi)*id(v850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.88274e-05 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_c387373ad1 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(inv_a_cosphi)*id(v1000)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.55442e-04 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_ce3b3431b8 a tc:Term ;
+    rdfs:label "dlag(t2m)*id(inv_a)*id(u850)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 4.34687e-04 ;
+    tc:hasFactor tc:fac_dlag_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_t2m_d307506024 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(tanphi_over_a)*id(u500)" ;
+    tc:candidateFor tc:eq_t2m ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.20875e-05 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u500 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_12df2ffe8d a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(div850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.60859e-04 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_div850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_2c8629ea2b a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(rate)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.20054e-03 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_rate ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_683fc284ff a tc:Term ;
+    rdfs:label "dlag(tcwv)*id(div1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 3.22144e-04 ;
+    tc:hasFactor tc:fac_dlag_tcwv,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_6edff3ea32 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(div850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.00493e-04 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_div850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_6efa6196d1 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(div1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 1.40598e-04 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_7532ae1ad0 a tc:Term ;
+    rdfs:label "ddlam(tcwv)*id(rate)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.66579e-04 ;
+    tc:hasFactor tc:fac_ddlam_tcwv,
+        tc:fac_id_rate ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_7e2b2cd97b a tc:Term ;
+    rdfs:label "ddphi(tcwv)*id(inv_a_cosphi)*id(v500)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.64199e-03 ;
+    tc:hasFactor tc:fac_ddphi_tcwv,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v500 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_82a295b1c9 a tc:Term ;
+    rdfs:label "ddphi(tcwv)*id(f)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 2.01598e-04 ;
+    tc:hasFactor tc:fac_ddphi_tcwv,
+        tc:fac_id_f ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_885d07b3c4 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(div850)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 5.85341e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_div850 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_tcwv_bd050b5065 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(div1000)" ;
+    tc:candidateFor tc:eq_tcwv ;
+    tc:coefficient "[0.0]" ;
+    tc:evidence 8.3107e-04 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_div1000 ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_062d740d98 a tc:Term ;
+    rdfs:label "id(agx)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 5.70026e-05 ;
+    tc:hasFactor tc:fac_id_agx ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_geostrophic_adjustment ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 2.2.1, 3.3.42" ;
+    tc:status tc:Rejected .
+
+tc:term_u_1a1e94e43c a tc:Term ;
+    rdfs:label "ddp(u)*id(omega)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -6.93585e-05 ;
+    tc:hasFactor tc:fac_ddp_u,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_vertical_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Retracted .
+
+tc:term_u_288c6e9c71 a tc:Term ;
+    rdfs:label "ddlam(u)*id(rate)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.56086e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_rate ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_520aa9d0cb a tc:Term ;
+    rdfs:label "ddlam(u)*id(div)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.91315e-05 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_div ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_583bbc2ce5 a tc:Term ;
+    rdfs:label "ddphi(u)*id(tanphi_over_a)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.73797e-04 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_59e9278675 a tc:Term ;
+    rdfs:label "ddphi(u)*id(inv_a)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -4.84359e-04 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:kind "advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Retracted .
+
+tc:term_u_732e0dcad1 a tc:Term ;
+    rdfs:label "ddlam(u)*id(kappa_over_p)*id(omega)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.06555e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_adiabatic ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_8645f61b77 a tc:Term ;
+    rdfs:label "dlag(u)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.44467e-03 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_9775fff74d a tc:Term ;
+    rdfs:label "ddphi(u)*id(f)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.74375e-05 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_f ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_ab39121e48 a tc:Term ;
+    rdfs:label "id(tanphi_over_a)*id(u)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -2.25923e-04 ;
+    tc:hasFactor tc:fac_id_tanphi_over_a,
+        tc:fac_id_u,
+        tc:fac_id_v ;
+    tc:kind "metric" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_metric ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Retracted .
+
+tc:term_u_baefdc87b1 a tc:Term ;
+    rdfs:label "id(absvort)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.06297e-04 ;
+    tc:hasFactor tc:fac_id_absvort,
+        tc:fac_id_v ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_rotational_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.42, sec. 1.3" ;
+    tc:status tc:Rejected .
+
+tc:term_u_beab5fc033 a tc:Term ;
+    rdfs:label "ddlam(u)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.15337e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_c515c30893 a tc:Term ;
+    rdfs:label "anom(u)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.21012e-03 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_d2cc6e26dc a tc:Term ;
+    rdfs:label "ddlam(ke)*id(inv_a_cosphi)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.83929e-05 ;
+    tc:hasFactor tc:fac_ddlam_ke,
+        tc:fac_id_inv_a_cosphi ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_rotational_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.42, 3.3.50" ;
+    tc:status tc:Rejected .
+
+tc:term_u_d4aa42625b a tc:Term ;
+    rdfs:label "ddlam(u)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.3678e-04 ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_e19859e420 a tc:Term ;
+    rdfs:label "ddphi(u)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.99928e-04 ;
+    tc:hasFactor tc:fac_ddphi_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_u_ee9bb08205 a tc:Term ;
+    rdfs:label "dlag(u)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_u ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.10903e-03 ;
+    tc:hasFactor tc:fac_dlag_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0312fb2cad a tc:Term ;
+    rdfs:label "ddlam(v)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.63726e-05 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_metric ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0b68ce7f5c a tc:Term ;
+    rdfs:label "dlag(v)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.39891e-05 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0b9ef5ae34 a tc:Term ;
+    rdfs:label "anom(v)*id(tanphi_over_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.06958e-04 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_tanphi_over_a,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_0daa47f694 a tc:Term ;
+    rdfs:label "ddphi(ke)*id(inv_a)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.92318e-05 ;
+    tc:hasFactor tc:fac_ddphi_ke,
+        tc:fac_id_inv_a ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_rotational_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.42, 3.3.50" ;
+    tc:status tc:Rejected .
+
+tc:term_v_15b8205dfb a tc:Term ;
+    rdfs:label "id(absvort)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.27674e-05 ;
+    tc:hasFactor tc:fac_id_absvort,
+        tc:fac_id_u ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_rotational_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.42, sec. 1.3" ;
+    tc:status tc:Rejected .
+
+tc:term_v_29861bcae9 a tc:Term ;
+    rdfs:label "ddlam(v)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 3.08174e-04 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_46a9714cef a tc:Term ;
+    rdfs:label "ddlam(psit)*id(inv_a_cosphi)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.07565e-03 ;
+    tc:hasFactor tc:fac_ddlam_psit,
+        tc:fac_id_inv_a_cosphi ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_vorticity_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 20.2.34, 20.2.41" ;
+    tc:status tc:Rejected .
+
+tc:term_v_52e43d2233 a tc:Term ;
+    rdfs:label "ddphi(v)*id(inv_a_cosphi)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.6708e-05 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_5e1d28a444 a tc:Term ;
+    rdfs:label "dlag(v)*id(inv_a)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 8.51652e-03 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_63ab4ffe86 a tc:Term ;
+    rdfs:label "dlag(v)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.02828e-03 ;
+    tc:hasFactor tc:fac_dlag_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_6a34670a1a a tc:Term ;
+    rdfs:label "ddphi(v)*id(f)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 2.18947e-04 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_f ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_74e3e8a2df a tc:Term ;
+    rdfs:label "id(tanphi_over_a)*id(u)^2" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -3.27877e-04 ;
+    tc:hasFactor tc:fac_id_tanphi_over_a,
+        tc:fac_id_u_p2 ;
+    tc:kind "metric" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_metric ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Retracted .
+
+tc:term_v_874708f598 a tc:Term ;
+    rdfs:label "ddlam(v)*id(div)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 6.53777e-05 ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_div ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_8a11077d9e a tc:Term ;
+    rdfs:label "id(agy)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.49019e-05 ;
+    tc:hasFactor tc:fac_id_agy ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_geostrophic_adjustment ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 2.2.1, 3.3.42" ;
+    tc:status tc:Rejected .
+
+tc:term_v_8a89f15c45 a tc:Term ;
+    rdfs:label "ddp(v)*id(omega)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence -3.83479e-05 ;
+    tc:hasFactor tc:fac_ddp_v,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_vertical_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Retracted .
+
+tc:term_v_944885cd9a a tc:Term ;
+    rdfs:label "anom(v)*id(inv_a_cosphi)*id(u)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 1.73425e-02 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Rejected .
+
+tc:term_v_c82b316942 a tc:Term ;
+    rdfs:label "ddphi(v)*id(inv_a)*id(v)" ;
+    tc:candidateFor tc:eq_v ;
+    tc:coefficient "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]" ;
+    tc:evidence 7.69579e-05 ;
+    tc:hasFactor tc:fac_ddphi_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Rejected .
+
+tc:timestep_day a pso:TimeStep ;
+    rdfs:label "time step of one day" ;
+    tc:courantNumber "13.8" ;
+    tc:integration "direct forecast per lead" ;
+    tc:leadDays "1 3 5 10" ;
+    tc:statedIn "Evans sec. 7.2.4" ;
+    tc:unit "s" ;
+    tc:value 8.64e+04 ;
+    pso:isAbout tc:interval_forecast .
+
+tc:underLaw a owl:ObjectProperty .
+
+pso:madeOf a owl:ObjectProperty ;
+    rdfs:domain bfo:MaterialEntity ;
+    rdfs:range pso:MaterialSubstance .
+
+bfo:Disposition a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000016"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:SpecificallyDependentContinuant .
+
+bfo:ObjectAggregate a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000027"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:MaterialEntity .
+
+bfo:RelationalQuality a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000145"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:Quality .
+
+tc:fac_anom_msl a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_ddlam_ke a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_ke ;
+    tc:power 1 .
+
+tc:fac_ddlam_psit a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_psit ;
+    tc:power 1 .
+
+tc:fac_ddlam_t2m a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:fac_ddp_Phi a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_ddp_T a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_ddp_q a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_ddp_u a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_ddp_v a tc:Factor ;
+    tc:hasOperator tc:op_ddp ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_ddphi_ke a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_ke ;
+    tc:power 1 .
+
+tc:fac_ddphi_msl a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_ddphi_psit a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_psit ;
+    tc:power 1 .
+
+tc:fac_hint_Tadv a tc:Factor ;
+    tc:hasOperator tc:op_hint ;
+    tc:ofQuantity tc:q_Tadv ;
+    tc:power 1 .
+
+tc:fac_hint_Tvert a tc:Factor ;
+    tc:hasOperator tc:op_hint ;
+    tc:ofQuantity tc:q_Tvert ;
+    tc:power 1 .
+
+tc:fac_id_Rd_over_p a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_Rd_over_p ;
+    tc:power 1 .
+
+tc:fac_id_agx a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_agx ;
+    tc:power 1 .
+
+tc:fac_id_agy a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_agy ;
+    tc:power 1 .
+
+tc:fac_id_mfc a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_mfc ;
+    tc:power 1 .
+
+tc:fac_id_psit a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_psit ;
+    tc:power 1 .
+
+tc:fac_id_qsat a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_qsat ;
+    tc:power 1 .
+
+tc:fac_id_stab a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_stab ;
+    tc:power 1 .
+
+tc:fac_id_u_p2 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 2 .
+
+tc:fac_id_v700 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v700 ;
+    tc:power 1 .
+
+tc:fac_id_vort a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_vort ;
+    tc:power 1 .
+
+tc:fac_lap_Phi a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_lap_sp a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_lap_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_lap ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:law_geostrophic a tc:PhysicalLaw ;
+    rdfs:label "geostrophic balance of Coriolis and pressure gradient force" ;
+    tc:statedIn "Satoh eq. 2.2.1" .
+
+tc:law_ideal_gas a tc:PhysicalLaw ;
+    rdfs:label "ideal gas law for moist air" ;
+    tc:statedIn "Satoh eq. 20.2.54" .
+
+tc:law_kinematic a tc:PhysicalLaw ;
+    rdfs:label "kinematic definition from the wind field" ;
+    tc:statedIn "Satoh eq. 20.2.35, 20.2.36" .
+
+tc:mat_heat_capacity a pso:MaterialProperty ;
+    rdfs:label "specific heat capacity of air at constant pressure" ;
+    bfo:sDependsOn tc:sub_moist_air ;
+    tc:unit "J kg-1 K-1" ;
+    tc:value 1.0046e+03 .
+
+tc:mech_moisture_convergence a tc:Mechanism ;
+    rdfs:label "change of column water vapour by the convergence of its flux" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_moisture ;
+    tc:pdeType tc:pde_conservation_law .
+
+tc:mech_saturation a tc:Mechanism ;
+    rdfs:label "change of water vapour where the air approaches saturation" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_saturation ;
+    tc:pdeType tc:pde_algebraic .
+
+tc:mech_static_stability a tc:Mechanism ;
+    rdfs:label "temperature change by vertical motion through the stratification" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_thermodynamic ;
+    tc:pdeType tc:pde_hyperbolic_system .
+
+tc:pde_conservation_law a tc:PdeType ;
+    rdfs:label "first-order conservation law in flux form" ;
+    tc:statedIn "Evans sec. 3.4, ch. 11" ;
+    tc:wellPosedIf "needs an initial condition; the flux through every boundary must be given" .
+
+tc:pde_constraint a tc:PdeType ;
+    rdfs:label "diagnostic relation without a time derivative: a vertical integral of the state" ;
+    tc:statedIn "Satoh eq. 3.3.43, 3.3.44" ;
+    tc:wellPosedIf "needs the value at one end of the integral (a boundary condition)" .
+
+tc:pde_parabolic a tc:PdeType ;
+    rdfs:label "second-order parabolic equation of the heat equation type" ;
+    tc:statedIn "Evans sec. 2.3, 7.1" ;
+    tc:wellPosedIf "well posed forward in time only if the diffusion coefficient is positive everywhere" .
+
+tc:pde_recurrence a tc:PdeType ;
+    rdfs:label "difference of two time levels: a recurrence in time, not a differential term" ;
+    tc:wellPosedIf "the recurrence must not amplify" .
+
+tc:pde_relaxation a tc:PdeType ;
+    rdfs:label "zeroth-order linear term: exponential decay or growth at each point" ;
+    tc:statedIn "Evans sec. 7.4" ;
+    tc:wellPosedIf "a contraction only if the coefficient is not positive" .
+
+tc:pde_rotation a tc:PdeType ;
+    rdfs:label "zeroth-order skew-symmetric coupling of the two wind components, conserving kinetic energy" ;
+    tc:statedIn "Evans sec. 2.4.3" ;
+    tc:wellPosedIf "the coefficients of the two components must be equal and opposite" .
+
+tc:prop_colq a pso:PhysicalProperty ;
+    rdfs:label "water vapour of the air column: integral of q dp / g over the levels" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByHydrostatics tc:prop_q ;
+    tc:relatedByMoisture tc:prop_q,
+        tc:prop_tcwv .
+
+tc:prop_qsat a pso:PhysicalProperty ;
+    rdfs:label "saturation specific humidity" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMoisture tc:prop_q ;
+    tc:relatedBySaturation tc:prop_T .
+
+tc:q_Rd_over_p a tc:CoordinateField ;
+    rdfs:label "R_d / p" ;
+    tc:dimK -1 ;
+    tc:dimL 3 ;
+    tc:dimM -1 ;
+    tc:dimT 0 ;
+    tc:implementedBy "gas_constant_over_pressure" ;
+    tc:inputs "mat_gas_constant" ;
+    tc:name "Rd_over_p" ;
+    tc:parity 1 ;
+    tc:shape "coordp" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:mat_gas_constant .
+
+tc:q_Tadv a tc:DiagnosticVariable ;
+    rdfs:label "temperature tendency by horizontal advection" ;
+    tc:derivedFrom tc:q_T,
+        tc:q_inv_a,
+        tc:q_inv_a_cosphi,
+        tc:q_u,
+        tc:q_v ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "horizontal_advection_tendency" ;
+    tc:inputs "q_u q_v q_T q_inv_a_cosphi q_inv_a" ;
+    tc:name "Tadv" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh eq. 3.3.49" ;
+    pso:isAbout tc:prop_Tadv .
+
+tc:q_Tvert a tc:DiagnosticVariable ;
+    rdfs:label "temperature tendency by vertical motion: static stability times omega" ;
+    tc:derivedFrom tc:q_omega,
+        tc:q_stab ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "product" ;
+    tc:inputs "q_stab q_omega" ;
+    tc:name "Tvert" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh eq. 3.3.49, 20.2.29" ;
+    pso:isAbout tc:prop_Tvert .
+
+tc:q_agx a tc:DiagnosticVariable ;
+    rdfs:label "geostrophic imbalance, eastward: Coriolis plus pressure gradient force" ;
+    tc:derivedFrom tc:q_Phi,
+        tc:q_f,
+        tc:q_inv_a_cosphi,
+        tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "geostrophic_imbalance_x" ;
+    tc:inputs "q_v q_Phi q_f q_inv_a_cosphi" ;
+    tc:name "agx" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh eq. 2.2.1, 3.3.42" ;
+    pso:isAbout tc:prop_agx .
+
+tc:q_agy a tc:DiagnosticVariable ;
+    rdfs:label "geostrophic imbalance, northward: Coriolis plus pressure gradient force" ;
+    tc:derivedFrom tc:q_Phi,
+        tc:q_f,
+        tc:q_inv_a,
+        tc:q_u ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "geostrophic_imbalance_y" ;
+    tc:inputs "q_u q_Phi q_f q_inv_a" ;
+    tc:name "agy" ;
+    tc:parity -1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh eq. 2.2.1, 3.3.42" ;
+    pso:isAbout tc:prop_agy .
+
+tc:q_alpha_s a tc:DiagnosticVariable ;
+    rdfs:label "specific volume of air at the lowest level" ;
+    tc:derivedFrom tc:q_Tv ;
+    tc:dimK 0 ;
+    tc:dimL 3 ;
+    tc:dimM -1 ;
+    tc:dimT 0 ;
+    tc:implementedBy "specific_volume_lowest" ;
+    tc:inputs "q_Tv mat_gas_constant" ;
+    tc:name "alpha_s" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sign "positive" ;
+    tc:statedIn "Satoh eq. 20.2.54" ;
+    pso:isAbout tc:prop_alpha_s .
+
+tc:q_div1000 a tc:DiagnosticVariable ;
+    rdfs:label "horizontal divergence at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:derivedFrom tc:q_div ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_div" ;
+    tc:name "div1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_div ;
+    pso:isAbout tc:layer_1000,
+        tc:prop_div .
+
+tc:q_div850 a tc:DiagnosticVariable ;
+    rdfs:label "horizontal divergence at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:derivedFrom tc:q_div ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_div" ;
+    tc:name "div850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_div ;
+    pso:isAbout tc:layer_850,
+        tc:prop_div .
+
+tc:q_kappa_over_p a tc:CoordinateField ;
+    rdfs:label "R_d / (c_p p)" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM -1 ;
+    tc:dimT 2 ;
+    tc:implementedBy "kappa_over_pressure" ;
+    tc:inputs "mat_gas_constant mat_heat_capacity" ;
+    tc:name "kappa_over_p" ;
+    tc:parity 1 ;
+    tc:shape "coordp" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:mat_gas_constant,
+        tc:mat_heat_capacity .
+
+tc:q_mfc a tc:DiagnosticVariable ;
+    rdfs:label "convergence of the water vapour flux of the air column" ;
+    tc:derivedFrom tc:q_q,
+        tc:q_u,
+        tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL -2 ;
+    tc:dimM 1 ;
+    tc:dimT -1 ;
+    tc:implementedBy "column_flux_convergence" ;
+    tc:inputs "q_q q_u q_v field_gravity" ;
+    tc:name "mfc" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:statedIn "Satoh eq. 20.2.53" ;
+    pso:isAbout tc:prop_mfc .
+
+tc:q_nu a tc:Constant ;
+    rdfs:label "reference diffusivity 1e6 m2/s" ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "reference_value" ;
+    tc:inputs "q_nu" ;
+    tc:name "nu" ;
+    tc:parity 1 ;
+    tc:shape "const" ;
+    tc:sign "positive" ;
+    tc:value 1e+06 ;
+    pso:isAbout tc:mech_diffusion .
+
+tc:q_omega1000 a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:derivedFrom tc:q_omega ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_omega" ;
+    tc:name "omega1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_omega ;
+    pso:isAbout tc:layer_1000,
+        tc:prop_omega .
+
+tc:q_qsat a tc:DiagnosticVariable ;
+    rdfs:label "saturation specific humidity" ;
+    tc:derivedFrom tc:q_T ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "saturation_specific_humidity" ;
+    tc:inputs "q_T mat_saturation_pressure mat_triple_temperature mat_latent_heat mat_gas_constant_vapour mat_gas_constant" ;
+    tc:name "qsat" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:sign "positive" ;
+    tc:statedIn "Satoh eq. 8.1.64" ;
+    pso:isAbout tc:prop_qsat .
+
+tc:q_rate a tc:Constant ;
+    rdfs:label "1 / day" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "inverse_time_step" ;
+    tc:inputs "timestep_day" ;
+    tc:name "rate" ;
+    tc:parity 1 ;
+    tc:shape "const" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:interval_forecast .
+
+tc:q_tanphi_over_a a tc:CoordinateField ;
+    rdfs:label "tan(lat) / a" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "tanphi_over_a" ;
+    tc:inputs "shape_earth" ;
+    tc:name "tanphi_over_a" ;
+    tc:parity -1 ;
+    tc:shape "coord" ;
+    pso:isAbout tc:shape_earth .
+
+tc:q_u1000 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:derivedFrom tc:q_u ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_u" ;
+    tc:name "u1000" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u ;
+    pso:isAbout tc:layer_1000,
+        tc:prop_u .
+
+tc:q_u500 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:derivedFrom tc:q_u ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_u" ;
+    tc:name "u500" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u ;
+    pso:isAbout tc:layer_500,
+        tc:prop_u .
+
+tc:q_u700 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 700 hPa" ;
+    tc:atLevelHPa 700 ;
+    tc:derivedFrom tc:q_u ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_u" ;
+    tc:name "u700" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u ;
+    pso:isAbout tc:layer_700,
+        tc:prop_u .
+
+tc:q_u850 a tc:DiagnosticVariable ;
+    rdfs:label "zonal wind at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:derivedFrom tc:q_u ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_u" ;
+    tc:name "u850" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_u ;
+    pso:isAbout tc:layer_850,
+        tc:prop_u .
+
+tc:q_v1000 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 1000 hPa" ;
+    tc:atLevelHPa 1000 ;
+    tc:derivedFrom tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_v" ;
+    tc:name "v1000" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v ;
+    pso:isAbout tc:layer_1000,
+        tc:prop_v .
+
+tc:q_v500 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 500 hPa" ;
+    tc:atLevelHPa 500 ;
+    tc:derivedFrom tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_v" ;
+    tc:name "v500" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v ;
+    pso:isAbout tc:layer_500,
+        tc:prop_v .
+
+tc:q_v700 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 700 hPa" ;
+    tc:atLevelHPa 700 ;
+    tc:derivedFrom tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_v" ;
+    tc:name "v700" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v ;
+    pso:isAbout tc:layer_700,
+        tc:prop_v .
+
+tc:q_v850 a tc:DiagnosticVariable ;
+    rdfs:label "meridional wind at 850 hPa" ;
+    tc:atLevelHPa 850 ;
+    tc:derivedFrom tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "level_slice" ;
+    tc:inputs "q_v" ;
+    tc:name "v850" ;
+    tc:parity -1 ;
+    tc:shape "surface" ;
+    tc:sliceOf tc:q_v ;
+    pso:isAbout tc:layer_850,
+        tc:prop_v .
+
+tc:q_vadv a tc:DiagnosticVariable ;
+    rdfs:label "vorticity tendency by horizontal advection of absolute vorticity" ;
+    tc:derivedFrom tc:q_absvort,
+        tc:q_inv_a,
+        tc:q_inv_a_cosphi,
+        tc:q_u,
+        tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "vorticity_advection" ;
+    tc:inputs "q_u q_v q_absvort q_inv_a_cosphi q_inv_a" ;
+    tc:name "vadv" ;
+    tc:parity -1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh eq. 20.2.41" ;
+    pso:isAbout tc:prop_vadv .
+
+tc:shape_atmosphere a pso:Shape ;
+    rdfs:label "thin spherical shell of the atmosphere" ;
+    bfo:sDependsOn tc:obj_atmosphere .
+
+tc:surf_earth a pso:FiatObjectSurface ;
+    rdfs:label "surface of the Earth, land and ocean" ;
+    bfo:continuantPartOf tc:obj_earth .
+
+tc:surf_top a pso:FiatObjectSurface ;
+    rdfs:label "top of the atmosphere at zero pressure" ;
+    bfo:continuantPartOf tc:obj_atmosphere .
+
+tc:term_Phi_0a5d96d27e a tc:Term ;
+    rdfs:label "id(alpha_s)*id(omega1000)" ;
+    tc:coefficient "[-0.000252342, -0.000717222, -0.00616535, -0.0087035, -0.00910031, -0.00677226, -0.00367233, -0.00117559, 0.000532565, 0.00123365, 0.00103146, 0.000762008]" ;
+    tc:hasFactor tc:fac_id_alpha_s,
+        tc:fac_id_omega1000 ;
+    tc:kind "mass_convergence" ;
+    tc:leadCoefficients "{\"1\": [-0.000252342, -0.000717222, -0.00616535, -0.0087035, -0.00910031, -0.00677226, -0.00367233, -0.00117559, 0.000532565, 0.00123365, 0.00103146, 0.000762008], \"3\": [6.27092e-05, 0.000224459, -5.899e-05, -7.07882e-05, -1.74272e-05, 0.00021674, 0.000443403, 0.000478257, 0.00039537, 0.000213979, 0.000113127, 8.55718e-05], \"5\": [2.46558e-05, 0.000153572, 0.000105573, 6.19759e-05, 3.4647e-05, 5.9779e-05, 0.000102501, 9.25779e-05, 6.39423e-05, 2.69767e-05, 5.51201e-06, 1.99613e-05], \"10\": [2.36863e-05, 5.19627e-05, 4.1644e-05, 1.93661e-05, 3.34427e-06, -4.11519e-06, -2.89669e-06, -4.33981e-06, 7.48686e-07, 1.12442e-05, 9.42853e-06, 8.87729e-06]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_mass_convergence ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.43, 20.2.25" ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_563ab31801 a tc:Term ;
+    rdfs:label "dlag(Phi)*id(rate)" ;
+    tc:coefficient "[0.465722, 0.408523, 0.258663, 0.193684, 0.170174, 0.198053, 0.252431, 0.285517, 0.280701, 0.208979, 0.168558, 0.157808]" ;
+    tc:evidence 1.44849e-03 ;
+    tc:hasFactor tc:fac_dlag_Phi,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [0.465722, 0.408523, 0.258663, 0.193684, 0.170174, 0.198053, 0.252431, 0.285517, 0.280701, 0.208979, 0.168558, 0.157808], \"3\": [0.119476, 0.0831203, 0.0420203, 0.034689, 0.0340503, 0.0397339, 0.0450274, 0.0437975, 0.0358469, 0.0167493, 0.00831265, 0.00453417], \"5\": [0.050783, 0.0327019, 0.0154049, 0.0128738, 0.0122392, 0.0133535, 0.0145838, 0.013749, 0.0109098, 0.00468442, 0.00189929, 0.000446389], \"10\": [0.00828386, 0.00643991, 0.00444584, 0.00381259, 0.00346867, 0.0032593, 0.0031015, 0.00263473, 0.0019363, 0.000725215, 0.000216402, -0.000121206]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_5a2b2f06c1 a tc:Term ;
+    rdfs:label "id(nu)*lap(Phi)" ;
+    tc:coefficient "[0.514171, 0.760264, 1.00413, 1.04823, 0.999897, 0.937554, 0.899651, 0.824576, 0.713989, 0.647469, 0.621841, 0.546968]" ;
+    tc:evidence 1.69078e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_Phi ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [0.514171, 0.760264, 1.00413, 1.04823, 0.999897, 0.937554, 0.899651, 0.824576, 0.713989, 0.647469, 0.621841, 0.546968], \"3\": [0.339871, 0.389035, 0.333742, 0.307297, 0.27943, 0.26094, 0.25633, 0.238694, 0.204194, 0.161197, 0.142371, 0.122126], \"5\": [0.217628, 0.205669, 0.133741, 0.116432, 0.103819, 0.0968021, 0.0961182, 0.0902527, 0.0768448, 0.0581825, 0.0497584, 0.0417695], \"10\": [0.101467, 0.0792513, 0.0355847, 0.0274988, 0.0232414, 0.0209222, 0.0206208, 0.0194413, 0.0164729, 0.0121514, 0.0104277, 0.00896626]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_diffusion ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_5ac85ff82c a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(rate)" ;
+    tc:coefficient "[-0.0358264, -0.032346, -0.0379898, -0.0453927, -0.0486455, -0.0474223, -0.0417286, -0.0349785, -0.0290894, -0.0261103, -0.0304927, -0.0530311]" ;
+    tc:evidence 2.74403e-03 ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.0358264, -0.032346, -0.0379898, -0.0453927, -0.0486455, -0.0474223, -0.0417286, -0.0349785, -0.0290894, -0.0261103, -0.0304927, -0.0530311], \"3\": [-0.0161213, -0.00908566, -0.00584381, -0.00649337, -0.00683279, -0.00666744, -0.00592598, -0.00515233, -0.00452212, -0.00435645, -0.00519225, -0.00735526], \"5\": [-0.00703538, -0.00203807, -0.000274144, -0.000457065, -0.0005653, -0.000488021, -0.000229224, -7.594e-06, 0.000118982, -3.52135e-05, -0.000470338, -0.0012275], \"10\": [-0.000557266, 0.000451698, 0.000403034, 0.000325844, 0.000289782, 0.000286878, 0.000313716, 0.000320448, 0.000298602, 0.000171147, 2.97878e-05, -7.68046e-05]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_8d2d445f57 a tc:Term ;
+    rdfs:label "anom(Phi)*id(rate)" ;
+    tc:coefficient "[-0.0762333, -0.0971876, -0.105264, -0.104506, -0.111574, -0.115436, -0.11365, -0.120462, -0.138209, -0.174174, -0.199113, -0.229107]" ;
+    tc:evidence 2.84632e-02 ;
+    tc:hasFactor tc:fac_anom_Phi,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.0762333, -0.0971876, -0.105264, -0.104506, -0.111574, -0.115436, -0.11365, -0.120462, -0.138209, -0.174174, -0.199113, -0.229107], \"3\": [-0.0996658, -0.132171, -0.169769, -0.177214, -0.181472, -0.181924, -0.180774, -0.183746, -0.19125, -0.206765, -0.216021, -0.223408], \"5\": [-0.0944434, -0.119252, -0.14506, -0.149739, -0.152076, -0.1527, -0.152373, -0.153453, -0.156161, -0.161608, -0.164898, -0.167439], \"10\": [-0.0646202, -0.0777557, -0.0904372, -0.0923893, -0.0931952, -0.0935261, -0.0935021, -0.0936208, -0.0939972, -0.0946442, -0.0950038, -0.0952402]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_ca1faf41c9 a tc:Term ;
+    rdfs:label "hint(Tvert)" ;
+    tc:coefficient "[0.00222911, 0.00593353, 0.0452672, 0.0687935, 0.0783272, 0.0687403, 0.0439752, 0.0171843, -0.00917464, -0.0321885, -0.0295438, 0.0]" ;
+    tc:hasFactor tc:fac_hint_Tvert ;
+    tc:kind "hydrostatic_adjustment" ;
+    tc:leadCoefficients "{\"1\": [0.00222911, 0.00593353, 0.0452672, 0.0687935, 0.0783272, 0.0687403, 0.0439752, 0.0171843, -0.00917464, -0.0321885, -0.0295438, 0.0], \"3\": [9.38419e-05, -0.00065075, 0.00134972, 0.001538, 0.00101341, -0.00177195, -0.00543345, -0.0078301, -0.00899782, -0.00834978, -0.00451783, 0.0], \"5\": [1.547e-05, -0.000698804, -0.000515009, -0.000314625, -0.000252188, -0.000785308, -0.00163028, -0.00203337, -0.00211907, -0.00145157, 0.000617111, 0.0], \"10\": [-6.77048e-05, -0.000189147, -0.000129663, -2.20505e-06, 8.65641e-05, 0.00010124, 5.09507e-05, 4.16614e-05, -5.37993e-05, -0.000323675, -0.00024499, 0.0]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_hydrostatic_adjustment ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.43, 3.3.49" ;
+    tc:status tc:Accepted .
+
+tc:term_Phi_f3de7e3e9d a tc:Term ;
+    rdfs:label "hint(Tadv)" ;
+    tc:coefficient "[-0.00321899, -0.0171082, -0.0272695, -0.0183483, -0.0202893, -0.0657981, -0.137525, -0.210929, -0.296864, -0.566345, -1.07416, 0.0]" ;
+    tc:hasFactor tc:fac_hint_Tadv ;
+    tc:kind "hydrostatic_adjustment" ;
+    tc:leadCoefficients "{\"1\": [-0.00321899, -0.0171082, -0.0272695, -0.0183483, -0.0202893, -0.0657981, -0.137525, -0.210929, -0.296864, -0.566345, -1.07416, 0.0], \"3\": [-0.001346, -0.0080873, -0.0205812, -0.0275439, -0.0332342, -0.0413439, -0.0475639, -0.0506199, -0.0535715, -0.0680175, -0.100863, 0.0], \"5\": [3.80079e-05, -0.00290289, -0.00762784, -0.00949476, -0.0107165, -0.0126128, -0.0144159, -0.0153921, -0.0165469, -0.0212076, -0.0286638, 0.0], \"10\": [-7.27909e-05, -0.000827079, -0.00143891, -0.00150012, -0.00147745, -0.00146642, -0.00157688, -0.00162472, -0.00175587, -0.00187057, -0.000854797, 0.0]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_hydrostatic_adjustment ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.43, 3.3.49" ;
+    tc:status tc:Accepted .
+
+tc:term_T_85ac9a7f83 a tc:Term ;
+    rdfs:label "ddphi(T)*id(inv_a)*id(v)" ;
+    tc:coefficient "[-0.00445445, -0.0195583, -0.124766, -0.0923583, -0.0407671, -0.0610015, -0.0546017, -0.00970566, 0.0425742, 0.0361066, 0.017989, 0.01808]" ;
+    tc:hasFactor tc:fac_ddphi_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:kind "advection" ;
+    tc:leadCoefficients "{\"1\": [-0.00445445, -0.0195583, -0.124766, -0.0923583, -0.0407671, -0.0610015, -0.0546017, -0.00970566, 0.0425742, 0.0361066, 0.017989, 0.01808], \"3\": [0.00129251, -0.000193463, -0.0116992, -0.000404237, 0.00917704, 0.01808, 0.0267228, 0.0390432, 0.0593126, 0.111709, 0.11067, 0.100555], \"5\": [0.00222683, 0.0011275, 0.000192585, 0.00166758, 0.00429834, 0.00907573, 0.012836, 0.0194431, 0.0312307, 0.0712607, 0.0758024, 0.0706544], \"10\": [0.000200504, 0.000643777, 0.00132224, 0.000763293, 0.00136482, 0.00391987, 0.00578382, 0.00895372, 0.0147434, 0.0362518, 0.0395745, 0.0377701]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.49" ;
+    tc:status tc:Accepted .
+
+tc:term_T_89f03e2442 a tc:Term ;
+    rdfs:label "anom(T)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.176246, -0.463826, -0.840002, -0.814402, -0.695462, -0.983792, -1.23686, -1.40796, -1.56667, -1.85504, -1.79509, -1.73275]" ;
+    tc:evidence 1.64866e-02 ;
+    tc:hasFactor tc:fac_anom_T,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.176246, -0.463826, -0.840002, -0.814402, -0.695462, -0.983792, -1.23686, -1.40796, -1.56667, -1.85504, -1.79509, -1.73275], \"3\": [-0.246023, -0.469954, -0.606664, -0.55735, -0.553362, -0.734561, -0.876463, -0.986081, -1.0718, -0.990937, -0.70728, -0.478314], \"5\": [-0.212841, -0.356644, -0.406327, -0.374685, -0.374589, -0.487796, -0.584237, -0.661688, -0.719183, -0.627293, -0.415012, -0.237975], \"10\": [-0.122685, -0.203422, -0.213351, -0.197557, -0.2017, -0.259475, -0.309257, -0.349571, -0.378928, -0.319715, -0.202048, -0.0917376]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_T_b76cf1f081 a tc:Term ;
+    rdfs:label "id(Tv)*id(kappa_over_p)*id(omega)" ;
+    tc:coefficient "[-0.0306864, 0.00317852, 0.0102405, 0.0123108, 0.015933, 0.0247737, 0.0248677, 0.022251, 0.0193545, 0.0111307, 0.00192464, -0.008689]" ;
+    tc:hasFactor tc:fac_id_Tv,
+        tc:fac_id_kappa_over_p,
+        tc:fac_id_omega ;
+    tc:kind "adiabatic" ;
+    tc:leadCoefficients "{\"1\": [-0.0306864, 0.00317852, 0.0102405, 0.0123108, 0.015933, 0.0247737, 0.0248677, 0.022251, 0.0193545, 0.0111307, 0.00192464, -0.008689], \"3\": [-0.0153328, -0.00847941, 0.000644427, 0.00229379, 0.00331643, 0.00434764, 0.0037428, 0.00285298, 0.00266227, 0.00196216, 0.000541318, -0.00230345], \"5\": [-0.010994, -0.00654988, 0.000700376, 0.0011663, 0.00147027, 0.00167359, 0.0012729, 0.00074703, 0.000710593, 0.000593504, 0.00013664, -0.00111679], \"10\": [-0.00546314, -0.00360127, 0.000450102, 0.000569306, 0.000669331, 0.000640024, 0.000427863, 0.000175863, 0.000210792, 0.000211661, 6.38828e-05, -0.00046634]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_adiabatic ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.49" ;
+    tc:status tc:Accepted .
+
+tc:term_T_f493f89e01 a tc:Term ;
+    rdfs:label "ddlam(T)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.0948359, -0.17799, -0.181426, -0.157529, -0.156152, -0.193534, -0.218497, -0.221159, -0.218242, -0.261934, -0.193353, -0.127717]" ;
+    tc:hasFactor tc:fac_ddlam_T,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:leadCoefficients "{\"1\": [-0.0948359, -0.17799, -0.181426, -0.157529, -0.156152, -0.193534, -0.218497, -0.221159, -0.218242, -0.261934, -0.193353, -0.127717], \"3\": [-0.0287826, -0.0311657, -0.0167299, -0.0130904, -0.0081188, 0.00099827, 0.00228561, 0.00278807, 0.00530878, 0.00679141, 0.016295, 0.0246589], \"5\": [-0.00871474, -0.00792661, -0.00293596, -0.00246481, 0.0010562, 0.00621113, 0.00725294, 0.00906806, 0.0121234, 0.0182192, 0.0213973, 0.0240278], \"10\": [0.000407441, -0.000160391, -0.000236921, -0.000497506, 0.00126318, 0.00361347, 0.00431123, 0.00563773, 0.00760303, 0.011715, 0.0133679, 0.0152236]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.49" ;
+    tc:status tc:Accepted .
+
+tc:term_msl_1582e79335 a tc:Term ;
+    rdfs:label "ddlam(msl)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:coefficient "[-0.0589935]" ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:leadCoefficients "{\"1\": [-0.0589935], \"3\": [-0.0174598], \"5\": [-0.0129352], \"10\": [-0.00614001]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.25" ;
+    tc:status tc:Accepted .
+
+tc:term_msl_6bd3f80d2d a tc:Term ;
+    rdfs:label "ddlam(msl)*id(rate)" ;
+    tc:coefficient "[-0.0626685]" ;
+    tc:evidence 2.41653e-03 ;
+    tc:hasFactor tc:fac_ddlam_msl,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.0626685], \"3\": [-0.00973128], \"5\": [-0.00254834], \"10\": [-0.000795043]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_propagation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_9c969afc74 a tc:Term ;
+    rdfs:label "dlag(msl)*id(inv_a_cosphi)*id(u500)" ;
+    tc:coefficient "[-0.13909]" ;
+    tc:evidence 1.47896e-03 ;
+    tc:hasFactor tc:fac_dlag_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u500 ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.13909], \"3\": [-0.15689], \"5\": [-0.102527], \"10\": [-0.0551907]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_msl_d7f832f1c7 a tc:Term ;
+    rdfs:label "anom(msl)*id(inv_a_cosphi)*id(u1000)" ;
+    tc:coefficient "[-0.340047]" ;
+    tc:evidence 2.95799e-03 ;
+    tc:hasFactor tc:fac_anom_msl,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u1000 ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.340047], \"3\": [-0.219453], \"5\": [-0.159049], \"10\": [-0.0856499]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_227600465f a tc:Term ;
+    rdfs:label "dlag(q)*id(q)*id(rate)" ;
+    tc:coefficient "[-20720.2, -36905.7, -1487.81, -485.949, -165.868, -51.037, -32.0651, -27.2779, -24.8529, -16.5413, -4.70516, 6.91107]" ;
+    tc:evidence 2.35315e-03 ;
+    tc:hasFactor tc:fac_dlag_q,
+        tc:fac_id_q,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-20720.2, -36905.7, -1487.81, -485.949, -165.868, -51.037, -32.0651, -27.2779, -24.8529, -16.5413, -4.70516, 6.91107], \"3\": [-32625.3, -39111.6, -1699.7, -491.532, -200.204, -72.5271, -40.6952, -30.7469, -23.5007, -15.6117, -10.5732, -7.34906], \"5\": [-19891.4, -27544.4, -1070.25, -300.958, -123.074, -46.9339, -27.0186, -20.402, -15.4689, -10.0312, -7.36985, -5.88393], \"10\": [-11558.4, -15425.7, -572.952, -159.278, -65.1495, -24.8723, -14.5179, -10.9403, -8.20969, -5.27117, -3.90491, -3.16612]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_437ecb31fe a tc:Term ;
+    rdfs:label "ddlam(q)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.193558, -0.304636, -0.147166, -0.162618, -0.183051, -0.240848, -0.290833, -0.330784, -0.369849, -0.346071, -0.238163, -0.209006]" ;
+    tc:hasFactor tc:fac_ddlam_q,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:leadCoefficients "{\"1\": [-0.193558, -0.304636, -0.147166, -0.162618, -0.183051, -0.240848, -0.290833, -0.330784, -0.369849, -0.346071, -0.238163, -0.209006], \"3\": [-0.0297406, -0.0491474, -0.00520599, 0.00318533, 0.00708485, -0.00105457, -0.0126065, -0.0247162, -0.0329117, -0.0292372, -0.0103433, -0.00162], \"5\": [-0.0136016, -0.019197, 0.00480526, 0.010052, 0.0131552, 0.00972061, 0.00444036, -0.00219195, -0.00621622, -0.0075249, 0.00233344, 0.00775498], \"10\": [-0.00525013, -0.00757616, 0.00432225, 0.00695955, 0.00843444, 0.006463, 0.00441493, 0.00118441, -0.000894351, -0.00242988, 0.00275526, 0.0044913]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.53" ;
+    tc:status tc:Accepted .
+
+tc:term_q_9395bf6725 a tc:Term ;
+    rdfs:label "anom(q)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.378043, -0.419854, -0.672007, -0.755937, -0.886919, -1.20161, -1.36391, -1.57162, -1.66697, -1.28575, -1.64574, -1.14584]" ;
+    tc:evidence 6.59754e-03 ;
+    tc:hasFactor tc:fac_anom_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.378043, -0.419854, -0.672007, -0.755937, -0.886919, -1.20161, -1.36391, -1.57162, -1.66697, -1.28575, -1.64574, -1.14584], \"3\": [-0.298968, -0.28038, -0.455244, -0.462929, -0.483407, -0.574805, -0.598606, -0.651182, -0.628321, -0.23215, -0.428816, -0.0702586], \"5\": [-0.221568, -0.179025, -0.302583, -0.30074, -0.30562, -0.342741, -0.344374, -0.369445, -0.339988, -0.0755475, -0.179251, 0.087862], \"10\": [-0.119996, -0.0846967, -0.155825, -0.15389, -0.154788, -0.172915, -0.169459, -0.179993, -0.158452, -0.0149486, -0.064065, 0.0758615]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_q_ba7f298f9f a tc:Term ;
+    rdfs:label "ddp(q)*id(omega)" ;
+    tc:coefficient "[-0.0012039, 0.00537104, 0.0178548, 0.0323798, 0.0339942, 0.0253488, 0.0303381, 0.0213757, 0.0212387, 0.0213063, 0.00583688, -0.0170145]" ;
+    tc:hasFactor tc:fac_ddp_q,
+        tc:fac_id_omega ;
+    tc:kind "vertical_advection" ;
+    tc:leadCoefficients "{\"1\": [-0.0012039, 0.00537104, 0.0178548, 0.0323798, 0.0339942, 0.0253488, 0.0303381, 0.0213757, 0.0212387, 0.0213063, 0.00583688, -0.0170145], \"3\": [0.00313614, 0.000447028, 0.012771, 0.0242506, 0.0317933, 0.0356992, 0.0383243, 0.029326, 0.0257236, 0.0151113, 0.00163885, -0.00871712], \"5\": [0.00180956, 0.000112781, 0.0085991, 0.0163962, 0.0218972, 0.0260693, 0.0281048, 0.0211256, 0.0179271, 0.00913514, 0.00067018, -0.0051319], \"10\": [0.000848734, -0.000108827, 0.00501259, 0.00931179, 0.0125255, 0.0152774, 0.0166481, 0.012536, 0.0100355, 0.00479352, 0.000341554, -0.00278401]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_vertical_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.53" ;
+    tc:status tc:Accepted .
+
+tc:term_q_e2a561d375 a tc:Term ;
+    rdfs:label "ddphi(q)*id(inv_a)*id(v)" ;
+    tc:coefficient "[-0.139931, -0.229094, -0.0978085, -0.117744, -0.129364, -0.177283, -0.215697, -0.246113, -0.246018, -0.162054, -0.0483353, -0.00656915]" ;
+    tc:hasFactor tc:fac_ddphi_q,
+        tc:fac_id_inv_a,
+        tc:fac_id_v ;
+    tc:kind "advection" ;
+    tc:leadCoefficients "{\"1\": [-0.139931, -0.229094, -0.0978085, -0.117744, -0.129364, -0.177283, -0.215697, -0.246113, -0.246018, -0.162054, -0.0483353, -0.00656915], \"3\": [-0.00258172, -0.0159466, 0.0101933, 0.0213399, 0.0331872, 0.0370638, 0.0388972, 0.0338979, 0.0430865, 0.0694266, 0.0688088, 0.0855595], \"5\": [-0.00124905, -0.000868566, 0.0133535, 0.0202623, 0.0287193, 0.0342248, 0.0397455, 0.0383799, 0.0461748, 0.0549315, 0.0496294, 0.0620961], \"10\": [-0.00366951, -0.00093477, 0.00866186, 0.0118112, 0.0157696, 0.0183253, 0.0225734, 0.022969, 0.0271337, 0.0291597, 0.025916, 0.0319127]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.53" ;
+    tc:status tc:Accepted .
+
+tc:term_sp_78fcce9816 a tc:Term ;
+    rdfs:label "anom(sp)*id(rate)" ;
+    tc:coefficient "[-0.32171]" ;
+    tc:evidence 3.60714e-02 ;
+    tc:hasFactor tc:fac_anom_sp,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.32171], \"3\": [-0.241137], \"5\": [-0.172879], \"10\": [-0.0962286]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_sp_eedde8ff41 a tc:Term ;
+    rdfs:label "dlag(sp)*id(rate)" ;
+    tc:coefficient "[0.223576]" ;
+    tc:evidence 1.11601e-03 ;
+    tc:hasFactor tc:fac_dlag_sp,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [0.223576], \"3\": [0.0116666], \"5\": [0.000416726], \"10\": [-0.000611877]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_memory ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_6c99e97669 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(inv_a)*id(v500)" ;
+    tc:coefficient "[0.0635318]" ;
+    tc:evidence 2.66547e-03 ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_v500 ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [0.0635318], \"3\": [0.0245524], \"5\": [0.0138042], \"10\": [0.00700108]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_eb15b68822 a tc:Term ;
+    rdfs:label "ddphi(t2m)*id(inv_a)*id(v1000)" ;
+    tc:coefficient "[-0.0558548]" ;
+    tc:hasFactor tc:fac_ddphi_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_v1000 ;
+    tc:kind "horizontal_advection" ;
+    tc:leadCoefficients "{\"1\": [-0.0558548], \"3\": [0.0180948], \"5\": [0.0155676], \"10\": [0.00855241]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.49" ;
+    tc:status tc:Accepted .
+
+tc:term_t2m_ffa55a2da0 a tc:Term ;
+    rdfs:label "anom(t2m)*id(inv_a)*id(u700)" ;
+    tc:coefficient "[-1.23282]" ;
+    tc:evidence 5.4931e-03 ;
+    tc:hasFactor tc:fac_anom_t2m,
+        tc:fac_id_inv_a,
+        tc:fac_id_u700 ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-1.23282], \"3\": [-0.811253], \"5\": [-0.556471], \"10\": [-0.303851]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_34c201b725 a tc:Term ;
+    rdfs:label "id(nu)*lap(tcwv)" ;
+    tc:coefficient "[0.383291]" ;
+    tc:evidence 1.86165e-03 ;
+    tc:hasFactor tc:fac_id_nu,
+        tc:fac_lap_tcwv ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [0.383291], \"3\": [0.0972779], \"5\": [0.0378383], \"10\": [0.0112794]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_diffusion ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_e20c008b89 a tc:Term ;
+    rdfs:label "id(mfc)" ;
+    tc:coefficient "[0.193391]" ;
+    tc:hasFactor tc:fac_id_mfc ;
+    tc:kind "moisture_convergence" ;
+    tc:leadCoefficients "{\"1\": [0.193391], \"3\": [0.0134546], \"5\": [0.00177831], \"10\": [-0.000104834]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_moisture_convergence ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 20.2.53" ;
+    tc:status tc:Accepted .
+
+tc:term_tcwv_f6076d1c29 a tc:Term ;
+    rdfs:label "anom(tcwv)*id(rate)" ;
+    tc:coefficient "[-0.283322]" ;
+    tc:evidence 2.88573e-02 ;
+    tc:hasFactor tc:fac_anom_tcwv,
+        tc:fac_id_rate ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.283322], \"3\": [-0.22616], \"5\": [-0.160254], \"10\": [-0.0903158]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_u_10b5f8a68f a tc:Term ;
+    rdfs:label "anom(u)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.189254, -0.338062, -0.43977, -0.468891, -0.486685, -0.56883, -0.679791, -0.76647, -0.777703, -0.928842, -0.821874, -0.609455]" ;
+    tc:evidence 1.02397e-02 ;
+    tc:hasFactor tc:fac_anom_u,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.189254, -0.338062, -0.43977, -0.468891, -0.486685, -0.56883, -0.679791, -0.76647, -0.777703, -0.928842, -0.821874, -0.609455], \"3\": [-0.220693, -0.355215, -0.369795, -0.368676, -0.383272, -0.445266, -0.519717, -0.578357, -0.612171, -0.539163, -0.355993, -0.153218], \"5\": [-0.186343, -0.278708, -0.263303, -0.257169, -0.266783, -0.310088, -0.36239, -0.40491, -0.431759, -0.362623, -0.229192, -0.0849037], \"10\": [-0.118642, -0.166738, -0.147534, -0.141766, -0.146291, -0.170288, -0.200294, -0.225295, -0.243184, -0.20281, -0.127172, -0.0482195]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_u_1ac65cd3ef a tc:Term ;
+    rdfs:label "ddlam(u)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.0634486, -0.124243, -0.0622024, -0.0517367, -0.0594032, -0.0845073, -0.115885, -0.164825, -0.215341, -0.197897, -0.140988, -0.118584]" ;
+    tc:hasFactor tc:fac_ddlam_u,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:leadCoefficients "{\"1\": [-0.0634486, -0.124243, -0.0622024, -0.0517367, -0.0594032, -0.0845073, -0.115885, -0.164825, -0.215341, -0.197897, -0.140988, -0.118584], \"3\": [-0.0197895, -0.0276379, -0.0010238, -0.00302145, -0.00776083, -0.0131443, -0.0170487, -0.0220819, -0.0276957, -0.0160138, -0.00241766, 0.00285407], \"5\": [-0.00743886, -0.00890543, 0.00355963, 0.000890148, -0.00206583, -0.00401171, -0.00444059, -0.00543172, -0.00758474, -0.00319474, 0.00253098, 0.00567993], \"10\": [-0.000123298, -0.00131098, 0.00262987, 0.00108076, -0.00042696, -0.00109909, -0.0009002, -0.000981193, -0.00167563, 0.000437397, 0.00302774, 0.00472904]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Accepted .
+
+tc:term_u_8bac8f5b2d a tc:Term ;
+    rdfs:label "ddlam(Phi)*id(inv_a_cosphi)" ;
+    tc:coefficient "[-0.0282724, -0.0455143, -0.00547432, 0.00855278, 0.0123423, 0.00566059, -0.00427427, -0.0175151, -0.0223978, -0.0135539, 0.00553724, 0.0136261]" ;
+    tc:hasFactor tc:fac_ddlam_Phi,
+        tc:fac_id_inv_a_cosphi ;
+    tc:kind "pressure_gradient" ;
+    tc:leadCoefficients "{\"1\": [-0.0282724, -0.0455143, -0.00547432, 0.00855278, 0.0123423, 0.00566059, -0.00427427, -0.0175151, -0.0223978, -0.0135539, 0.00553724, 0.0136261], \"3\": [-0.00394069, -0.00200989, 0.0064932, 0.00784124, 0.00656317, 0.00448754, 0.00302708, 0.0011566, 0.000988692, 0.00663592, 0.0149636, 0.013763], \"5\": [-0.000985963, 0.00105435, 0.00355204, 0.00323725, 0.00230439, 0.00177292, 0.00179791, 0.00150053, 0.00185498, 0.00550319, 0.0106784, 0.00951216], \"10\": [0.000620121, 0.0014697, 0.00151903, 0.000994514, 0.000475094, 0.00041757, 0.00069722, 0.000847385, 0.00125532, 0.00319274, 0.00585831, 0.0051434]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_pressure_gradient ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Accepted .
+
+tc:term_u_e3ad3fc479 a tc:Term ;
+    rdfs:label "id(f)*id(v)" ;
+    tc:coefficient "[0.0272481, 0.0456997, 0.00127109, -0.0128974, -0.0164294, -0.00945621, 0.00104075, 0.0148388, 0.0212278, 0.0174906, 0.00271764, -0.00327916]" ;
+    tc:hasFactor tc:fac_id_f,
+        tc:fac_id_v ;
+    tc:kind "coriolis" ;
+    tc:leadCoefficients "{\"1\": [0.0272481, 0.0456997, 0.00127109, -0.0128974, -0.0164294, -0.00945621, 0.00104075, 0.0148388, 0.0212278, 0.0174906, 0.00271764, -0.00327916], \"3\": [0.00358899, 0.00104569, -0.0090384, -0.0097352, -0.00810369, -0.00593373, -0.00442351, -0.00245826, -0.00195558, -0.00659842, -0.0134692, -0.0128037], \"5\": [0.000651565, -0.00169387, -0.00510755, -0.00437801, -0.00316756, -0.00249436, -0.00247317, -0.00211401, -0.00228801, -0.00551343, -0.00991328, -0.00947353], \"10\": [-0.000762405, -0.00169912, -0.00224026, -0.00153164, -0.000861019, -0.000711645, -0.000967258, -0.00108345, -0.00140125, -0.00315883, -0.00546848, -0.0053054]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Accepted .
+
+tc:term_u_f5d12d1e34 a tc:Term ;
+    rdfs:label "ddphi(psit)*id(inv_a)" ;
+    tc:coefficient "[-0.148575, -0.0942984, -0.156255, -0.184748, -0.197242, -0.232423, -0.27025, -0.240436, -0.101402, 0.0085098, 0.0151928, 0.00996331]" ;
+    tc:evidence 1.14147e-03 ;
+    tc:hasFactor tc:fac_ddphi_psit,
+        tc:fac_id_inv_a ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.148575, -0.0942984, -0.156255, -0.184748, -0.197242, -0.232423, -0.27025, -0.240436, -0.101402, 0.0085098, 0.0151928, 0.00996331], \"3\": [-0.016416, 0.00685745, -0.0256252, -0.0195989, -0.0127907, -0.0121522, -0.0180222, -0.0153178, 0.0152738, 0.0168825, 0.00646333, 0.00104276], \"5\": [-0.00562668, 0.0117869, -0.00873386, -0.00355759, 0.00166697, 0.00345389, 0.000816724, 0.00189727, 0.0178844, 0.0115347, 0.00363861, 0.000142733], \"10\": [0.00269555, 0.00980397, -0.00252116, -6.39161e-05, 0.00288788, 0.0044688, 0.00403114, 0.00533139, 0.0127968, 0.00705805, 0.00208943, 0.000131125]}" ;
+    tc:proposedBy "textbook" ;
+    tc:represents tc:mech_vorticity_advection ;
+    tc:round 2 ;
+    tc:statedIn "Satoh eq. 20.2.34, 20.2.41" ;
+    tc:status tc:Accepted .
+
+tc:term_v_0554a2ee41 a tc:Term ;
+    rdfs:label "id(f)*id(u)" ;
+    tc:coefficient "[-0.00529988, -0.0171356, -0.0176189, -0.0111397, -0.00574378, -0.00504449, -0.00943907, -0.013866, -0.0159722, -0.00940769, 0.00518661, 0.017447]" ;
+    tc:hasFactor tc:fac_id_f,
+        tc:fac_id_u ;
+    tc:kind "coriolis" ;
+    tc:leadCoefficients "{\"1\": [-0.00529988, -0.0171356, -0.0176189, -0.0111397, -0.00574378, -0.00504449, -0.00943907, -0.013866, -0.0159722, -0.00940769, 0.00518661, 0.017447], \"3\": [3.05565e-05, -0.000882423, -0.00284269, -0.00239709, -0.00161976, -0.00142966, -0.00173653, -0.00161792, -0.000626103, 0.00525937, 0.0136421, 0.0191633], \"5\": [-0.000144978, -0.0001581, -0.00166648, -0.0017358, -0.00136443, -0.0012326, -0.00127454, -0.000963232, -0.000142503, 0.0036735, 0.00891098, 0.0125083], \"10\": [-4.5241e-05, 4.85176e-05, -0.000873448, -0.000913026, -0.000729198, -0.000645512, -0.000646814, -0.000478602, -4.30657e-05, 0.00188554, 0.00452608, 0.0063593]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_coriolis ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Accepted .
+
+tc:term_v_c5963fc690 a tc:Term ;
+    rdfs:label "anom(v)*id(inv_a)*id(u)" ;
+    tc:coefficient "[-0.417224, -0.752445, -0.817414, -0.962322, -1.10426, -1.3577, -1.60437, -1.85633, -2.14641, -2.64275, -2.79012, -2.98339]" ;
+    tc:evidence 2.24125e-02 ;
+    tc:hasFactor tc:fac_anom_v,
+        tc:fac_id_inv_a,
+        tc:fac_id_u ;
+    tc:kind "learned" ;
+    tc:leadCoefficients "{\"1\": [-0.417224, -0.752445, -0.817414, -0.962322, -1.10426, -1.3577, -1.60437, -1.85633, -2.14641, -2.64275, -2.79012, -2.98339], \"3\": [-0.439144, -0.693741, -0.617162, -0.645313, -0.69753, -0.833872, -0.989349, -1.14379, -1.28546, -1.31452, -1.16657, -1.01324], \"5\": [-0.335921, -0.481907, -0.398344, -0.407566, -0.437039, -0.523684, -0.625263, -0.727872, -0.821628, -0.833516, -0.719545, -0.590639], \"10\": [-0.180561, -0.253344, -0.206834, -0.210147, -0.224588, -0.268092, -0.319629, -0.37097, -0.416933, -0.419618, -0.360236, -0.289605]}" ;
+    tc:proposedBy "onehot" ;
+    tc:represents tc:mech_relaxation ;
+    tc:round 2 ;
+    tc:status tc:Accepted .
+
+tc:term_v_cc22269cae a tc:Term ;
+    rdfs:label "ddlam(v)*id(inv_a_cosphi)*id(u)" ;
+    tc:coefficient "[-0.0849994, -0.146855, -0.131986, -0.13056, -0.133406, -0.154736, -0.182786, -0.206306, -0.220403, -0.199749, -0.183866, -0.212741]" ;
+    tc:hasFactor tc:fac_ddlam_v,
+        tc:fac_id_inv_a_cosphi,
+        tc:fac_id_u ;
+    tc:kind "advection" ;
+    tc:leadCoefficients "{\"1\": [-0.0849994, -0.146855, -0.131986, -0.13056, -0.133406, -0.154736, -0.182786, -0.206306, -0.220403, -0.199749, -0.183866, -0.212741], \"3\": [-0.0178886, -0.0210578, -0.0130193, -0.0109084, -0.00978384, -0.010814, -0.0129701, -0.0144305, -0.0146597, -0.0127772, -0.00978082, 0.00029891], \"5\": [-0.00608687, -0.00381536, -0.0024352, -0.00203708, -0.00151533, -0.00123526, -0.00119285, -0.000996377, -0.000765056, -0.00198062, -0.00199759, 0.00436424], \"10\": [0.00013957, 0.00036278, -0.000617085, -0.000536925, -0.000307936, -0.000144034, -1.7168e-05, 0.000192995, 0.000421434, -0.000266952, -0.000357242, 0.00294876]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_horizontal_advection ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Accepted .
+
+tc:term_v_ec543c81b2 a tc:Term ;
+    rdfs:label "ddphi(Phi)*id(inv_a)" ;
+    tc:coefficient "[-0.00420588, -0.0155666, -0.0158019, -0.00954258, -0.00463102, -0.00451555, -0.00911422, -0.0138144, -0.0163629, -0.00956174, 0.00745957, 0.0185295]" ;
+    tc:hasFactor tc:fac_ddphi_Phi,
+        tc:fac_id_inv_a ;
+    tc:kind "pressure_gradient" ;
+    tc:leadCoefficients "{\"1\": [-0.00420588, -0.0155666, -0.0158019, -0.00954258, -0.00463102, -0.00451555, -0.00911422, -0.0138144, -0.0163629, -0.00956174, 0.00745957, 0.0185295], \"3\": [0.000159275, -0.000754219, -0.0030818, -0.00276784, -0.00198586, -0.0016619, -0.00186083, -0.00168875, -0.000621246, 0.00595613, 0.0156349, 0.0175576], \"5\": [-0.0001272, -0.000192009, -0.00194652, -0.00208394, -0.00169118, -0.00146947, -0.00144595, -0.00110071, -0.000219384, 0.0040665, 0.0101328, 0.0113976], \"10\": [-8.45161e-05, -1.31284e-05, -0.00104757, -0.00111882, -0.000923173, -0.000791496, -0.000759214, -0.0005706, -9.86513e-05, 0.00208285, 0.00516519, 0.00584007]}" ;
+    tc:proposedBy "primitive_equations" ;
+    tc:represents tc:mech_pressure_gradient ;
+    tc:round 0 ;
+    tc:statedIn "Satoh eq. 3.3.42" ;
+    tc:status tc:Accepted .
+
+pso:Contact a owl:Class ;
+    rdfs:subClassOf bfo:RelationalQuality .
+
+pso:Domain a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity .
+
+pso:Field a owl:Class ;
+    rdfs:subClassOf bfo:Disposition .
+
+pso:GeometricModel a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity .
+
+pso:InitialCondition a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity .
+
+pso:Mesh a owl:Class ;
+    rdfs:subClassOf pso:GeometricModel .
+
+pso:TimeStep a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity .
+
+pso:isAbout a owl:ObjectProperty ;
+    rdfs:domain pso:InformationContentEntity .
+
+bfo:Object a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000030"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:MaterialEntity .
+
+bfo:OneDimensionalTemporalRegion a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000038"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:Occurrent .
+
+tc:beh_moisture a pso:PhysicalBehaviour ;
+    rdfs:label "moisture behaviour of the atmosphere" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_moisture .
+
+tc:beh_momentum a pso:PhysicalBehaviour ;
+    rdfs:label "momentum behaviour of the atmosphere" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_momentum .
+
+tc:beh_thermodynamic a pso:PhysicalBehaviour ;
+    rdfs:label "thermodynamic behaviour of the atmosphere" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_thermodynamic .
+
+tc:fac_anom_Phi a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_anom_q a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_anom_t2m a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:fac_anom_u a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_ddphi_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_dlag_Phi a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_dlag_msl a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_dlag_t2m a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:fac_dlag_u a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_id_Tv a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_Tv ;
+    tc:power 1 .
+
+tc:fac_id_v500 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v500 ;
+    tc:power 1 .
+
+tc:fac_id_v850 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v850 ;
+    tc:power 1 .
+
+tc:law_saturation a tc:PhysicalLaw ;
+    rdfs:label "Clausius-Clapeyron relation for saturated water vapour" ;
+    tc:statedIn "Satoh eq. 8.1.64" .
+
+tc:layer_700 a bfo:FiatObjectPart ;
+    rdfs:label "air layer at 700 hPa" ;
+    bfo:continuantPartOf tc:obj_atmosphere .
+
+tc:mat_gas_constant a pso:MaterialProperty ;
+    rdfs:label "specific gas constant of dry air" ;
+    bfo:sDependsOn tc:sub_moist_air ;
+    tc:unit "J kg-1 K-1" ;
+    tc:value 2.8705e+02 .
+
+tc:mech_geostrophic_adjustment a tc:Mechanism ;
+    rdfs:label "acceleration by the imbalance of Coriolis and pressure gradient force" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_momentum ;
+    tc:pdeType tc:pde_hyperbolic_system .
+
+tc:mech_hydrostatic_adjustment a tc:Mechanism ;
+    rdfs:label "change of geopotential by warming or cooling of the air column below" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_hydrostatic ;
+    tc:pdeType tc:pde_constraint .
+
+tc:mech_pressure_gradient a tc:Mechanism ;
+    rdfs:label "acceleration by the pressure (geopotential) gradient" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_momentum ;
+    tc:pdeType tc:pde_hyperbolic_system .
+
+tc:op_hint a tc:Operator ;
+    rdfs:label "hydrostatic integral from the level down to the lowest level" ;
+    tc:dimK -1 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "grid.hint: trapezoid sum of R_d x d(ln p), zero at the lowest level" ;
+    tc:inputs "mat_gas_constant" ;
+    tc:name "hint" ;
+    tc:parity 1 ;
+    tc:statedIn "Satoh eq. 3.3.43" ;
+    tc:underLaw tc:law_hydrostatic .
+
+tc:prop_Tadv a pso:PhysicalProperty ;
+    rdfs:label "temperature tendency by horizontal advection" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByTransport tc:prop_T,
+        tc:prop_u,
+        tc:prop_v .
+
+tc:prop_Tvert a pso:PhysicalProperty ;
+    rdfs:label "temperature tendency by vertical motion: static stability times omega" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByThermodynamics tc:prop_omega,
+        tc:prop_stab .
+
+tc:prop_agx a pso:PhysicalProperty ;
+    rdfs:label "geostrophic imbalance, eastward: Coriolis plus pressure gradient force" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMomentum tc:prop_Phi,
+        tc:prop_rotation,
+        tc:prop_v .
+
+tc:prop_agy a pso:PhysicalProperty ;
+    rdfs:label "geostrophic imbalance, northward: Coriolis plus pressure gradient force" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMomentum tc:prop_Phi,
+        tc:prop_rotation,
+        tc:prop_u .
+
+tc:prop_alpha_s a pso:PhysicalProperty ;
+    rdfs:label "specific volume of air at the lowest level" ;
+    bfo:sDependsOn tc:surf_ground ;
+    tc:relatedByIdealGas tc:prop_Tv .
+
+tc:prop_mfc a pso:PhysicalProperty ;
+    rdfs:label "convergence of the water vapour flux of the air column" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMoisture tc:prop_q,
+        tc:prop_tcwv ;
+    tc:relatedByTransport tc:prop_q .
+
+tc:prop_msl a pso:PhysicalProperty ;
+    rdfs:label "mean sea-level pressure" ;
+    bfo:sDependsOn tc:surf_ground ;
+    tc:relatedByContinuity tc:prop_omega,
+        tc:prop_u,
+        tc:prop_v ;
+    tc:relatedByHydrostatics tc:prop_sp,
+        tc:prop_t2m .
+
+tc:prop_theta a pso:PhysicalProperty ;
+    rdfs:label "potential temperature" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByThermodynamics tc:prop_T .
+
+tc:prop_vadv a pso:PhysicalProperty ;
+    rdfs:label "vorticity tendency by horizontal advection of absolute vorticity" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMomentum tc:prop_absvort,
+        tc:prop_u,
+        tc:prop_v .
+
+tc:q_Tv a tc:DiagnosticVariable ;
+    rdfs:label "virtual temperature" ;
+    tc:derivedFrom tc:q_T,
+        tc:q_q ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "virtual_temperature" ;
+    tc:inputs "q_T q_q mat_virtual_coefficient" ;
+    tc:name "Tv" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:prop_Tv .
+
+tc:q_absvort a tc:DiagnosticVariable ;
+    rdfs:label "absolute vorticity: relative vorticity plus Coriolis parameter" ;
+    tc:derivedFrom tc:q_f,
+        tc:q_vort ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "absolute_vorticity" ;
+    tc:inputs "q_vort q_f" ;
+    tc:name "absvort" ;
+    tc:parity -1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh sec. 1.3" ;
+    pso:isAbout tc:prop_absvort .
+
+tc:q_ke a tc:DiagnosticVariable ;
+    rdfs:label "kinetic energy of the horizontal wind per unit mass" ;
+    tc:derivedFrom tc:q_u,
+        tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "kinetic_energy" ;
+    tc:inputs "q_u q_v" ;
+    tc:name "ke" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:sign "positive" ;
+    tc:statedIn "Satoh eq. 3.3.50" ;
+    pso:isAbout tc:prop_ke .
+
+tc:q_stab a tc:DiagnosticVariable ;
+    rdfs:label "static stability: kappa T / p - dT/dp" ;
+    tc:derivedFrom tc:q_T ;
+    tc:dimK 1 ;
+    tc:dimL 1 ;
+    tc:dimM -1 ;
+    tc:dimT 2 ;
+    tc:implementedBy "static_stability" ;
+    tc:inputs "q_T mat_gas_constant mat_heat_capacity" ;
+    tc:name "stab" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh eq. 20.2.30" ;
+    pso:isAbout tc:prop_stab .
+
+tc:q_vort a tc:DiagnosticVariable ;
+    rdfs:label "relative vorticity" ;
+    tc:derivedFrom tc:q_u,
+        tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "vorticity" ;
+    tc:inputs "q_u q_v" ;
+    tc:name "vort" ;
+    tc:parity -1 ;
+    tc:shape "level" ;
+    pso:isAbout tc:prop_vort .
+
+pso:BoundaryCondition a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity .
+
+pso:MaterialSubstance a owl:Class ;
+    rdfs:subClassOf bfo:MaterialEntity .
+
+pso:Shape a owl:Class ;
+    rdfs:subClassOf bfo:Quality .
+
+bfo:GenericallyDependentContinuant a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000031"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:Continuant .
+
+bfo:Process a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000015"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:Occurrent ;
+    owl:disjointWith bfo:ProcessProfile .
+
+bfo:ProcessProfile a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000144"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:Occurrent .
+
+tc:Source a owl:Class .
+
+tc:agg_earth_atmosphere a bfo:ObjectAggregate ;
+    rdfs:label "the Earth and its atmosphere" .
+
+tc:beh_mass a pso:PhysicalBehaviour ;
+    rdfs:label "mass and pressure behaviour of the atmosphere" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_continuity .
+
+tc:fac_anom_T a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_anom_sp a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_anom_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_anom_v a tc:Factor ;
+    tc:hasOperator tc:op_anom ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_ddlam_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_ddphi_sp a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_ddphi_v a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_dlag_T a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_dlag_q a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_dlag_sp a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_dlag_tcwv a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_tcwv ;
+    tc:power 1 .
+
+tc:fac_dlag_v a tc:Factor ;
+    tc:hasOperator tc:op_dlag ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_id_alpha_s a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_alpha_s ;
+    tc:power 1 .
+
+tc:fac_id_nu a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_nu ;
+    tc:power 1 .
+
+tc:fac_id_omega1000 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_omega1000 ;
+    tc:power 1 .
+
+tc:fac_id_q a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_id_u500 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u500 ;
+    tc:power 1 .
+
+tc:fac_id_u850 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u850 ;
+    tc:power 1 .
+
+tc:interval_forecast a bfo:OneDimensionalTemporalRegion ;
+    rdfs:label "forecast interval of 1 to 10 days" .
+
+tc:law_hydrostatic a tc:PhysicalLaw ;
+    rdfs:label "hydrostatic balance" ;
+    tc:statedIn "Satoh eq. 3.3.43" .
+
+tc:law_moisture a tc:PhysicalLaw ;
+    rdfs:label "conservation of water vapour" ;
+    tc:statedIn "Satoh eq. 20.2.52" .
+
+tc:law_transport a tc:PhysicalLaw ;
+    rdfs:label "transport of a property by the flow (material derivative)" ;
+    tc:statedIn "Evans sec. 2.1" .
+
+tc:mech_mass_convergence a tc:Mechanism ;
+    rdfs:label "change of the mass of the air column by the convergence of the flow" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_continuity ;
+    tc:pdeType tc:pde_hyperbolic_system .
+
+tc:mech_vorticity_advection a tc:Mechanism ;
+    rdfs:label "change of the rotational flow by advection of absolute vorticity" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_momentum ;
+    tc:pdeType tc:pde_transport .
+
+tc:op_lap a tc:Operator ;
+    rdfs:label "horizontal Laplacian" ;
+    tc:dimK 0 ;
+    tc:dimL -2 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "grid.lap: spherical Laplacian from the same differences" ;
+    tc:name "lap" ;
+    tc:parity 1 .
+
+tc:pde_algebraic a tc:PdeType ;
+    rdfs:label "zeroth-order coupling without derivatives" ;
+    tc:statedIn "Evans sec. 7.4" ;
+    tc:wellPosedIf "bounded for a finite time" .
+
+tc:prop_Tv a pso:PhysicalProperty ;
+    rdfs:label "virtual temperature" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByIdealGas tc:prop_T,
+        tc:prop_q .
+
+tc:prop_ke a pso:PhysicalProperty ;
+    rdfs:label "kinetic energy of the horizontal wind per unit mass" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByKinematics tc:prop_u,
+        tc:prop_v .
+
+tc:prop_stab a pso:PhysicalProperty ;
+    rdfs:label "static stability: kappa T / p - dT/dp" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByThermodynamics tc:prop_T,
+        tc:prop_theta .
+
+tc:prop_t2m a pso:PhysicalProperty ;
+    rdfs:label "2 m temperature" ;
+    bfo:sDependsOn tc:surf_ground ;
+    tc:relatedByThermodynamics tc:prop_T ;
+    tc:relatedByTransport tc:prop_u,
+        tc:prop_v .
+
+tc:prop_vort a pso:PhysicalProperty ;
+    rdfs:label "relative vorticity" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByKinematics tc:prop_u,
+        tc:prop_v .
+
+tc:q_psit a tc:DiagnosticVariable ;
+    rdfs:label "stream function tendency: inverse Laplacian of the vorticity tendency by advection" ;
+    tc:derivedFrom tc:q_vadv ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "inverse_laplacian" ;
+    tc:inputs "q_vadv" ;
+    tc:name "psit" ;
+    tc:parity -1 ;
+    tc:shape "level" ;
+    tc:statedIn "Satoh eq. 20.2.35, 20.2.41" ;
+    pso:isAbout tc:prop_psit .
+
+tc:shape_earth a pso:Shape ;
+    rdfs:label "sphere of the Earth (radius)" ;
+    bfo:sDependsOn tc:obj_earth ;
+    tc:unit "m" ;
+    tc:value 6.371e+06 .
+
+pso:FiatObjectSurface a owl:Class ;
+    rdfs:subClassOf bfo:FiatObjectPart .
+
+bfo:Quality a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000019"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:SpecificallyDependentContinuant .
+
+tc:fac_ddlam_T a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_ddlam_v a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:fac_ddphi_T a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_T ;
+    tc:power 1 .
+
+tc:fac_ddphi_q a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_ddphi_u a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_id_absvort a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_absvort ;
+    tc:power 1 .
+
+tc:law_continuity a tc:PhysicalLaw ;
+    rdfs:label "conservation of mass (continuity)" ;
+    tc:statedIn "Satoh eq. 3.3.44" .
+
+tc:law_thermodynamic a tc:PhysicalLaw ;
+    rdfs:label "first law of thermodynamics" ;
+    tc:statedIn "Satoh eq. 3.3.49" .
+
+tc:layer_500 a bfo:FiatObjectPart ;
+    rdfs:label "air layer at 500 hPa" ;
+    bfo:continuantPartOf tc:obj_atmosphere .
+
+tc:mech_diffusion a tc:Mechanism ;
+    rdfs:label "mixing by unresolved eddies" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_empirical ;
+    tc:pdeType tc:pde_parabolic .
+
+tc:obj_earth a bfo:Object ;
+    rdfs:label "the rotating Earth" ;
+    bfo:continuantPartOf tc:agg_earth_atmosphere .
+
+tc:prop_absvort a pso:PhysicalProperty ;
+    rdfs:label "absolute vorticity: relative vorticity plus Coriolis parameter" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByKinematics tc:prop_rotation,
+        tc:prop_vort .
+
+tc:prop_div a pso:PhysicalProperty ;
+    rdfs:label "horizontal divergence" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByKinematics tc:prop_u,
+        tc:prop_v .
+
+tc:prop_psit a pso:PhysicalProperty ;
+    rdfs:label "stream function tendency: inverse Laplacian of the vorticity tendency by advection" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByKinematics tc:prop_vadv,
+        tc:prop_vort .
+
+tc:prop_sp a pso:PhysicalProperty ;
+    rdfs:label "surface pressure" ;
+    bfo:sDependsOn tc:surf_ground ;
+    tc:relatedByContinuity tc:prop_omega,
+        tc:prop_u,
+        tc:prop_v ;
+    tc:relatedByHydrostatics tc:prop_Phi .
+
+tc:prop_tcwv a pso:PhysicalProperty ;
+    rdfs:label "total column water vapour" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMoisture tc:prop_mfc,
+        tc:prop_q .
+
+tc:q_f a tc:CoordinateField ;
+    rdfs:label "Coriolis parameter" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "coriolis_parameter" ;
+    tc:inputs "prop_rotation" ;
+    tc:name "f" ;
+    tc:parity -1 ;
+    tc:shape "coord" ;
+    pso:isAbout tc:prop_rotation .
+
+tc:q_inv_a a tc:CoordinateField ;
+    rdfs:label "1 / a" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "inverse_a" ;
+    tc:inputs "shape_earth" ;
+    tc:name "inv_a" ;
+    tc:parity 1 ;
+    tc:shape "coord" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:shape_earth .
+
+tc:q_inv_a_cosphi a tc:CoordinateField ;
+    rdfs:label "1 / (a cos(lat))" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "inverse_a_cosphi" ;
+    tc:inputs "shape_earth" ;
+    tc:name "inv_a_cosphi" ;
+    tc:parity 1 ;
+    tc:shape "coord" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:shape_earth .
+
+bfo:FiatObjectPart a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000024"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:MaterialEntity .
+
+bfo:IndependentContinuant a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000004"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:Continuant ;
+    owl:disjointWith bfo:GenericallyDependentContinuant,
+        bfo:SpecificallyDependentContinuant .
+
+bfo:MaterialEntity a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000040"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:IndependentContinuant .
+
+bfo:Occurrent a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000003"^^xsd:anyURI .
+
+tc:Constant a owl:Class ;
+    rdfs:subClassOf tc:Quantity .
+
+tc:fac_ddlam_Phi a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_ddlam_q a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_q ;
+    tc:power 1 .
+
+tc:fac_ddphi_Phi a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_Phi ;
+    tc:power 1 .
+
+tc:fac_id_div a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_div ;
+    tc:power 1 .
+
+tc:fac_id_u700 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u700 ;
+    tc:power 1 .
+
+tc:mech_adiabatic a tc:Mechanism ;
+    rdfs:label "heating by adiabatic compression" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_thermodynamic ;
+    tc:pdeType tc:pde_hyperbolic_system .
+
+tc:mech_vertical_advection a tc:Mechanism ;
+    rdfs:label "transport by the vertical motion" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_transport ;
+    tc:pdeType tc:pde_transport .
+
+tc:op_ddp a tc:Operator ;
+    rdfs:label "d / d(pressure)" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM -1 ;
+    tc:dimT 2 ;
+    tc:implementedBy "grid.ddp: centred difference on the pressure levels, one-sided at top and bottom" ;
+    tc:name "ddp" ;
+    tc:parity 1 .
+
+tc:pde_transport a tc:PdeType ;
+    rdfs:label "first-order transport equation: the property is carried along the characteristics of the flow" ;
+    tc:statedIn "Evans sec. 2.1, 3.2" ;
+    tc:wellPosedIf "needs an initial condition, and a boundary condition where characteristics enter the domain" .
+
+tc:q_div a tc:DiagnosticVariable ;
+    rdfs:label "horizontal divergence" ;
+    tc:derivedFrom tc:q_u,
+        tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "divergence" ;
+    tc:inputs "q_u q_v" ;
+    tc:name "div" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    pso:isAbout tc:prop_div .
+
+tc:q_msl a tc:PrognosticVariable ;
+    rdfs:label "mean sea-level pressure" ;
+    tc:dataItem "mean_sea_level_pressure" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -2 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:msl" ;
+    tc:name "msl" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:prop_msl .
+
+tc:q_t2m a tc:PrognosticVariable ;
+    rdfs:label "2 m temperature" ;
+    tc:dataItem "2m_temperature" ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:t2m" ;
+    tc:name "t2m" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:prop_t2m .
+
+bfo:Continuant a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000002"^^xsd:anyURI ;
+    owl:disjointWith bfo:Occurrent .
+
+bfo:SpecificallyDependentContinuant a owl:Class ;
+    rdfs:seeAlso "http://purl.obolibrary.org/obo/BFO_0000020"^^xsd:anyURI ;
+    rdfs:subClassOf bfo:Continuant ;
+    owl:disjointWith bfo:GenericallyDependentContinuant .
+
+tc:fac_ddlam_sp a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_sp ;
+    tc:power 1 .
+
+tc:fac_ddlam_u a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_id_kappa_over_p a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_kappa_over_p ;
+    tc:power 1 .
+
+tc:layer_1000 a bfo:FiatObjectPart ;
+    rdfs:label "air layer at 1000 hPa" ;
+    bfo:continuantPartOf tc:obj_atmosphere .
+
+tc:layer_850 a bfo:FiatObjectPart ;
+    rdfs:label "air layer at 850 hPa" ;
+    bfo:continuantPartOf tc:obj_atmosphere .
+
+tc:mech_rotational_advection a tc:Mechanism ;
+    rdfs:label "acceleration by absolute vorticity and the gradient of kinetic energy" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_momentum ;
+    tc:pdeType tc:pde_transport .
+
+tc:prop_rotation a pso:PhysicalProperty ;
+    rdfs:label "rotation rate of the Earth" ;
+    bfo:sDependsOn tc:obj_earth ;
+    tc:unit "s-1" ;
+    tc:value 7.292e-05 .
+
+tc:q_sp a tc:PrognosticVariable ;
+    rdfs:label "surface pressure" ;
+    tc:dataItem "surface_pressure" ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -2 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:sp" ;
+    tc:name "sp" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:prop_sp .
+
+tc:q_tcwv a tc:PrognosticVariable ;
+    rdfs:label "total column water vapour" ;
+    tc:dataItem "total_column_water_vapour" ;
+    tc:dimK 0 ;
+    tc:dimL -2 ;
+    tc:dimM 1 ;
+    tc:dimT 0 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:tcwv" ;
+    tc:name "tcwv" ;
+    tc:parity 1 ;
+    tc:shape "surface" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:prop_tcwv .
+
+tc:surf_ground a pso:FiatObjectSurface ;
+    rdfs:label "lowest air layer, in contact with the ground" ;
+    bfo:continuantPartOf tc:obj_atmosphere .
+
+tc:fac_id_div1000 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_div1000 ;
+    tc:power 1 .
+
+tc:fac_id_div850 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_div850 ;
+    tc:power 1 .
+
+tc:fac_id_u1000 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u1000 ;
+    tc:power 1 .
+
+tc:fac_id_v1000 a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v1000 ;
+    tc:power 1 .
+
+tc:law_empirical a tc:PhysicalLaw ;
+    rdfs:label "statistical regularity found in the reanalysis, no first-principle law" .
+
+tc:pde_hyperbolic_system a tc:PdeType ;
+    rdfs:label "first-order hyperbolic system: waves with finite propagation speed" ;
+    tc:statedIn "Evans sec. 7.3, 7.2.4" ;
+    tc:wellPosedIf "an explicit time step must be shorter than the time a wave needs to cross a grid cell" .
+
+pso:PhysicalBehaviour a owl:Class ;
+    rdfs:subClassOf bfo:ProcessProfile .
+
+tc:CoordinateField a owl:Class ;
+    rdfs:subClassOf tc:Quantity ;
+    owl:disjointWith tc:Constant .
+
+tc:law_momentum a tc:PhysicalLaw ;
+    rdfs:label "Newton's second law for air on the rotating sphere" ;
+    tc:statedIn "Satoh eq. 3.3.42" .
+
+tc:q_omega a tc:DiagnosticVariable ;
+    rdfs:label "vertical velocity from continuity" ;
+    tc:derivedFrom tc:q_u,
+        tc:q_v ;
+    tc:dimK 0 ;
+    tc:dimL -1 ;
+    tc:dimM 1 ;
+    tc:dimT -3 ;
+    tc:implementedBy "continuity_integral" ;
+    tc:inputs "q_u q_v" ;
+    tc:name "omega" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    pso:isAbout tc:prop_omega .
+
+tc:sub_moist_air a pso:MaterialSubstance ;
+    rdfs:label "moist air: dry air and water vapour" .
+
+pso:MaterialProperty a owl:Class ;
+    rdfs:subClassOf bfo:Quality .
+
+tc:Quantity a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity ;
+    owl:disjointWith tc:Equation,
+        tc:Factor,
+        tc:Operator,
+        tc:Term .
+
+tc:fac_ddphi_t2m a tc:Factor ;
+    tc:hasOperator tc:op_ddphi ;
+    tc:ofQuantity tc:q_t2m ;
+    tc:power 1 .
+
+tc:mech_coriolis a tc:Mechanism ;
+    rdfs:label "deflection by the rotation of the Earth" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_momentum ;
+    tc:pdeType tc:pde_rotation .
+
+tc:op_anom a tc:Operator ;
+    rdfs:label "departure from the day-of-year climatology" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "state minus the day-of-year climatology of the training years" ;
+    tc:name "anom" ;
+    tc:parity 1 .
+
+tc:op_dlag a tc:Operator ;
+    rdfs:label "change since the previous day (memory)" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "state minus the state of the previous day" ;
+    tc:name "dlag" ;
+    tc:parity 1 .
+
+tc:prop_Phi a pso:PhysicalProperty ;
+    rdfs:label "geopotential" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByGeostrophy tc:prop_psit,
+        tc:prop_u,
+        tc:prop_v ;
+    tc:relatedByHydrostatics tc:prop_Tadv,
+        tc:prop_Tv,
+        tc:prop_Tvert,
+        tc:prop_alpha_s,
+        tc:prop_omega,
+        tc:prop_u,
+        tc:prop_v ;
+    tc:relatedByTransport tc:prop_u,
+        tc:prop_v .
+
+tc:Operator a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity ;
+    owl:disjointWith tc:Factor .
+
+tc:PdeType a owl:Class .
+
+tc:PrognosticVariable a owl:Class ;
+    rdfs:subClassOf tc:Quantity ;
+    owl:disjointWith tc:Constant,
+        tc:CoordinateField,
+        tc:DiagnosticVariable .
+
+tc:eq_q a tc:Equation ;
+    rdfs:label "d(q)/dt" ;
+    tc:hasTerm tc:term_q_227600465f,
+        tc:term_q_437ecb31fe,
+        tc:term_q_9395bf6725,
+        tc:term_q_ba7f298f9f,
+        tc:term_q_e2a561d375 ;
+    tc:tendencyOf tc:q_q ;
+    pso:isAbout tc:beh_moisture,
+        tc:prop_q .
+
+tc:eq_tcwv a tc:Equation ;
+    rdfs:label "d(tcwv)/dt" ;
+    tc:hasTerm tc:term_tcwv_34c201b725,
+        tc:term_tcwv_e20c008b89,
+        tc:term_tcwv_f6076d1c29 ;
+    tc:tendencyOf tc:q_tcwv ;
+    pso:isAbout tc:beh_moisture,
+        tc:prop_tcwv .
+
+tc:fac_ddlam_msl a tc:Factor ;
+    tc:hasOperator tc:op_ddlam ;
+    tc:ofQuantity tc:q_msl ;
+    tc:power 1 .
+
+tc:fac_id_f a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_f ;
+    tc:power 1 .
+
+tc:prop_T a pso:PhysicalProperty ;
+    rdfs:label "temperature" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByThermodynamics tc:prop_omega,
+        tc:prop_stab ;
+    tc:relatedByTransport tc:prop_u,
+        tc:prop_v .
+
+tc:prop_q a pso:PhysicalProperty ;
+    rdfs:label "specific humidity" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByTransport tc:prop_omega,
+        tc:prop_u,
+        tc:prop_v .
+
+tc:eq_msl a tc:Equation ;
+    rdfs:label "d(msl)/dt" ;
+    tc:hasTerm tc:term_msl_1582e79335,
+        tc:term_msl_6bd3f80d2d,
+        tc:term_msl_9c969afc74,
+        tc:term_msl_d7f832f1c7 ;
+    tc:tendencyOf tc:q_msl ;
+    pso:isAbout tc:beh_mass,
+        tc:prop_msl .
+
+tc:eq_t2m a tc:Equation ;
+    rdfs:label "d(t2m)/dt" ;
+    tc:hasTerm tc:term_t2m_6c99e97669,
+        tc:term_t2m_eb15b68822,
+        tc:term_t2m_ffa55a2da0 ;
+    tc:tendencyOf tc:q_t2m ;
+    pso:isAbout tc:beh_thermodynamic,
+        tc:prop_t2m .
+
+tc:mech_metric a tc:Mechanism ;
+    rdfs:label "curvature acceleration on the sphere" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_momentum ;
+    tc:pdeType tc:pde_algebraic .
+
+tc:op_ddlam a tc:Operator ;
+    rdfs:label "d / d(longitude)" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "grid.ddlam: centred difference, periodic in longitude" ;
+    tc:name "ddlam" ;
+    tc:parity 1 .
+
+tc:op_ddphi a tc:Operator ;
+    rdfs:label "d / d(latitude)" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "grid.ddphi: centred difference in latitude, one-sided at the poleward rows" ;
+    tc:name "ddphi" ;
+    tc:parity -1 .
+
+pso:InformationContentEntity a owl:Class ;
+    rdfs:subClassOf bfo:GenericallyDependentContinuant .
+
+pso:physicallyRelatedTo a owl:ObjectProperty,
+        owl:SymmetricProperty,
+        owl:TransitiveProperty ;
+    rdfs:domain bfo:SpecificallyDependentContinuant ;
+    rdfs:range bfo:SpecificallyDependentContinuant .
+
+tc:PhysicalLaw a owl:Class .
+
+tc:q_q a tc:PrognosticVariable ;
+    rdfs:label "specific humidity" ;
+    tc:dataItem "specific_humidity" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:q" ;
+    tc:name "q" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:prop_q .
+
+tc:Equation a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity .
+
+tc:eq_T a tc:Equation ;
+    rdfs:label "d(T)/dt" ;
+    tc:hasTerm tc:term_T_85ac9a7f83,
+        tc:term_T_89f03e2442,
+        tc:term_T_b76cf1f081,
+        tc:term_T_f493f89e01 ;
+    tc:tendencyOf tc:q_T ;
+    pso:isAbout tc:beh_thermodynamic,
+        tc:prop_T .
+
+tc:eq_sp a tc:Equation ;
+    rdfs:label "d(sp)/dt" ;
+    tc:hasTerm tc:term_sp_78fcce9816,
+        tc:term_sp_eedde8ff41 ;
+    tc:tendencyOf tc:q_sp ;
+    pso:isAbout tc:beh_mass,
+        tc:prop_sp .
+
+tc:fac_id_omega a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_omega ;
+    tc:power 1 .
+
+tc:q_Phi a tc:PrognosticVariable ;
+    rdfs:label "geopotential" ;
+    tc:dataItem "geopotential" ;
+    tc:dimK 0 ;
+    tc:dimL 2 ;
+    tc:dimM 0 ;
+    tc:dimT -2 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:z" ;
+    tc:name "Phi" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    pso:isAbout tc:prop_Phi .
+
+tc:Retracted a tc:Status .
+
+tc:eq_Phi a tc:Equation ;
+    rdfs:label "d(Phi)/dt" ;
+    tc:hasTerm tc:term_Phi_0a5d96d27e,
+        tc:term_Phi_563ab31801,
+        tc:term_Phi_5a2b2f06c1,
+        tc:term_Phi_5ac85ff82c,
+        tc:term_Phi_8d2d445f57,
+        tc:term_Phi_ca1faf41c9,
+        tc:term_Phi_f3de7e3e9d ;
+    tc:tendencyOf tc:q_Phi ;
+    pso:isAbout tc:beh_mass,
+        tc:prop_Phi .
+
+tc:fac_id_rate a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_rate ;
+    tc:power 1 .
+
+tc:prop_omega a pso:PhysicalProperty ;
+    rdfs:label "vertical velocity from continuity" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByContinuity tc:prop_div .
+
+tc:fac_id_tanphi_over_a a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_tanphi_over_a ;
+    tc:power 1 .
+
+tc:q_T a tc:PrognosticVariable ;
+    rdfs:label "temperature" ;
+    tc:dataItem "temperature" ;
+    tc:dimK 1 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:t" ;
+    tc:name "T" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    tc:sign "positive" ;
+    pso:isAbout tc:prop_T .
+
+tc:mech_propagation a tc:Mechanism ;
+    rdfs:label "propagation of the pattern at a fixed rate" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_empirical ;
+    tc:pdeType tc:pde_transport .
+
+tc:eq_u a tc:Equation ;
+    rdfs:label "d(u)/dt" ;
+    tc:hasTerm tc:term_u_10b5f8a68f,
+        tc:term_u_1ac65cd3ef,
+        tc:term_u_8bac8f5b2d,
+        tc:term_u_e3ad3fc479,
+        tc:term_u_f5d12d1e34 ;
+    tc:tendencyOf tc:q_u ;
+    pso:isAbout tc:beh_momentum,
+        tc:prop_u .
+
+tc:eq_v a tc:Equation ;
+    rdfs:label "d(v)/dt" ;
+    tc:hasTerm tc:term_v_0554a2ee41,
+        tc:term_v_c5963fc690,
+        tc:term_v_cc22269cae,
+        tc:term_v_ec543c81b2 ;
+    tc:tendencyOf tc:q_v ;
+    pso:isAbout tc:beh_momentum,
+        tc:prop_v .
+
+tc:fac_id_v a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_v ;
+    tc:power 1 .
+
+tc:mech_relaxation a tc:Mechanism ;
+    rdfs:label "relaxation toward the seasonal mean state" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_empirical ;
+    tc:pdeType tc:pde_relaxation .
+
+tc:prop_u a pso:PhysicalProperty ;
+    rdfs:label "zonal wind" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMomentum tc:prop_Phi,
+        tc:prop_absvort,
+        tc:prop_agx,
+        tc:prop_ke,
+        tc:prop_psit,
+        tc:prop_rotation,
+        tc:prop_v ;
+    tc:relatedByTransport tc:prop_omega .
+
+tc:prop_v a pso:PhysicalProperty ;
+    rdfs:label "meridional wind" ;
+    bfo:sDependsOn tc:obj_atmosphere ;
+    tc:relatedByMomentum tc:prop_Phi,
+        tc:prop_absvort,
+        tc:prop_agy,
+        tc:prop_ke,
+        tc:prop_psit,
+        tc:prop_rotation,
+        tc:prop_u ;
+    tc:relatedByTransport tc:prop_omega .
+
+tc:Mechanism a owl:Class ;
+    rdfs:subClassOf pso:PhysicalBehaviour .
+
+tc:mech_memory a tc:Mechanism ;
+    rdfs:label "persistence of the change since the previous day" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_empirical ;
+    tc:pdeType tc:pde_recurrence .
+
+tc:q_v a tc:PrognosticVariable ;
+    rdfs:label "meridional wind" ;
+    tc:dataItem "v_component_of_wind" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:v" ;
+    tc:name "v" ;
+    tc:parity -1 ;
+    tc:shape "level" ;
+    pso:isAbout tc:prop_v .
+
+tc:q_u a tc:PrognosticVariable ;
+    rdfs:label "zonal wind" ;
+    tc:dataItem "u_component_of_wind" ;
+    tc:dimK 0 ;
+    tc:dimL 1 ;
+    tc:dimM 0 ;
+    tc:dimT -1 ;
+    tc:implementedBy "data_channel" ;
+    tc:inputs "channel:u" ;
+    tc:name "u" ;
+    tc:parity 1 ;
+    tc:shape "level" ;
+    pso:isAbout tc:prop_u .
+
+tc:proc_atmospheric_flow a bfo:Process ;
+    rdfs:label "flow of the global atmosphere" ;
+    bfo:hasParticipant tc:agg_earth_atmosphere ;
+    bfo:occupiesTemporalRegion tc:interval_forecast .
+
+pso:PhysicalProperty a owl:Class ;
+    rdfs:subClassOf bfo:Quality ;
+    owl:disjointWith pso:MaterialProperty .
+
+tc:fac_id_u a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_u ;
+    tc:power 1 .
+
+tc:fac_id_inv_a a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_inv_a ;
+    tc:power 1 .
+
+tc:fac_id_inv_a_cosphi a tc:Factor ;
+    tc:hasOperator tc:op_id ;
+    tc:ofQuantity tc:q_inv_a_cosphi ;
+    tc:power 1 .
+
+tc:obj_atmosphere a bfo:Object ;
+    rdfs:label "the global atmosphere, a portion of air" ;
+    bfo:continuantPartOf tc:agg_earth_atmosphere ;
+    pso:madeOf tc:sub_moist_air .
+
+tc:op_id a tc:Operator ;
+    rdfs:label "identity" ;
+    tc:dimK 0 ;
+    tc:dimL 0 ;
+    tc:dimM 0 ;
+    tc:dimT 0 ;
+    tc:implementedBy "identity" ;
+    tc:name "id" ;
+    tc:parity 1 .
+
+tc:Accepted a tc:Status .
+
+tc:DiagnosticVariable a owl:Class ;
+    rdfs:subClassOf tc:Quantity ;
+    owl:disjointWith tc:Constant,
+        tc:CoordinateField .
+
+tc:mech_horizontal_advection a tc:Mechanism ;
+    rdfs:label "transport by the horizontal wind" ;
+    bfo:processProfileOf tc:proc_atmospheric_flow ;
+    tc:followsLaw tc:law_transport ;
+    tc:pdeType tc:pde_transport .
+
+tc:Factor a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity ;
+    owl:disjointWith tc:Term .
+
+tc:Rejected a tc:Status .
+
+tc:Term a owl:Class ;
+    rdfs:subClassOf pso:InformationContentEntity ;
+    owl:disjointWith tc:Equation .
+

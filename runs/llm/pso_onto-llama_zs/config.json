@@ -1,0 +1,37 @@
+{
+ "embed": "onto-llama",
+ "gen": "zs",
+ "onto": "pso",
+ "out": "runs/llm/pso_onto-llama_zs",
+ "cache": "runs/cache_leads",
+ "emb_cache": "runs/cache_emb",
+ "rounds": 4,
+ "k": 12,
+ "d": 64,
+ "lam": 0.01,
+ "delta": 0.001,
+ "no_terms_prefix": false,
+ "seed": 0,
+ "no_bench": false,
+ "model": "gplsi/Llama-3.2-1B-OntlogyLearning-DBpediaArchivo-StructSelect-Q1-e1",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "cores": 4,
+ "leads": [
+  1,
+  3,
+  5,
+  10
+ ],
+ "features": {
+  "u": 116,
+  "v": 105,
+  "T": 163,
+  "q": 100,
+  "Phi": 102,
+  "t2m": 263,
+  "sp": 233,
+  "tcwv": 109,
+  "msl": 233
+ }
+}

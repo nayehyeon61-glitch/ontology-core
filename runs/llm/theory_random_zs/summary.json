@@ -1,0 +1,354 @@
+{
+ "final_dev_score": 0.32771703027410654,
+ "final_dev_skill": {
+  "u": [
+   0.24427931472969552,
+   0.26712701455294807,
+   0.29760634895023946,
+   0.3225559589489345
+  ],
+  "v": [
+   0.3388696707036087,
+   0.4247079125422442,
+   0.4568518888348336,
+   0.48227584627798264
+  ],
+  "T": [
+   0.2799097380463139,
+   0.27573595378813126,
+   0.2911654363456289,
+   0.29039256813850534
+  ],
+  "q": [
+   0.307740882079601,
+   0.34280099633238126,
+   0.3750858123010239,
+   0.397329649957984
+  ],
+  "Phi": [
+   0.3583751004276478,
+   0.2634082780553419,
+   0.2838972689569598,
+   0.3022870341360902
+  ],
+  "t2m": [
+   0.20079837864161998,
+   0.2723887804689661,
+   0.323669729322115,
+   0.3564390722883308
+  ],
+  "sp": [
+   0.2502593343178926,
+   0.33399124086781706,
+   0.39419398256326776,
+   0.4478812009998365
+  ],
+  "tcwv": [
+   0.30476237814675444,
+   0.2629800012723318,
+   0.27167977705521906,
+   0.2778321928463964
+  ],
+  "msl": [
+   0.31333230231015086,
+   0.33909937170906634,
+   0.3968512864091567,
+   0.44925138654281827
+  ]
+ },
+ "terms": {
+  "u": 7,
+  "v": 4,
+  "T": 6,
+  "q": 6,
+  "Phi": 9,
+  "t2m": 4,
+  "sp": 3,
+  "tcwv": 6,
+  "msl": 6
+ },
+ "relations_learned": [
+  [
+   "Phi",
+   "qsat"
+  ],
+  [
+   "T",
+   "q"
+  ],
+  [
+   "t2m",
+   "div"
+  ],
+  [
+   "tcwv",
+   "div"
+  ],
+  [
+   "tcwv",
+   "u"
+  ],
+  [
+   "tcwv",
+   "v"
+  ]
+ ],
+ "mechanisms": {
+  "pressure_gradient": 2,
+  "horizontal_advection": 15,
+  "coriolis": 2,
+  "relaxation": 13,
+  "diffusion": 4,
+  "metric": 4,
+  "vertical_advection": 1,
+  "hydrostatic_adjustment": 2,
+  "mass_convergence": 1,
+  "vorticity_advection": 2,
+  "memory": 2,
+  "convergence": 2,
+  "moisture_convergence": 1
+ },
+ "competency": {
+  "CQ01": 9,
+  "CQ02": 1,
+  "CQ03": 1,
+  "CQ04": 51,
+  "CQ05": 2,
+  "CQ06": 6,
+  "CQ07": 476,
+  "CQ08": 0,
+  "CQ09": 10,
+  "CQ10": 21,
+  "CQ11": 46,
+  "CQ12": 1,
+  "CQ13": 1,
+  "CQ14": 18
+ },
+ "theory": {
+  "book_terms": {
+   "Accepted": 19,
+   "Retracted": 13,
+   "Rejected": 14
+  },
+  "symbols": 14,
+  "pde_types": 9,
+  "equations_with_terms": 9,
+  "ill_posed": [],
+  "notes": [
+   "Courant number 13.8 at 60 deg for 50 m/s: the one-day step cannot be iterated, forecasts are direct per lead",
+   "open: diabatic heating Q (radiation, condensation, turbulent fluxes) of Satoh eq. 3.3.49 has no term",
+   "open: friction f_H of Satoh eq. 3.3.42 has no term",
+   "open: evaporation and precipitation, the source S_q of Satoh eq. 20.2.52, have no term",
+   "open: the height of the ground is not in the state: the lowest level (1000 hPa) stands for the surface"
+  ],
+  "hypotheses": [
+   {
+    "eq": "u",
+    "term": "ddlam(ke)*id(inv_a_cosphi)",
+    "status": "Rejected",
+    "source": "Satoh eq. 3.3.42, 3.3.50"
+   },
+   {
+    "eq": "u",
+    "term": "ddphi(psit)*id(inv_a)",
+    "status": "Rejected",
+    "source": "Satoh eq. 20.2.34, 20.2.41"
+   },
+   {
+    "eq": "u",
+    "term": "id(absvort)*id(v)",
+    "status": "Rejected",
+    "source": "Satoh eq. 3.3.42, sec. 1.3"
+   },
+   {
+    "eq": "u",
+    "term": "id(agx)",
+    "status": "Rejected",
+    "source": "Satoh eq. 2.2.1, 3.3.42"
+   },
+   {
+    "eq": "v",
+    "term": "ddlam(psit)*id(inv_a_cosphi)",
+    "status": "Rejected",
+    "source": "Satoh eq. 20.2.34, 20.2.41"
+   },
+   {
+    "eq": "v",
+    "term": "ddphi(ke)*id(inv_a)",
+    "status": "Rejected",
+    "source": "Satoh eq. 3.3.42, 3.3.50"
+   },
+   {
+    "eq": "v",
+    "term": "id(absvort)*id(u)",
+    "status": "Rejected",
+    "source": "Satoh eq. 3.3.42, sec. 1.3"
+   },
+   {
+    "eq": "v",
+    "term": "id(agy)",
+    "status": "Rejected",
+    "source": "Satoh eq. 2.2.1, 3.3.42"
+   },
+   {
+    "eq": "T",
+    "term": "id(omega)*id(stab)",
+    "status": "Rejected",
+    "source": "Satoh eq. 3.3.49, 20.2.30"
+   },
+   {
+    "eq": "Phi",
+    "term": "ddlam(Phi)*id(inv_a_cosphi)*id(u)",
+    "status": "Rejected",
+    "source": "Satoh eq. 3.3.46"
+   },
+   {
+    "eq": "Phi",
+    "term": "ddphi(Phi)*id(inv_a)*id(v)",
+    "status": "Accepted",
+    "source": "Satoh eq. 3.3.46"
+   },
+   {
+    "eq": "Phi",
+    "term": "id(Rd_over_p)*id(Tv)*id(omega)",
+    "status": "Rejected",
+    "source": "Satoh eq. 3.3.43, 3.3.46"
+   },
+   {
+    "eq": "Phi",
+    "term": "id(f)*id(psit)",
+    "status": "Rejected",
+    "source": "Satoh eq. 2.2.1, 20.2.41"
+   }
+  ]
+ },
+ "leave_one_equation_out": {
+  "v001": {
+   "u": [
+    0.02,
+    -0.0409,
+    -0.0387,
+    -0.0387
+   ],
+   "v": [
+    -0.1282,
+    -0.0149,
+    -0.0156,
+    -0.015
+   ],
+   "T": [
+    0.0104,
+    0.0023,
+    -0.0033,
+    -0.0049
+   ],
+   "q": [
+    -0.0263,
+    0.0081,
+    0.0157,
+    0.0195
+   ],
+   "Phi": [
+    -0.0053,
+    -0.0037,
+    -0.0023,
+    -0.0016
+   ],
+   "t2m": [
+    0.0026,
+    -0.0287,
+    -0.0345,
+    -0.0354
+   ],
+   "tcwv": [
+    0.0015,
+    -0.0281,
+    -0.0351,
+    -0.0364
+   ],
+   "msl": [
+    -0.005,
+    0.0002,
+    0.0002,
+    0.0003
+   ]
+  },
+  "final": {
+   "u": [
+    0.0959,
+    0.1246,
+    0.1381,
+    0.1366
+   ],
+   "v": [
+    -0.0855,
+    0.0919,
+    0.0604,
+    0.0402
+   ],
+   "T": [
+    -0.4594,
+    0.1153,
+    0.1476,
+    0.1577
+   ],
+   "q": [
+    0.1,
+    0.1616,
+    0.1657,
+    0.1675
+   ],
+   "Phi": [
+    -0.1885,
+    -0.0538,
+    -0.0632,
+    -0.0502
+   ],
+   "t2m": [
+    0.0768,
+    0.2179,
+    0.2451,
+    0.2657
+   ],
+   "sp": [
+    0.1352,
+    0.2397,
+    0.284,
+    0.3112
+   ],
+   "tcwv": [
+    0.0903,
+    0.2495,
+    0.2566,
+    0.2535
+   ],
+   "msl": [
+    0.1066,
+    0.2129,
+    0.2447,
+    0.2563
+   ]
+  }
+ },
+ "encodings": [
+  {
+   "kind": "random"
+  },
+  {
+   "kind": "random"
+  },
+  {
+   "kind": "random"
+  },
+  {
+   "kind": "random"
+  },
+  {
+   "kind": "random"
+  },
+  {
+   "kind": "random"
+  }
+ ],
+ "seconds": 153
+}

@@ -1,0 +1,125 @@
+dev 2016: mu 0 km, Courant number of the substep 0.86
+  16/119 days, 21s
+  32/119 days, 40s
+  48/119 days, 60s
+  64/119 days, 80s
+  80/119 days, 100s
+  96/119 days, 121s
+  112/119 days, 139s
+  119/119 days, 145s
+  gain of the transition over damped persistence (z, u, v, t; 1/3/5/10 d): +0.157 +0.055 +0.014 +0.002 | z500 +0.338 +0.274 +0.081 +0.003
+dev 2016: mu 2000 km, Courant number of the substep 0.86
+  16/119 days, 14s
+  32/119 days, 31s
+  48/119 days, 45s
+  64/119 days, 59s
+  80/119 days, 76s
+  96/119 days, 90s
+  112/119 days, 105s
+  119/119 days, 113s
+  gain of the transition over damped persistence (z, u, v, t; 1/3/5/10 d): +0.212 +0.056 +0.018 +0.002 | z500 +0.522 +0.235 +0.096 +0.008
+dev 2016: mu 1000 km, Courant number of the substep 0.86
+  16/119 days, 15s
+  32/119 days, 34s
+  48/119 days, 52s
+  64/119 days, 68s
+  80/119 days, 81s
+  96/119 days, 97s
+  112/119 days, 114s
+  119/119 days, 119s
+  gain of the transition over damped persistence (z, u, v, t; 1/3/5/10 d): +0.271 +0.080 +0.023 +0.003 | z500 +0.608 +0.242 +0.083 +0.007
+chosen mu 1000 km; training years: 484 days
+  16/484 days, 16s
+  32/484 days, 31s
+  48/484 days, 46s
+  64/484 days, 64s
+  80/484 days, 82s
+  96/484 days, 97s
+  112/484 days, 115s
+  128/484 days, 131s
+  144/484 days, 147s
+  160/484 days, 162s
+  176/484 days, 179s
+  192/484 days, 194s
+  208/484 days, 209s
+  224/484 days, 225s
+  240/484 days, 242s
+  256/484 days, 256s
+  272/484 days, 273s
+  288/484 days, 289s
+  304/484 days, 302s
+  320/484 days, 315s
+  336/484 days, 332s
+  352/484 days, 345s
+  368/484 days, 361s
+  384/484 days, 380s
+  400/484 days, 397s
+  416/484 days, 411s
+  432/484 days, 429s
+  448/484 days, 442s
+  464/484 days, 457s
+  480/484 days, 474s
+  484/484 days, 477s
+test 2017: 119 initial conditions
+  16/119 days, 15s
+  32/119 days, 31s
+  48/119 days, 48s
+  64/119 days, 66s
+  80/119 days, 83s
+  96/119 days, 98s
+  112/119 days, 114s
+  119/119 days, 120s
+
+z500 RMSE at 1/3/5/10 days
+  persistence             503.65    864.04    974.15   1058.44
+  climatology             771.41    773.27    771.06    769.61
+  direct (as fitted)      419.56    706.89    753.06    774.06
+  P                       475.22    716.43    754.87    768.16
+  P+D                     419.57    706.89    753.06    768.16
+  P+T                     297.73    630.68    726.44    766.61
+  P+D+T                   293.12    630.12    726.33    766.81
+
+t850 RMSE at 1/3/5/10 days
+  persistence               2.30      3.70      4.03      4.28
+  climatology               3.07      3.08      3.08      3.07
+  direct (as fitted)        1.94      2.94      3.07      3.17
+  P                         2.13      2.96      3.05      3.07
+  P+D                       1.94      2.93      3.05      3.07
+  P+T                       2.10      2.92      3.04      3.07
+  P+D+T                     1.92      2.91      3.04      3.07
+
+u850 RMSE at 1/3/5/10 days
+  persistence               3.77      5.79      6.28      6.61
+  climatology               4.81      4.82      4.80      4.79
+  direct (as fitted)        3.31      4.61      4.74      4.79
+  P                         3.46      4.63      4.75      4.79
+  P+D                       3.31      4.61      4.74      4.79
+  P+T                       3.37      4.62      4.75      4.79
+  P+D+T                     3.25      4.60      4.74      4.79
+
+t2m RMSE at 1/3/5/10 days
+  persistence               1.43      2.41      2.71      3.04
+  climatology               2.22      2.23      2.22      2.22
+  direct (as fitted)        1.32      2.04      2.20      2.40
+  P                         1.35      2.03      2.14      2.20
+  P+D                       1.32      2.03      2.14      2.19
+  P+T                       1.35      2.03      2.14      2.20
+  P+D+T                     1.32      2.03      2.14      2.19
+
+msl RMSE at 1/3/5/10 days
+  persistence               4.81      7.91      8.70      9.21
+  climatology               6.65      6.69      6.66      6.64
+  direct (as fitted)        4.21      6.37      6.59      6.66
+  P                         4.47      6.38      6.58      6.63
+  P+D                       4.21      6.37      6.58      6.63
+  P+T                       4.47      6.38      6.58      6.63
+  P+D+T                     4.16      6.37      6.58      6.63
+
+nRMSE (64 channels)
+  persistence          0.4094 0.6249 0.6734 0.7052
+  climatology          0.5223 0.5227 0.5225 0.5214
+  direct (as fitted)   0.3391 0.4916 0.5108 0.5222
+  P                    0.3828 0.5010 0.5150 0.5190
+  P+D                  0.3502 0.4971 0.5141 0.5189
+  P+T                  0.3317 0.4865 0.5115 0.5186
+  P+D+T                0.3151 0.4838 0.5109 0.5186
