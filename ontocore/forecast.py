@@ -85,7 +85,7 @@ def direct_model_of(o: Onto, leads=C.LEADS):
     return out
 
 
-def direct(o_or_models, data, Q, ics, leads=C.LEADS, chunk=64):
+def direct(o_or_models, data, Q, ics, leads=C.LEADS, chunk=64, make_ctx=None):
     """Direct forecasts (len(ics), len(leads), NCH, H, W)."""
     models = o_or_models if isinstance(o_or_models, dict) else direct_model_of(o_or_models, leads)
     out = np.empty((len(ics), len(leads)) + data.x.shape[1:], np.float32)
@@ -93,7 +93,7 @@ def direct(o_or_models, data, Q, ics, leads=C.LEADS, chunk=64):
         t0 = ics[i:i + chunk]
         x, xp, cl = data.x[t0], data.x[t0 - 1], data.clim(t0)
         for j, L in enumerate(leads):
-            y = x + np.float32(L * C.DAY) * tendency(models[L], data.grid, Q, x, xp, cl)
+            y = x + np.float32(L * C.DAY) * tendency(models[L], data.grid, Q, x, xp, cl, make_ctx)
             y[:, POSITIVE] = np.maximum(y[:, POSITIVE], 0.0)
             out[i:i + chunk, j] = y
     return out

@@ -17,6 +17,9 @@ from .onto import DERIV, Onto
 SHAPES = os.path.join(os.path.dirname(__file__), "..", "ontology", "shapes.ttl")
 
 
+TYPE_HOOKS = []  # f(o, eq, factors) -> reason or None; type rules of other layers (ontocore.theory)
+
+
 def check_types(o: Onto, eq, factors):
     Q, O = o.quantities(), o.operators()
     nder = 0
@@ -32,8 +35,8 @@ def check_types(o: Onto, eq, factors):
             return f"operator {op} on a non-variable {q}"
         if op in ("anom", "dlag") and (Q[q].cls != "PrognosticVariable"):
             return f"{op} needs a prognostic variable"
-        if op == "ddp" and Q[q].shape != "level":
-            return "d/dp of a field without levels"
+        if op in ("ddp", "hint") and Q[q].shape != "level":
+            return "vertical operator on a field without levels"
         if op in DERIV:
             nder += p
         if Q[eq].shape == "surface" and Q[q].shape in ("level", "coordp"):
@@ -42,6 +45,10 @@ def check_types(o: Onto, eq, factors):
         return "more than one derivative"
     if not any(Q[q].cls in ("PrognosticVariable", "DiagnosticVariable") for _, q, _ in factors):
         return "no variable in the term"
+    for hook in TYPE_HOOKS:
+        r = hook(o, eq, factors)
+        if r:
+            return r
     return None
 
 

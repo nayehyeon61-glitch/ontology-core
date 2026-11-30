@@ -16,7 +16,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from ontocore import contract as C, forecast as F, learn  # noqa: E402
+from ontocore import contract as C, forecast as F, learn, pso, theory  # noqa: E402
 from ontocore.compile import eq_channels  # noqa: E402
 from ontocore.data import Data  # noqa: E402
 from ontocore.onto import EQUATION_VARS, Onto, canon  # noqa: E402
@@ -57,19 +57,28 @@ def main():
     tr_days = data.days(a.train, hi=hi)
     tr_days = tr_days[np.isin(data.year[tr_days + hi], a.train)]
     Q = Onto.v000().quantities()
-    fcs = {"persistence": F.persistence(data, ics), "climatology": cl,
-           "damping_control": F.direct(damping_models(data, Q, tr_days), data, Q, ics)}
+    # one forecast set at a time (each is len(ics) x leads x 64 channels): made, scored, dropped
+    jobs = [("persistence", lambda: F.persistence(data, ics)), ("climatology", lambda: cl),
+            ("damping_control", lambda: F.direct(damping_models(data, Q, tr_days), data, Q, ics))]
+
+    def onto_job(o, lc):
+        # an ontology with the textbook layer has symbols of its own: they are evaluated through its records
+        Qo, mk = (o.quantities(), pso.context_factory(o)) if theory.is_theory(o) else (Q, None)
+        return lambda: F.direct(o if lc else v000_direct(o), data, Qo, ics, make_ctx=mk)
+
     for p in a.ontologies:
         o = Onto.load(p)
         name = os.path.relpath(p).replace("runs/", "").replace("/ontology/", ":").replace(".ttl", "")
         lc = all(t.lead_coef for t in o.terms())
-        fcs[name] = F.direct(o, data, Q, ics) if lc else F.direct(v000_direct(o), data, Q, ics)
+        jobs.append((name, onto_job(o, lc)))
         if a.rollout and lc:
-            fcs[name + "+rollout"] = F.rollout(F.model_of(o), data, Q, ics)
+            jobs.append((name + "+rollout", lambda o=o: F.rollout(F.model_of(o), data, Q, ics)))
     rows, var_rows = [], []
-    for name, fc in fcs.items():
+    for name, make in jobs:
+        fc = make()
         nr, ac, act = F.nrmse(fc, tr, data), F.acc(fc, tr, cl, data.grid), F.activity(fc, tr, cl, data.grid)
         r = F.rmse(fc, tr, data.grid)
+        del fc
         row = {"model": name, **{f"nrmse_d{L}": float(v) for L, v in zip(C.LEADS, nr)},
                **{f"acc_d{L}": float(v) for L, v in zip(C.LEADS, ac)},
                **{f"activity_d{L}": float(v) for L, v in zip(C.LEADS, act)}}

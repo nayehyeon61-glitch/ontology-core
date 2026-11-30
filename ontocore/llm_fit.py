@@ -126,6 +126,10 @@ class Independent:
                 continue
             A, b, d, s = normalized(self.ev.tr[eq][j], idx)
             k = len(idx)
+            A = A.copy()
+            for l in range(A.shape[0]):  # a term that vanishes at a level (hint at the lowest one) gets 0 there
+                z = np.diag(A[l]) == 0
+                A[l][z, z] = 1.0
             ct = np.stack([np.linalg.solve(A[l] + self.lam * np.trace(A[l]) / k * np.eye(k), b[l])
                            for l in range(A.shape[0])])
             out.append(ct * s[:, None] / d)

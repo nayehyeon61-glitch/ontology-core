@@ -12,7 +12,7 @@ from . import contract as C
 from .compile import Context, eq_channels
 
 
-def gram(data, Q, eq, feats, days, leads=C.LEADS, chunk=32):
+def gram(data, Q, eq, feats, days, leads=C.LEADS, chunk=32, make_ctx=None):
     """G (Lc, K+T, K+T) float64: weighted second moments of the K term values and the T lead targets (last)."""
     ch = eq_channels(eq)
     K, T, Lc = len(feats), len(leads), len(ch)
@@ -21,7 +21,7 @@ def gram(data, Q, eq, feats, days, leads=C.LEADS, chunk=32):
     n = 0
     for i in range(0, len(days), chunk):
         t = days[i:i + chunk]
-        ctx = Context(data.grid, Q, data.x[t], data.x[t - 1], data.clim(t))
+        ctx = (make_ctx or Context)(data.grid, Q, data.x[t], data.x[t - 1], data.clim(t))
         x0 = data.x[t][:, ch]
         M = np.empty((K + T,) + x0.shape, np.float64)
         for k, f in enumerate(feats):

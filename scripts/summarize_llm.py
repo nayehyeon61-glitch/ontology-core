@@ -65,6 +65,27 @@ def main():
     if rows:
         out.append("\n### 방정식 하나 빼고 맞춘 readout으로 그 방정식의 계수를 zero-shot 예측 (검증 기술)\n")
         out.append(md(rows, ["run", "버전", "u", "v", "T", "q", "Φ", "t2m", "sp", "tcwv", "msl", "평균"]))
+    # textbook layer: what the data did with the book's terms, and what the well-posedness gate refused
+    rows, hrows = [], []
+    for r in a.runs:
+        s = json.load(open(os.path.join(r, "summary.json")))
+        th = s.get("theory")
+        if not th:
+            continue
+        name = os.path.basename(r.rstrip("/"))
+        m = list(csv.DictReader(open(os.path.join(r, "metrics.csv"))))
+        refused = sum(int(x.get("refused_ill_posed") or 0) for x in m)
+        bt = th["book_terms"]
+        rows.append([name, bt.get("Accepted", 0), bt.get("Retracted", 0), bt.get("Rejected", 0),
+                     bt.get("Hypothesis", 0), refused, len(th["ill_posed"]), len(s.get("competency", {}))])
+        for h in th["hypotheses"]:
+            hrows.append([name, h["eq"], f"`{h['term']}`", h["status"], h["source"]])
+    if rows:
+        out.append("\n### 교재 항의 판정 (이론 층)\n")
+        out.append(md(rows, ["run", "교재 항: 채택", "철회", "거부", "미판정", "well-posed 게이트가 거부한 제안",
+                             "최종 버전의 위반", "답한 competency question"]))
+        out.append("\n### 교재 가설별 결과\n")
+        out.append(md(hrows, ["run", "방정식", "가설 항", "판정", "출처"]))
     if a.eval:
         sc = list(csv.DictReader(open(os.path.join(a.eval, "scores.csv"))))
         rows = [[x["model"]] + [f"{float(x[f'nrmse_d{L}']):.4f}" for L in (1, 3, 5, 10)] +

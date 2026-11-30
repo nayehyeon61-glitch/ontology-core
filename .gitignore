@@ -7,3 +7,9 @@ __pycache__/
 runs/cache_leads/
 runs/cache_emb/
 runs/llm*/*.log
+runs/cache_theory/
+runs/prep_theory.log
+runs/llm_eval*.log
+/data
+/runs/cache_emb
+/runs/cache_leads

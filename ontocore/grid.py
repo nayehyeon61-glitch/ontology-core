@@ -56,6 +56,41 @@ class Grid:
         dl2 = (np.roll(x, -1, -1) - 2 * x + np.roll(x, 1, -1)) / np.float32(self.dlam ** 2)
         return self.inv_a_cosphi ** 2 * dl2 + self.inv_a ** 2 * d2 - self.inv_a * self.tanphi_over_a * d1
 
+    def hint(self, x, R=C.R_DRY):
+        """Hydrostatic integral: the sum of R x d(ln p) from each level down to the lowest one (0 there).
+        With x = virtual temperature this is the geopotential above the lowest level (the thickness)."""
+        lnp = np.log(self.p)
+        if x.shape[-3] != len(self.p):
+            raise ValueError("hint needs a level field")
+        out = np.zeros_like(x)
+        for k in range(len(self.p) - 2, -1, -1):
+            out[..., k, :, :] = out[..., k + 1, :, :] + (x[..., k, :, :] + x[..., k + 1, :, :]) * \
+                np.float32(0.5 * R * (lnp[k + 1] - lnp[k]))
+        return out
+
+    def column(self, x, g0=C.G0):
+        """Mass-weighted column integral (1/g) int x dp over the pressure levels, trapezoid: (..., 1, H, W)."""
+        dp = np.diff(self.p)
+        w = np.zeros(len(self.p))
+        w[:-1] += 0.5 * dp
+        w[1:] += 0.5 * dp
+        return (x * (w / g0).astype(np.float32)[:, None, None]).sum(-3, keepdims=True)
+
+    def ilap(self, x):
+        """Inverse of lap (zero for the part lap cannot see, the global constant): Fourier in longitude and, for
+        each zonal wavenumber, the pseudo-inverse of the latitude differences that lap itself uses."""
+        if getattr(self, "_ilap", None) is None:
+            lam = np.arange(self.W) * self.dlam
+            inv = []
+            for m in range(self.W // 2 + 1):
+                e = np.zeros((self.H, self.H, self.W))
+                e[np.arange(self.H), np.arange(self.H)] = np.cos(m * lam)
+                Lm = (self.lap(e) * np.cos(m * lam)).sum(-1).T * ((1 if m in (0, self.W // 2) else 2) / self.W)
+                inv.append(np.linalg.pinv(Lm, rcond=1e-6))
+            self._ilap = np.stack(inv)
+        X = np.fft.rfft(np.asarray(x, np.float64), axis=-1)
+        return np.fft.irfft(np.einsum("mij,...jm->...im", self._ilap, X), n=self.W, axis=-1).astype(np.float32)
+
     def divergence(self, u, v):
         return self.inv_a_cosphi * self.ddlam(u) + self.inv_a * self.ddphi(v) - self.tanphi_over_a * v
 

@@ -25,7 +25,7 @@ def lead_gram(G, j, nL=len(C.LEADS)):
     return G[:, idx][:, :, idx]
 
 
-def evidence_leads(data, Q, eq, feats, cache, train_days, dev_days, log=print):
+def evidence_leads(data, Q, eq, feats, cache, train_days, dev_days, log=print, make_ctx=None, chunk=32):
     os.makedirs(cache, exist_ok=True)
     f = os.path.join(cache, f"gram_leads_{eq}.npz")
     sigs = [signature(x) for x in feats]
@@ -34,8 +34,8 @@ def evidence_leads(data, Q, eq, feats, cache, train_days, dev_days, log=print):
         if list(z["sigs"]) == sigs:
             return z["Gtr"], z["Gdev"]
     t = time.time()
-    Gtr = learn.gram(data, Q, eq, feats, train_days)
-    Gdev = learn.gram(data, Q, eq, feats, dev_days)
+    Gtr = learn.gram(data, Q, eq, feats, train_days, chunk=chunk, make_ctx=make_ctx)
+    Gdev = learn.gram(data, Q, eq, feats, dev_days, chunk=chunk, make_ctx=make_ctx)
     np.savez(f, sigs=np.array(sigs), Gtr=Gtr, Gdev=Gdev,
              info=json.dumps({"seconds": round(time.time() - t, 1), "train_days": len(train_days),
                               "dev_days": len(dev_days), "leads": C.LEADS}))

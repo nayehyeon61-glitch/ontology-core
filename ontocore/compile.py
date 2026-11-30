@@ -9,6 +9,7 @@ from . import contract as C
 from .onto import CHANNEL_OF
 
 NU_REF = 1.0e6
+GRID_OPS = ("ddlam", "ddphi", "ddp", "lap", "hint")  # operators the grid implements
 
 
 class Context:
@@ -63,8 +64,8 @@ class Context:
             g = self.g
             if op == "id":
                 out = self.quantity(q)
-            elif op in ("ddlam", "ddphi", "ddp", "lap"):
-                out = getattr(g, op)(self.quantity(q))
+            elif op in GRID_OPS:
+                out = self.grid_op(op, self.quantity(q))
             elif op == "anom":
                 if self.clim is None:
                     raise ValueError("anom needs the climatology")
@@ -77,6 +78,9 @@ class Context:
             self._c[key] = out
         out = self._c[key]
         return out if p == 1 else out ** p
+
+    def grid_op(self, op, x):
+        return getattr(self.g, op)(x)
 
     def term(self, factors):
         out = None
@@ -94,9 +98,10 @@ def eq_channels(eq):
     return list(range(C.NCH)[C.lev(ch)]) if ch in C.UPPER else [C.IDX[ch]]
 
 
-def tendency(terms_by_eq, grid, quantities, x, x_prev=None, clim=None):
-    """dx/dt (B, NCH, H, W) in SI per second from the accepted terms of every equation."""
-    ctx = Context(grid, quantities, x, x_prev, clim)
+def tendency(terms_by_eq, grid, quantities, x, x_prev=None, clim=None, make_ctx=None):
+    """dx/dt (B, NCH, H, W) in SI per second from the accepted terms of every equation.
+    make_ctx(grid, quantities, x, x_prev, clim) builds the context (default: the built-in bindings)."""
+    ctx = (make_ctx or Context)(grid, quantities, x, x_prev, clim)
     out = np.zeros_like(x)
     for eq, terms in terms_by_eq.items():
         ch = eq_channels(eq)

@@ -140,7 +140,7 @@ class Onto:
     def __init__(self, graph: Optional[Graph] = None):
         self.g = graph if graph is not None else Graph()
         self.g.bind("tc", TC)
-        self._q = None
+        self._q = self._o = None
 
     # ------------------------------------------------------------------ construction
     @classmethod
@@ -208,7 +208,7 @@ class Onto:
         if slice_of:
             g.add((n, TC.sliceOf, TC[f"q_{slice_of}"]))
             g.add((n, TC.atLevelHPa, Literal(level, datatype=XSD.integer)))
-        self._q = None
+        self._q = self._o = None
 
     # ------------------------------------------------------------------ io
     @classmethod
@@ -245,11 +245,13 @@ class Onto:
         return self._q
 
     def operators(self):
-        out = {}
-        for n in self.g.subjects(RDF.type, TC.Operator):
-            out[str(self.g.value(n, TC.name))] = (tuple(int(self.g.value(n, TC[k])) for k in DIMS),
-                                                  int(self.g.value(n, TC.parity)))
-        return out
+        if self._o is None:
+            out = {}
+            for n in self.g.subjects(RDF.type, TC.Operator):
+                out[str(self.g.value(n, TC.name))] = (tuple(int(self.g.value(n, TC[k])) for k in DIMS),
+                                                      int(self.g.value(n, TC.parity)))
+            self._o = out
+        return self._o
 
     def _read_term(self, n) -> Term:
         g = self.g

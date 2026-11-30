@@ -32,15 +32,21 @@ class Data:
                 cols += [np.cos(2 * np.pi * k * tt), np.sin(2 * np.pi * k * tt)]
             return np.stack(cols, 1)
         Bm = basis(t)
-        X = self.x[self.train].reshape(len(t), -1).astype(np.float64)
-        coef = np.linalg.lstsq(Bm, X, rcond=None)[0]
-        self._clim = (basis(np.arange(366) / 365.25) @ coef).astype(np.float32).reshape(366, *self.x.shape[1:])
-        w = self.grid.w[None, None]
-        xt = self.x[self.train]
-        m = (xt * w).mean((0, 2, 3), keepdims=True)
-        self.std = np.sqrt((((xt - m) ** 2) * w).mean((0, 2, 3))).astype(np.float64)  # (NCH,)
-        d = np.diff(self.x, axis=0)[self.train[1:] & self.train[:-1]]
-        self.inc_std = np.sqrt(((d ** 2) * w).mean((0, 2, 3))).astype(np.float64)
+        full = basis(np.arange(366) / 365.25)
+        nch = self.x.shape[1]
+        self._clim = np.empty((366,) + self.x.shape[1:], np.float32)
+        self.std, self.inc_std = np.empty(nch), np.empty(nch)
+        w = self.grid.w[None]
+        pair = self.train[1:] & self.train[:-1]
+        for c in range(nch):  # one channel at a time: the same numbers as a single solve, a fraction of the memory
+            xc = self.x[:, c]
+            xt = xc[self.train]
+            coef = np.linalg.lstsq(Bm, xt.reshape(len(t), -1).astype(np.float64), rcond=None)[0]
+            self._clim[:, c] = (full @ coef).astype(np.float32).reshape(366, *xc.shape[1:])
+            m = (xt * w).mean()
+            self.std[c] = np.sqrt((((xt - m) ** 2) * w).mean())
+            d = np.diff(xc, axis=0)[pair]
+            self.inc_std[c] = np.sqrt(((d ** 2) * w).mean())
 
     def clim(self, idx):
         return self._clim[self.doy[np.asarray(idx)]]

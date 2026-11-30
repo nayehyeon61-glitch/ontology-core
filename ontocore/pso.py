@@ -334,6 +334,8 @@ def extend(o: Onto, nlat=32, nlon=64) -> Onto:
     for name, q in Q.items():
         n = TC[f"q_{name}"]
         base = q.slice_of or name
+        if base not in QUANTITIES:  # a symbol of another layer (ontocore.theory) keeps its own records
+            continue
         if base in VARIABLES:
             g.add((n, PSO.isAbout, TC[f"prop_{base}"]))
             if q.slice_of:
@@ -371,8 +373,15 @@ def is_extended(o: Onto) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------ derived knowledge
+MECHANISM_HOOKS = []  # f(o, eq, factors) -> name or None; rules of other layers, asked first
+
+
 def mechanism_of(o: Onto, eq, factors) -> str:
     """The mechanism a term represents, from its factors (no data): the first rule that applies."""
+    for hook in MECHANISM_HOOKS:
+        m = hook(o, eq, factors)
+        if m:
+            return m
     Q = o.quantities()
     base = lambda q: Q[q].slice_of or q  # noqa: E731
     fac = [(op, base(q)) for op, q, _ in canon(factors)]
@@ -416,7 +425,7 @@ def sync(o: Onto):
         n = TC[t.tid]
         g.remove((n, TC.represents, None))
         g.add((n, TC.represents, TC["mech_" + mechanism_of(o, t.eq, t.factors)]))
-    rels = [TC[r] for law, r in REL_OF_LAW.items() if law != "empirical"]
+    rels = [r for r in g.subjects(RDFS.subPropertyOf, PSO.physicallyRelatedTo) if r != TC.relatedByEvidence]
     known = set()
     for r in rels:
         for a, b in g.subject_objects(r):
@@ -427,9 +436,9 @@ def sync(o: Onto):
         a = TC[f"prop_{t.eq}"]
         for _, q, _ in t.factors:
             b0 = Q[q].slice_of or q
-            if b0 not in VARIABLES or b0 == t.eq:
-                continue
             b = TC[f"prop_{b0}"]
+            if b0 == t.eq or (b, RDF.type, PSO.PhysicalProperty) not in g:
+                continue
             if frozenset((a, b)) not in known:
                 learned.add((t.eq, b0))
     for a, b in sorted(learned):
@@ -459,12 +468,17 @@ class PsoContext(Context):
 
     def __init__(self, o: Onto, grid, x, x_prev=None, clim=None):
         super().__init__(grid, o.quantities(), x, x_prev, clim)
-        self.bind, self.val = bindings(o), values(o)
+        self.o, self.bind, self.val = o, bindings(o), values(o)
 
     def channel(self, arr, ch):
         if ch in C.UPPER:
             return arr[:, C.lev(ch)]
         return arr[:, C.IDX[ch]:C.IDX[ch] + 1]
+
+    def grid_op(self, op, x):
+        """Operators that need a constant take it from the entity the ontology names (tc:inputs)."""
+        inputs = str(self.o.g.value(TC[f"op_{op}"], TC.inputs) or "").split()
+        return getattr(self.g, op)(x, *[self.val[i] for i in inputs])
 
     def _arg(self, token):
         if token.startswith("channel:"):
@@ -484,6 +498,11 @@ class PsoContext(Context):
             out = ROUTINES[routine](self, *[self._arg(i) for i in inputs])
         self._c[name] = out
         return out
+
+
+def context_factory(o: Onto):
+    """make_ctx for compile.tendency / learn.gram / forecast.direct: contexts that evaluate through the ontology."""
+    return lambda grid, Q, x, x_prev=None, clim=None: PsoContext(o, grid, x, x_prev, clim)
 
 
 def tendency(o: Onto, terms_by_eq, grid, x, x_prev=None, clim=None):
@@ -546,7 +565,7 @@ def check(o: Onto, shacl=True):
         m = list(g.objects(TC[t.tid], TC.represents))
         if len(m) != 1 or (m[0], RDF.type, TC.Mechanism) not in g:
             problems.append(f"term {t.eq} {t.sig} represents no single mechanism")
-    for name in OPERATORS:
+    for name in o.operators():
         if (TC[f"op_{name}"], TC.implementedBy, None) not in g:
             problems.append(f"operator {name} has no implementation")
     # every surface of the domain should carry a boundary condition (paper, section 3.1); open ones are notes
@@ -605,6 +624,14 @@ def _n(x):
     return {str(OWL.Class): "owl:Class", str(OWL.ObjectProperty): "owl:ObjectProperty"}.get(s, f"<{s}>")
 
 
+# What another layer (ontocore.theory) adds to the text; every entry is written only if the graph holds it.
+EXTRA = {"classes": [], "relations": [], "laws": {}, "props": [], "sections": []}
+
+
+def _obj(x):
+    return _n(x) if not isinstance(x, Literal) else '"' + str(x).replace('"', "'") + '"'
+
+
 HEAD = f"""@prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix bfo: <{BFO}> .
@@ -623,22 +650,27 @@ def llm_text(o: Onto, with_terms=True, with_physics=True):
         return f'rdfs:label "{g.value(n, RDFS.label)}"'
 
     def objs(n, p):
-        return " , ".join(sorted(_n(x) for x in g.objects(n, p)))
+        return " , ".join(sorted(_obj(x) for x in g.objects(n, p)))
+
+    def more(n):
+        return "".join(f" ; {_n(p)} {objs(n, p)}" for p in EXTRA["props"] if (n, p, None) in g)
+
+    laws = {**REL_OF_LAW, **{k: r for k, r in EXTRA["laws"].items() if (TC[f"law_{k}"], RDF.type, TC.PhysicalLaw) in g}}
 
     if with_physics:
         L.append("# PSO-Physics: classes and relations")
         sub = [(TC[c], TC.Quantity, None) for c in ("PrognosticVariable", "DiagnosticVariable", "CoordinateField",
                                                     "Constant")]
-        for c, parent, _ in CLASSES + sub:
+        for c, parent, _ in CLASSES + sub + [x for x in EXTRA["classes"] if (x[0], RDF.type, OWL.Class) in g]:
             L.append(f"{_n(c)} a owl:Class" + (f" ; rdfs:subClassOf {_n(parent)}" if parent is not None else "") + " .")
-        for p, dom, ran, sup in RELATIONS:
+        for p, dom, ran, sup in RELATIONS + [x for x in EXTRA["relations"] if (x[0], RDF.type, OWL.ObjectProperty) in g]:
             L.append(f"{_n(p)} a owl:ObjectProperty" + (f" ; rdfs:subPropertyOf {_n(sup)}" if sup is not None else "")
                      + (f" ; rdfs:domain {_n(dom)}" if dom is not None else "")
                      + (f" ; rdfs:range {_n(ran)}" if ran is not None else "") + " .")
-        for law in LAWS:
+        for law in laws:
             n = TC[f"law_{law}"]
-            L.append(f"{_n(n)} a tc:PhysicalLaw ; {lab(n)} .")
-            L.append(f"tc:{REL_OF_LAW[law]} rdfs:subPropertyOf pso:physicallyRelatedTo ; tc:underLaw {_n(n)} .")
+            L.append(f"{_n(n)} a tc:PhysicalLaw ; {lab(n)}{more(n)} .")
+            L.append(f"tc:{laws[law]} rdfs:subPropertyOf pso:physicallyRelatedTo ; tc:underLaw {_n(n)} .")
         L.append("\n# PSO-Physics: the phenomenon")
         n = TC.proc_atmospheric_flow
         L.append(f"{_n(n)} a bfo:Process ; {lab(n)} ; bfo:occupiesTemporalRegion {objs(n, BFO.occupiesTemporalRegion)}"
@@ -651,16 +683,18 @@ def llm_text(o: Onto, with_terms=True, with_physics=True):
                 for p in (BFO.continuantPartOf, PSO.madeOf, BFO.sDependsOn, BFO.processProfileOf, TC.followsLaw):
                     if (n, p, None) in g:
                         s += f" ; {_n(p)} {objs(n, p)}"
-                L.append(s + " .")
-        for law, r in REL_OF_LAW.items():
+                L.append(s + more(n) + " .")
+        for law, r in laws.items():
             for n in sorted(set(g.subjects(TC[r], None))):
                 L.append(f"{_n(n)} tc:{r} {objs(n, TC[r])} .")
     L.append("\n# PSO-Sim: information about the phenomenon that the solver uses")
-    for name in ("domain_atmosphere", "mesh_latlon", "timestep_day", "ic_reanalysis", "bc_top"):
+    sim = ["domain_atmosphere", "mesh_latlon", "timestep_day", "ic_reanalysis", "bc_top"]
+    sim += sorted(str(n).split("#")[1] for n in g.subjects(RDF.type, PSO.BoundaryCondition) if n != TC.bc_top)
+    for name in sim:
         n = TC[name]
         cls = [c for c in g.objects(n, RDF.type)][0]
         L.append(f"{_n(n)} a {_n(cls)} ; {lab(n)}" + (f" ; pso:isAbout {objs(n, PSO.isAbout)}" if with_physics else "")
-                 + " .")
+                 + (more(n) if with_physics else "") + " .")
     for name, q in sorted(Q.items()):
         n = TC[f"q_{name}"]
         s = f"{_n(n)} a tc:{q.cls} ; {lab(n)}"
@@ -668,10 +702,13 @@ def llm_text(o: Onto, with_terms=True, with_physics=True):
             s += f" ; pso:isAbout {objs(n, PSO.isAbout)}"
             if (n, TC.derivedFrom, None) in g:
                 s += f" ; tc:derivedFrom {objs(n, TC.derivedFrom)}"
+            s += more(n)
         L.append(s + " .")
-    for name in OPERATORS:
+    for name in list(OPERATORS) + sorted(set(o.operators()) - set(OPERATORS)):
         n = TC[f"op_{name}"]
-        L.append(f"{_n(n)} a tc:Operator ; {lab(n)} .")
+        L.append(f"{_n(n)} a tc:Operator ; {lab(n)}{more(n) if with_physics else ''} .")
+    for section in EXTRA["sections"]:
+        L += section(o) if with_physics else []
     L.append("\n# governing equations: tendency = sum of terms, a term = product of factors")
     for eq in EQUATION_VARS:
         n = TC[f"eq_{eq}"]

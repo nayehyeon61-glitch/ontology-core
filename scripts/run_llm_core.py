@@ -28,7 +28,7 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from ontocore import contract as C, gate, propose, pso  # noqa: E402
+from ontocore import competency, contract as C, gate, propose, pso, theory  # noqa: E402
 from ontocore import llm_core as L  # noqa: E402
 from ontocore.llm_fit import NL, Evidence, Independent, Shared, dev_skill, score  # noqa: E402
 from ontocore.onto import EQUATION_VARS, Onto, Term, signature  # noqa: E402
@@ -40,6 +40,8 @@ HF_ID = {"onto-llama": "gplsi/Llama-3.2-1B-OntlogyLearning-DBpediaArchivo-Struct
 
 
 def features(o, eq):
+    if theory.is_theory(o):
+        return theory.features(o, eq)
     pool, _ = propose.pool(o, eq)
     return [t.factors for t in o.terms(eq)] + pool
 
@@ -54,8 +56,8 @@ def load_evidence(feats, cache):
 
 
 class Embedder:
-    def __init__(self, kind, cache, seed=0, model_dir=None):
-        self.kind, self.cache, self.seed = kind, cache, seed
+    def __init__(self, kind, cache, seed=0, model_dir=None, pack=1536):
+        self.kind, self.cache, self.seed, self.pack = kind, cache, seed, pack
         self.enc = None
         self.path = (model_dir or {}).get(kind, MODELS.get(kind))
         os.makedirs(cache, exist_ok=True)
@@ -73,7 +75,7 @@ class Embedder:
             return z["H"], z["LL"], json.loads(str(z["info"]))
         if self.enc is None:
             self.enc = L.Encoder(self.path, threads=os.cpu_count())
-        H, LL, info = self.enc.encode(prefix, frags, log=log)
+        H, LL, info = self.enc.encode(prefix, frags, pack_tokens=self.pack, log=log)
         info["weights_sha"] = self.enc.weights_sha
         np.savez(f, H=H.astype(np.float32), LL=LL, info=json.dumps(info))
         return H, LL, info
@@ -83,10 +85,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--embed", required=True, choices=["onto-llama", "llama", "random", "onehot"])
     ap.add_argument("--gen", default="ll", choices=["ll", "zs", "mix", "random", "rules"])
-    ap.add_argument("--onto", default="pso", choices=["pso", "flat"],
-                    help="pso: physics and simulation layers after Cheong & Butscher (2019); flat: terms only")
+    ap.add_argument("--onto", default="pso", choices=["pso", "flat", "theory"],
+                    help="pso: physics and simulation layers after Cheong & Butscher (2019); flat: terms only; "
+                         "theory: pso plus the textbook layer (ontocore.theory)")
+    ap.add_argument("--pack", type=int, default=None, help="tokens per packed row of fragments (memory)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--cache", default="runs/cache_leads")
+    ap.add_argument("--cache", default=None, help="evidence; default runs/cache_theory for --onto theory")
     ap.add_argument("--emb-cache", default="runs/cache_emb")
     ap.add_argument("--rounds", type=int, default=4)
     ap.add_argument("--k", type=int, default=12)
@@ -97,6 +101,10 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-bench", action="store_true", help="skip the per-round comparison of the generators")
     a = ap.parse_args()
+    a.cache = a.cache or ("runs/cache_theory" if a.onto == "theory" else "runs/cache_leads")
+    a.pack = a.pack or (1024 if a.onto == "theory" else 1536)
+    th = a.onto == "theory"
+    rich = a.onto != "flat"
     os.makedirs(os.path.join(a.out, "ontology"), exist_ok=True)
     t_start = time.time()
 
@@ -104,16 +112,22 @@ def main():
         print(f"[{time.time() - t_start:7.0f}s] {s}", flush=True)
 
     o = Onto.v000()
-    if a.onto == "pso":
+    if rich:
         pso.extend(o)
+    if th:
+        theory.extend(o)
     feats = {eq: features(o, eq) for eq in EQUATION_VARS}
     ev = load_evidence(feats, a.cache)
     frags, owner = [], []
     for eq in EQUATION_VARS:
         for k, f in enumerate(feats[eq]):
-            frags.append(pso.term_text(o, eq, f) if a.onto == "pso" else L.term_text(eq, f))
+            frags.append(pso.term_text(o, eq, f) if rich else L.term_text(eq, f))
             owner.append((eq, k))
-    emb = Embedder(a.embed, a.emb_cache, a.seed)
+    emb = Embedder(a.embed, a.emb_cache, a.seed, pack=a.pack)
+    # terms the book states and the data have not judged yet (status Hypothesis); each is proposed once
+    hyp = {eq: [k for k, f in enumerate(feats[eq]) if signature(f) in
+                {signature(h) for h in (theory.hypotheses(o, eq) if th else [])}] for eq in EQUATION_VARS}
+    origin = {(eq, k): "textbook" for eq in EQUATION_VARS for k in hyp[eq]}
     tag = f"llm:{a.embed}" if a.embed in MODELS else a.embed
     S = {eq: list(range(len(o.terms(eq)))) for eq in EQUATION_VARS}
     kinds = {(eq, k): t.kind for eq in EQUATION_VARS for k, t in enumerate(o.terms(eq))}
@@ -130,7 +144,7 @@ def main():
     def encode():
         if a.embed == "onehot":
             return None, None
-        if a.onto == "pso":
+        if rich:
             prefix = pso.llm_text(o, with_terms=not a.no_terms_prefix)
         else:
             prefix = L.ontology_text(o, with_terms=not a.no_terms_prefix)
@@ -153,10 +167,12 @@ def main():
             for i, k in enumerate(S[eq]):
                 c = [coefs[eq][j][:, i] for j in range(NL)]
                 o.add_term(Term(eq, feats[eq][k], list(c[0]), "Accepted", kinds.get((eq, k), "learned"),
-                                "primitive_equations" if (eq, k) in kinds else tag, round_of.get((eq, k), 0),
+                                "primitive_equations" if (eq, k) in kinds else origin.get((eq, k), tag),
+                                round_of.get((eq, k), 0),
                                 gain_of.get((eq, k)), {str(Ld): list(cc) for Ld, cc in zip(C.LEADS, c)}))
-        learned = pso.sync(o) if a.onto == "pso" else []
-        prob = gate.check_graph(o) + (pso.check(o)[0] if a.onto == "pso" else [])
+        learned = pso.sync(o) if rich else []
+        prob = gate.check_graph(o) + (pso.check(o)[0] if rich else []) + (theory.check(o)[0] if th else [])
+        prob += competency.check(o)[0] if th else []  # every version must still answer the competency questions
         assert not prob, prob
         return learned
 
@@ -164,6 +180,8 @@ def main():
         ver = f"v{rnd:03d}"
         learned = write(coefs)
         extra = {**extra, "relations_learned": len(learned)}
+        if th:
+            extra["ill_posed"] = len(theory.violations(o))
         o.save(os.path.join(a.out, "ontology", f"{ver}.ttl"), ver)
         row = {"round": rnd, "version": ver, "embed": a.embed, "gen": a.gen, "terms": len(o.terms()),
                **{k: v for k, v in extra.items() if k != "round_of"},
@@ -175,7 +193,7 @@ def main():
         rows.append(row)
         log(json.dumps(row))
         with open(os.path.join(a.out, "metrics.csv"), "w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w = csv.DictWriter(fh, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))
             w.writeheader()
             w.writerows(rows)
 
@@ -186,6 +204,9 @@ def main():
             fr = propose.rank_rules(o, eq, [feats[eq][k] for k in cands], seed=a.seed)
             pos = {signature(feats[eq][k]): k for k in cands}
             out["rules"] = [pos[signature(f)] for f in fr]
+        if th and only in (None, "textbook"):  # what the book states first, then the hand rules
+            hs = [k for k in hyp[eq] if k in cands]
+            out["textbook"] = hs + [k for k in out.get("rules", cands) if k not in hs]
         if only in (None, "random"):
             out["random"] = list(cands)
             random.Random(f"{a.seed}-{rnd}-{eq}").shuffle(out["random"])
@@ -230,6 +251,27 @@ def main():
                                               "best_found": round(float(np.mean(g["regret"])), 3)}
                                          for n, g in agg.items()}))
 
+    def enforce(rnd, coefs):
+        """Well-posedness at commit (theory layer): an accepted term whose refitted coefficients break a condition
+        (a diffusivity turned negative, a relaxation that amplifies) is retracted, and the rest is fitted again."""
+        n = 0
+        while th:
+            bad = [(eq, k, r) for eq in EQUATION_VARS for i, k in enumerate(S[eq]) for r in [
+                theory.coefficient_problem(o, eq, feats[eq][k], {Ld: coefs[eq][j][:, i]
+                                                                 for j, Ld in enumerate(C.LEADS)})] if r]
+            if not bad:
+                break
+            eq, k, r = bad[0]
+            S[eq].remove(k)
+            tried[eq].add(k)
+            n += 1
+            o.add_term(Term(eq, feats[eq][k], [0.0] * len(L.slot_of(eq)), "Retracted", kinds.get((eq, k), ""),
+                            "primitive_equations" if (eq, k) in kinds else origin.get((eq, k), tag), rnd))
+            val_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[eq][k]),
+                                      "stage": "wellposed", "result": "retracted", "reason": r}) + "\n")
+            coefs = pred.fit(S)
+        return coefs, n
+
     round_of, gain_of = {}, {}
     # v000: the primitive equations as written (coefficient +-1 for every lead)
     v0 = {eq: [np.array([t.coef for t in o.terms(eq)]).T.reshape(-1, len(S[eq])) if S[eq] else
@@ -263,8 +305,9 @@ def main():
                                   "result": "retracted", "gain": s2 - best}) + "\n")
         coefs = pred.fit(S)
         best = score(dev_skill(ev, S, coefs))
+    coefs, n_wp = enforce(1, coefs)
     sk = dev_skill(ev, S, coefs)
-    commit(1, coefs, sk, {"proposed": 0, "accepted": 0, "retracted": n_ret, "round_of": round_of,
+    commit(1, coefs, sk, {"proposed": 0, "accepted": 0, "retracted": n_ret + n_wp, "round_of": round_of,
                           "dev_score_reencoded": round(best, 4)})
     loeo = {"v001": leave_one_equation_out(pred, ev, S) if Z is not None else None}
 
@@ -274,7 +317,7 @@ def main():
         coefs = pred.fit(S)
         best = score(dev_skill(ev, S, coefs))
         best_reenc = best
-        n_prop = n_acc = 0
+        n_prop = n_acc = n_ill = 0
         if not a.no_bench:
             benchmark(rnd, pred, LLs)
         for eq in EQUATION_VARS:
@@ -283,24 +326,40 @@ def main():
                 continue
             ranked = rankings(rnd, eq, cands, pred, LLs, only=a.gen)[a.gen]
             props = ranked[:a.k]
+            props += [k for k in hyp[eq] if k in cands and k not in props]  # the book's hypotheses, once
             n_prop += len(props)
             for r, k in enumerate(props):
                 tried[eq].add(k)
                 cand_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[eq][k]), "rank": r,
                                            "mechanism": pso.mechanism_of(o, eq, feats[eq][k]),
-                                           "generator": f"{tag}/{a.gen}",
+                                           "generator": "textbook" if r >= a.k else f"{tag}/{a.gen}",
                                            "loglik": None if LLs is None else float(LLs[eq][k])}) + "\n")
             ok = [k for k in props if gate.check_hard(o, eq, feats[eq][k]) is None]
             for k in set(props) - set(ok):
                 val_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[eq][k]),
                                           "stage": "hard", "result": "rejected"}) + "\n")
-            left, gains = list(ok), {}
+            if th:  # well-posedness that needs no data (ontocore.theory)
+                bad = {k: theory.structure_problem(o, eq, feats[eq][k]) for k in ok}
+                for k in [k for k in ok if bad[k]]:
+                    ok.remove(k)
+                    val_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[eq][k]),
+                                              "stage": "wellposed", "result": "rejected", "reason": bad[k]}) + "\n")
+            left, gains, ill = list(ok), {}, {}
             while left:
                 trials = []
-                for k in left:
+                for k in list(left):
                     idx = S[eq] + [k]
                     c2 = pred.refit_with(S, eq, idx)
+                    if th:  # the coefficients the term would get must keep the problem well posed
+                        r = theory.coefficient_problem(o, eq, feats[eq][k], {Ld: c2[eq][j][:, -1]
+                                                                             for j, Ld in enumerate(C.LEADS)})
+                        if r:
+                            ill[k] = r
+                            left.remove(k)
+                            continue
                     trials.append((score(dev_skill(ev, {**S, eq: idx}, c2)) - best, k))
+                if not trials:
+                    break
                 g, k = max(trials)
                 for gg, kk in trials:
                     gains.setdefault(kk, gg)
@@ -317,21 +376,27 @@ def main():
             for k in ok:
                 acc = k in S[eq]
                 val_log.write(json.dumps({"round": rnd, "eq": eq, "term": signature(feats[eq][k]),
-                                          "stage": "evidence", "result": "accepted" if acc else "rejected",
-                                          "gain": gains.get(k)}) + "\n")
+                                          "stage": "wellposed" if k in ill else "evidence",
+                                          "result": "accepted" if acc else "rejected", "gain": gains.get(k),
+                                          **({"reason": ill[k]} if k in ill else {}),
+                                          **({"origin": "textbook"} if (eq, k) in origin else {})}) + "\n")
                 if not acc:
-                    o.add_term(Term(eq, feats[eq][k], [0.0] * len(L.slot_of(eq)), "Rejected", "", tag, rnd,
-                                    gains.get(k)))
+                    o.add_term(Term(eq, feats[eq][k], [0.0] * len(L.slot_of(eq)), "Rejected", "",
+                                    origin.get((eq, k), tag), rnd, gains.get(k)))
+            n_ill += len(ill)
         coefs = pred.fit(S)
+        coefs, n_wp = enforce(rnd, coefs)
         sk = dev_skill(ev, S, coefs)
-        commit(rnd, coefs, sk, {"proposed": n_prop, "accepted": n_acc, "retracted": 0, "round_of": round_of,
-                                "dev_score_reencoded": round(best_reenc, 4)})
+        commit(rnd, coefs, sk, {"proposed": n_prop, "accepted": n_acc, "retracted": n_wp, "round_of": round_of,
+                                "dev_score_reencoded": round(best_reenc, 4),
+                                **({"refused_ill_posed": n_ill} if th else {})})
         cand_log.flush(), val_log.flush()
 
     # final: the LLM reads the final ontology once more; the readout of that reading is the model we test
     Z, _ = encode()
     pred = predictor(Z)
     coefs = pred.fit(S)
+    coefs, _ = enforce(a.rounds + 2, coefs)
     sk = dev_skill(ev, S, coefs)
     if Z is not None:
         loeo["final"] = leave_one_equation_out(pred, ev, S)
@@ -346,6 +411,12 @@ def main():
     json.dump({"final_dev_score": score(sk), "final_dev_skill": {eq: v.tolist() for eq, v in sk.items()},
                "terms": {eq: len(S[eq]) for eq in EQUATION_VARS}, "relations_learned": learned,
                "mechanisms": mech_count(o),
+               **({"competency": competency.check(o)[1]} if rich else {}),
+               **({"theory": {**theory.summary(o), "ill_posed": theory.violations(o), "notes": theory.check(o)[1],
+                              "hypotheses": [{"eq": t.eq, "term": t.sig, "status": t.status,
+                                              "source": theory.term_source(o, t.eq, t.factors)}
+                                             for t in o.terms(status=None) if t.proposed_by == "textbook"]}}
+                  if th else {}),
                "leave_one_equation_out": loeo, "encodings": enc_info, "seconds": round(time.time() - t_start)},
               open(os.path.join(a.out, "summary.json"), "w"), indent=1)
     log(f"done: final dev score {score(sk):.4f}, loeo {json.dumps(loeo)}")
