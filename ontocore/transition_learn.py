@@ -34,6 +34,11 @@ own; all start at "no effect", so a model with a new process starts as the model
     regions     the return time depends on the latitude belt: r_l exp(sum_k c_lk m_k(latitude))
     moisture    an anomaly of the column water vapour of the initial day forces the flow while it fades
     surface     the same for the anomaly of the 2 m temperature
+    memory      the error of the transition over the day before the start keeps acting while it fades
+    cooling     as thermal, but written so that the anomaly of the thickness can never grow by itself: its return
+                rate is a positive multiple g_l of the return rate of the level, - r_l (g_l - 1)(G psi - clim.)_l
+    waves       the waves of a band of zonal wavenumbers move along the latitude circle at an angular speed of
+                their own: - c_lb d/d(longitude) of the part of q - q_clim. in the band b
 
 The climatology is a solution of this equation by construction, so the transition moves anomalies and the mean
 state stays where the data have it. One day is n_sub Runge-Kutta steps; L days are L such days, one after another,
@@ -44,13 +49,16 @@ import torch
 from torch.utils.checkpoint import checkpoint
 
 from . import contract as C
-from .processes import ACTS_ON, BELT_EDGES, LAYER_EDGES, PROCESSES, REGIONS, SOURCES
+from .processes import ACTS_ON, BELT_EDGES, LAYER_EDGES, PROCESSES, REGIONS, SOURCES, WAVE_BANDS
 from .transition import Sphere
 
 
 F0 = 2 * C.OMEGA * np.sin(np.deg2rad(45.0))  # Coriolis parameter of the quasi-geostrophic coupling
 H_SCALE = 8.0e3  # m: depth over which a mountain of height h squeezes the column (f h / H)
 FORCE_UNIT = 1.0e-5 / C.DAY  # a forcing of 1 changes q by 1e-5 1/s in a day, per standard deviation of its source
+COOL_MAX = 2.0  # the factor on the return of the thickness stays below exp(2) = 7.4
+WAVE_UNIT = 10.0  # degrees of longitude per day: the angular speed of a band of waves for a number of 1
+WAVE_MAX = 6.0  # the speed stays within 60 degrees per day (the explicit step is stable far beyond)
 NU_MAX = 1.6  # the factor on the scale-selective damping stays below exp(1.6) = 5 (the explicit step is stable to 7)
 
 
@@ -181,6 +189,14 @@ class Core(torch.nn.Module):
         for name in self.sources:
             setattr(self, "amp_" + name, zeros(self.L))  # in FORCE_UNIT per standard deviation of the source
             setattr(self, "raw_tau_" + name, torch.nn.Parameter(torch.tensor(self._inv_softplus(5.0))))  # days
+        if "cooling" in self.processes:
+            assert self.couple > 0, "the process cooling acts on the thickness between coupled levels"
+            self.log_cool = zeros(self.L)  # log of the factor on the return rate of the level
+        if "waves" in self.processes:
+            k = np.arange(g.W // 2 + 1)
+            band = np.stack([(k >= lo) & (k <= hi) for _, lo, hi in WAVE_BANDS]).astype(float)  # (bands, wavenumbers)
+            self.register_buffer("wave_k", _t(band * k * np.deg2rad(WAVE_UNIT) / C.DAY))  # 1/s for a number of 1
+            self.wave_speed = torch.nn.Parameter(torch.zeros(self.L, len(WAVE_BANDS)))  # in WAVE_UNIT, eastward
         self.has_memory = "memory" in self.processes
         if self.has_memory:  # the part of the error of the day before the start that keeps acting, and for how long
             self.amp_memory = zeros(self.L)  # 1: the whole error of that day is added again during the first day
@@ -374,6 +390,11 @@ class Core(torch.nn.Module):
             - nu * self.lap(self.lap(zeta - zc)) + dqc
         if "thermal" in P:
             t = t - (self.thermal / C.DAY)[None, :, None, None] * (st - stc)
+        if "cooling" in P:  # the thickness returns at the rate of the level times a positive factor
+            t = t - damp * torch.expm1(self.log_cool.clamp(max=COOL_MAX))[None, :, None, None] * (st - stc)
+        if "waves" in P:  # d/d(longitude) of the band, times its angular speed
+            ck = self.wave_speed.clamp(-WAVE_MAX, WAVE_MAX) @ self.wave_k  # (L, wavenumbers), 1/s times k
+            t = t - torch.fft.irfft(1j * ck[None, :, None, :] * torch.fft.rfft(q - qc, dim=-1), n=q.shape[-1], dim=-1)
         if "friction" in P:
             t = t - (self._on_levels(self.fric_idx, self.friction) / C.DAY)[None, :, None, None] * (zeta - zc)
         if force is not None:
@@ -465,6 +486,11 @@ class Core(torch.nn.Module):
                 out["friction"] = {"levels_hPa": ACTS_ON["friction"], "rate_per_day": self.friction.tolist()}
             if "diffusion" in P:
                 out["diffusion"] = {"factor": torch.exp(self.log_nu.clamp(max=NU_MAX)).tolist()}
+            if "cooling" in P:
+                out["cooling"] = {"factor": torch.exp(self.log_cool.clamp(max=COOL_MAX)).tolist()}
+            if "waves" in P:
+                out["waves"] = {"bands": [[lo, hi] for _, lo, hi in WAVE_BANDS],
+                                "speed_deg_per_day": (self.wave_speed.clamp(-WAVE_MAX, WAVE_MAX) * WAVE_UNIT).tolist()}
             if "regions" in P:
                 out["regions"] = {"names": [r[0] for r in REGIONS], "factor": torch.exp(self.region).tolist(),
                                   "edges": (self.belt_edge * 10.0).tolist()}
@@ -489,6 +515,10 @@ class Core(torch.nn.Module):
                     self.friction.copy_(f32(n["rate_per_day"]))
                 elif name == "diffusion":
                     self.log_nu.copy_(torch.log(f32(n["factor"])))
+                elif name == "cooling":
+                    self.log_cool.copy_(torch.log(f32(n["factor"])))
+                elif name == "waves":
+                    self.wave_speed.copy_(f32(n["speed_deg_per_day"]) / WAVE_UNIT)
                 elif name == "regions":
                     self.region.copy_(torch.log(f32(n["factor"])))
                     self.belt_edge.copy_(f32(n["edges"]) / 10.0)

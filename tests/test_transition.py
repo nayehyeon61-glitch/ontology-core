@@ -154,14 +154,15 @@ def test_processes_start_without_effect_have_gradients_and_keep_the_climatology(
     out = full(zeta[1:2], zc, [1, 2], src=src, mem=mem)
     (sum((out[L] ** 2).mean() for L in out) / float((a ** 2).mean())).backward()
     grads = {k: p.grad for k, p in full.named_parameters() if k in ("oro", "thermal", "friction", "log_nu", "region",
-                                                                     "amp_moisture", "amp_surface", "amp_memory")}
-    assert len(grads) == 8
+                                                                     "amp_moisture", "amp_surface", "amp_memory",
+                                                                     "log_cool", "wave_speed")}
+    assert len(grads) == 10
     for k, gr in grads.items():
         assert gr is not None and torch.isfinite(gr).all() and float(gr.abs().max()) > 0, k
     with torch.no_grad():  # numbers away from zero: the forecast changes, the climatology stays a solution
         full.oro.fill_(0.5), full.thermal.fill_(0.1), full.friction.fill_(0.2), full.log_nu.fill_(0.5)
         full.region.normal_(0, 0.3), full.amp_moisture.fill_(0.3)
-        full.amp_memory.fill_(0.4)
+        full.amp_memory.fill_(0.4), full.log_cool.fill_(-0.5), full.wave_speed.normal_(0, 0.3)
         c = full(zeta[1:2], zc, [2], src=src, mem=mem)[2]
         assert float((c - a).abs().max()) > 1e-3 * float(a.abs().max())
         without = full(zeta[1:2], zc, [2], src=src)[2]  # the correction alone changes the forecast
@@ -177,3 +178,45 @@ def test_processes_start_without_effect_have_gradients_and_keep_the_climatology(
     with torch.no_grad():
         e = again(zeta[1:2], zc, [2], src=src, mem=mem)[2]
     assert float((e - c).abs().max()) < 1e-4 * float(c.abs().max())
+
+
+def test_waves_of_a_band_move_at_their_own_speed_and_cooling_keeps_the_thickness_from_growing():
+    torch = pytest.importorskip("torch")
+    from ontocore import processes as PR
+    from ontocore import transition_learn as TL
+    g, _ = _state(B=1)
+    core = TL.Core(g, couple=0.4, processes=("waves", "cooling"))
+    lam = torch.as_tensor(np.deg2rad(g.lon_deg), dtype=torch.float32)[None, None, None, :]
+    shape = torch.as_tensor(np.cos(g.latr) ** 2, dtype=torch.float32)[None, None, :, None]
+    zero = torch.zeros(1, C.NLEV, g.H, g.W)
+    with torch.no_grad():
+        mu2, rate = core.mu2(), core.rate()
+        G, mode_mu2, E = core.vertical(mu2)
+
+        def tend(q):
+            return core.tendency(q, mu2, rate, zero, zero, zero, zero, G, mode_mu2, E, stc=zero)
+        speed = 20.0  # degrees per day, eastward, for the planetary band only
+        for k, moved in ((2, True), (5, False)):
+            q = 1e-5 * shape * torch.cos(k * lam).expand(1, C.NLEV, g.H, g.W)
+            core.wave_speed.zero_()
+            t0 = tend(q)
+            core.wave_speed[:, 0] = speed / TL.WAVE_UNIT
+            diff = tend(q) - t0
+            want = core.polar(np.deg2rad(speed) / C.DAY * k * 1e-5 * shape * torch.sin(k * lam).expand_as(q))
+            if moved:  # - c dq/d(longitude): the pattern is carried to the east
+                assert float((diff - want).abs().max()) < 1e-3 * float(want.abs().max())
+            else:  # a wave outside the band is not touched
+                assert float(diff.abs().max()) < 1e-6 * float(want.abs().max())
+        core.wave_speed.zero_()
+        # cooling: the return of the thickness is the return of the level times a factor that stays positive
+        q = 1e-5 * shape * torch.cos(2 * lam).expand(1, C.NLEV, g.H, g.W) * torch.linspace(-1, 1, C.NLEV)[None, :, None, None]
+        t0 = tend(q)
+        core.log_cool.fill_(-30.0)  # the smallest factor there can be: the thickness is not damped at all any more
+        st = torch.einsum("lm,bmhw->blhw", G, core.psi_of(q, mu2, G, mode_mu2, E))
+        diff = tend(q) - t0
+        want = core.polar(rate[None, :, None, None] * st)
+        assert float((diff - want).abs().max()) < 1e-3 * float(want.abs().max())
+        assert min(core.describe_processes()["cooling"]["factor"]) >= 0
+        assert PR.signs({"cooling": {"factor": [0.5] * C.NLEV}}) == [] and PR.signs({"cooling": {"factor": [0.0]}}) != []
+    d = core.describe_processes()
+    assert d["waves"]["bands"] == [[1, 3], [4, 7]] and np.asarray(d["waves"]["speed_deg_per_day"]).shape == (C.NLEV, 2)

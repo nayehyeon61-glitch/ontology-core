@@ -9,9 +9,10 @@ import json
 import os
 
 KO = {"orography": "지형 강제", "thermal": "층 두께의 열 감쇠", "friction": "지표 마찰", "diffusion": "층별 확산",
-      "regions": "위도대별 이완", "moisture": "수증기 강제", "surface": "지표 온도 강제", "memory": "전날 오차로 하는 초기 보정"}
+      "regions": "위도대별 이완", "moisture": "수증기 강제", "surface": "지표 온도 강제", "memory": "전날 오차로 하는 초기 보정",
+      "cooling": "층 두께의 열 감쇠(스스로 커지지 않게 묶음)", "waves": "규모별 파동의 이동 속도"}
 CLASS_KO = {"BoundaryForcing": "경계 강제", "ThermalForcing": "열 강제", "ScaleSelectiveDamping": "규모 선택 감쇠",
-            "RegionalRelaxation": "지역별 이완", "InitialCorrection": "초기 보정"}
+            "RegionalRelaxation": "지역별 이완", "InitialCorrection": "초기 보정", "WavePropagation": "파동의 전파"}
 
 
 def numbers(name, num):
@@ -26,6 +27,11 @@ def numbers(name, num):
         return "감쇠율 " + f(num["rate_per_day"], 3) + " /일"
     if name == "diffusion":
         return "계수의 배율 " + f(num["factor"])
+    if name == "cooling":
+        return "층의 이완율에 곱하는 배율 " + f(num["factor"])
+    if name == "waves":
+        return "; ".join(f"동서 파수 {lo}~{hi}: 동쪽으로 " + f([row[k] for row in num["speed_deg_per_day"]], 1) + " 도/일"
+                         for k, (lo, hi) in enumerate(num["bands"]))
     if name == "regions":
         e = num.get("edges_deg") or num.get("edges")
         return "위도대 경계 " + f(e, 1) + "도" if e else ""

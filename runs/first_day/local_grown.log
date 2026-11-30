@@ -1,0 +1,50 @@
+[   21s] train: 0/475 days
+[   80s] train: 80/475 days
+[  136s] train: 160/475 days
+[  192s] train: 240/475 days
+[  253s] train: 320/475 days
+[  312s] train: 400/475 days
+[  366s] dev: 0/119 days
+[  422s] dev: 80/119 days
+[  448s] test: 0/119 days
+[  506s] test: 80/119 days
+[  527s] z500 1d point                  dev 211 test 214.4 (ridge 0.0)
+[  527s] z500 1d point + earlier start  dev 205.9 test 208.5 (ridge 0.0)
+[  532s] z500 1d stencil 3x5            dev 187.6 test 189.7 (ridge 0.0001)
+[  551s] z500 1d stencil 5x9            dev 183.6 test 186.1 (ridge 0.0001)
+[  551s] z500 3d point                  dev 499.8 test 509.1 (ridge 0.0)
+[  551s] z500 3d point + earlier start  dev 497 test 506.3 (ridge 0.0)
+[  556s] z500 3d stencil 3x5            dev 477.7 test 489.1 (ridge 0.0001)
+[  574s] z500 3d stencil 5x9            dev 472.6 test 484.6 (ridge 0.0001)
+[  574s] t850 1d point                  dev 1.908 test 1.91 (ridge 0.0)
+[  575s] t850 1d point + earlier start  dev 1.867 test 1.873 (ridge 0.0)
+[  579s] t850 1d stencil 3x5            dev 1.561 test 1.573 (ridge 0.0001)
+[  595s] t850 1d stencil 5x9            dev 1.539 test 1.55 (ridge 0.0001)
+[  595s] t850 3d point                  dev 2.86 test 2.852 (ridge 0.0)
+[  595s] t850 3d point + earlier start  dev 2.86 test 2.852 (ridge 0.0)
+[  599s] t850 3d stencil 3x5            dev 2.633 test 2.641 (ridge 0.0001)
+[  616s] t850 3d stencil 5x9            dev 2.587 test 2.6 (ridge 0.0001)
+[  616s] u850 1d point                  dev 2.518 test 2.506 (ridge 0.0)
+[  616s] u850 1d point + earlier start  dev 2.518 test 2.504 (ridge 0.0)
+[  621s] u850 1d stencil 3x5            dev 2.144 test 2.134 (ridge 0.0001)
+[  637s] u850 1d stencil 5x9            dev 2.096 test 2.092 (ridge 0.0001)
+[  637s] u850 3d point                  dev 4.018 test 4.083 (ridge 0.0)
+[  637s] u850 3d point + earlier start  dev 4.017 test 4.083 (ridge 0.0)
+[  641s] u850 3d stencil 3x5            dev 3.82 test 3.903 (ridge 0.001)
+[  657s] u850 3d stencil 5x9            dev 3.785 test 3.877 (ridge 0.01)
+[  657s] t2m 1d point                  dev 1.344 test 1.336 (ridge 0.0)
+[  657s] t2m 1d point + earlier start  dev 1.326 test 1.318 (ridge 0.0)
+[  661s] t2m 1d stencil 3x5            dev 1.142 test 1.137 (ridge 0.0001)
+[  677s] t2m 1d stencil 5x9            dev 1.128 test 1.124 (ridge 0.0001)
+[  677s] t2m 3d point                  dev 2.05 test 2.026 (ridge 0.0)
+[  677s] t2m 3d point + earlier start  dev 2.042 test 2.017 (ridge 0.0)
+[  681s] t2m 3d stencil 3x5            dev 1.927 test 1.917 (ridge 0.0001)
+[  697s] t2m 3d stencil 5x9            dev 1.906 test 1.901 (ridge 0.0001)
+[  697s] msl 1d point                  dev 2.918 test 2.916 (ridge 0.0)
+[  697s] msl 1d point + earlier start  dev 2.889 test 2.89 (ridge 0.0)
+[  701s] msl 1d stencil 3x5            dev 2.5 test 2.505 (ridge 0.0001)
+[  717s] msl 1d stencil 5x9            dev 2.462 test 2.473 (ridge 0.0001)
+[  717s] msl 3d point                  dev 5.334 test 5.36 (ridge 0.0)
+[  717s] msl 3d point + earlier start  dev 5.332 test 5.359 (ridge 0.0)
+[  721s] msl 3d stencil 3x5            dev 5.07 test 5.148 (ridge 0.0001)
+[  737s] msl 3d stencil 5x9            dev 5.027 test 5.119 (ridge 0.0001)

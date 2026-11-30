@@ -121,7 +121,7 @@ def test_processes_are_stored_as_individuals_and_the_model_comes_back():
     with torch.no_grad():
         core.oro.copy_(torch.tensor([0.2, 0.5, 0.9])), core.thermal.fill_(0.05), core.friction.fill_(0.15)
         core.log_nu.normal_(0, 0.3), core.region.normal_(0, 0.3), core.amp_moisture.normal_(0, 0.2)
-        core.amp_memory.fill_(0.3)
+        core.amp_memory.fill_(0.3), core.log_cool.normal_(0, 0.3), core.wave_speed.normal_(0, 0.5)
     o = _onto()
     assert competency.ask(o, "CQ22") == [] and "processes" not in dynamics.numbers(o)
     dynamics.store(o, core.describe())

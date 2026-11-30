@@ -256,7 +256,9 @@ def _belt(name):
 
 
 def _json(xs):
-    return Literal(json.dumps([float(f"{float(x):.4g}") for x in xs]))
+    def r(x):  # four significant digits; a list of lists keeps its shape
+        return [r(y) for y in x] if isinstance(x, (list, tuple, np.ndarray)) else float(f"{float(x):.4g}")
+    return Literal(json.dumps(r(xs)))
 
 
 def store_processes(o: Onto, procs):
@@ -299,8 +301,11 @@ def store_processes(o: Onto, procs):
             g.add((f, TC.depthM, _dec(n["depth_m"])))
         elif name in ("thermal", "friction"):
             g.add((f, TC.ratePerDay, _json(n["rate_per_day"])))
-        elif name == "diffusion":
+        elif name in ("diffusion", "cooling"):
             g.add((f, TC.factor, _json(n["factor"])))
+        elif name == "waves":  # one speed per level and band of zonal wavenumbers (first and last wavenumber)
+            g.add((f, TC.zonalWavenumbers, _json(n["bands"])))
+            g.add((f, TC.speedDegPerDay, _json(n["speed_deg_per_day"])))
         elif name == "regions":
             fac = np.asarray(n["factor"], float)  # (levels, belts)
             edge = [-90.0] + [float(x) for x in n["edges"]] + [90.0]  # where a belt ends is learned
@@ -347,8 +352,10 @@ def processes(o: Onto):
             out[name] = {"rate_per_day": J(TC.ratePerDay)}
         elif name == "friction":
             out[name] = {"levels_hPa": PR.levels_of(name), "rate_per_day": J(TC.ratePerDay)}
-        elif name == "diffusion":
+        elif name in ("diffusion", "cooling"):
             out[name] = {"factor": J(TC.factor)}
+        elif name == "waves":
+            out[name] = {"bands": J(TC.zonalWavenumbers), "speed_deg_per_day": J(TC.speedDegPerDay)}
         elif name == "regions":
             cols = [J(TC.relaxationFactor, _belt(belt)) for belt, _, _ in PR.REGIONS]
             out[name] = {"names": [r[0] for r in PR.REGIONS], "factor": np.asarray(cols).T.tolist(),
@@ -495,7 +502,8 @@ def _section(o: Onto):
             L.append(f'tc:shape_orography a pso:Shape ; rdfs:label "{g.value(TC.shape_orography, RDFS.label)}" ; '
                      f'bfo:sDependsOn tc:obj_earth .')
         num = " ; ".join(f"tc:{k} {objs(f, TC[k]) if k not in ('depthM', 'fadingDays') else g.value(f, TC[k])}"
-                         for k in ("strength", "ratePerDay", "factor", "depthM", "fadingDays") if (f, TC[k], None) in g)
+                         for k in ("strength", "ratePerDay", "factor", "zonalWavenumbers", "speedDegPerDay", "depthM", "fadingDays")
+                         if (f, TC[k], None) in g)
         L.append(f'{n_(f)} a tc:Forcing , tc:{PR.CLASS_OF[name]} ; rdfs:label "{g.value(f, RDFS.label)}" ; bfo:processProfileOf '
                  f'{objs(f, BFO.processProfileOf)} ; tc:followsLaw {objs(f, TC.followsLaw)} ; tc:addsTo '
                  f'{objs(f, TC.addsTo)} ; tc:actsOn {objs(f, TC.actsOn)}'
