@@ -12,6 +12,13 @@ things that were missing (asked for by the user on 2026-11-30):
                                 relations that hold at every time and hand the change over to wind, geopotential,
                                 temperature and the surface
 
+    processes (entities)        tc:Forcing: a process that adds to the tendency of the transition (orography,
+                                heating of the thickness between levels, friction, ...), each an individual with
+                                learned numbers of its own. They are not written in by hand: a candidate enters
+                                only if the composed forecast of the development year gets better with it
+                                (ontocore.processes, scripts/grow_dynamics.py). tc:LatitudeBelt: parts of the
+                                atmosphere whose return time is learned apart
+
 The numbers are learned by scripts/train_transition.py from the error of the composed forecast and stored here, in
 the ontology: core_of(o, grid) builds the model from the graph alone.
 
@@ -25,6 +32,7 @@ import numpy as np
 from rdflib import OWL, RDF, RDFS, XSD, Literal
 
 from . import contract as C
+from . import processes as PR
 from . import pso, theory
 from .onto import TC, Onto
 from .pso import BFO, PSO
@@ -69,6 +77,10 @@ def extend(o: Onto, n_sub=DEFAULT["n_sub"], nu4=DEFAULT["nu4"]) -> Onto:
     g.add((TC.Transition, RDFS.subClassOf, PSO.PhysicalBehaviour))
     g.add((TC.BalanceRelation, RDF.type, OWL.Class))
     g.add((TC.BalanceRelation, RDFS.subClassOf, PSO.InformationContentEntity))
+    g.add((TC.Forcing, RDF.type, OWL.Class))
+    g.add((TC.Forcing, RDFS.subClassOf, PSO.PhysicalBehaviour))
+    g.add((TC.LatitudeBelt, RDF.type, OWL.Class))
+    g.add((TC.LatitudeBelt, RDFS.subClassOf, BFO.FiatObjectPart))
     for p, dom, ran, sup in RELATIONS:
         g.add((p, RDF.type, OWL.ObjectProperty))
         g.add((p, RDFS.domain, dom))
@@ -148,6 +160,10 @@ RELATIONS = [  # (property, domain, range, super-property)
     (TC.fromProperty, TC.BalanceRelation, PSO.PhysicalProperty, None),
     (TC.toProperty, TC.BalanceRelation, PSO.PhysicalProperty, None),
     (TC.coupledByStretching, PSO.PhysicalProperty, PSO.PhysicalProperty, PSO.physicallyRelatedTo),
+    (TC.addsTo, TC.Forcing, TC.Transition, None),
+    (TC.actsOn, TC.Forcing, PSO.PhysicalProperty, None),
+    (TC.forcedBy, TC.Forcing, BFO.SpecificallyDependentContinuant, None),
+    (TC.distinguishes, TC.Forcing, TC.LatitudeBelt, None),
 ]
 PV_LAW = ("conservation of quasi-geostrophic potential vorticity", "Satoh eq. 3.2.32, 5.5.100")
 STABILITY = ("static stability between two pressure levels, -(R T / (p theta)) d(theta)/dp", "Satoh eq. 5.5.100")
@@ -187,7 +203,142 @@ def store(o: Onto, numbers, handover=None, learned=True, threshold=0.1, coupled_
         g.set((t, TC.followsLaw, TC.law_momentum))
     if handover is not None:
         g.set((t, TC.handoverWeights, Literal(json.dumps(handover))))
+    store_processes(o, numbers.get("processes") or {})
+    store_layer_classes(o, numbers.get("layer_classes"))
     return o
+
+
+def _layer(k):
+    return TC[f"LayerClass_{k + 1}"]
+
+
+def store_layer_classes(o: Onto, lc):
+    """Classes of layers: levels that share their deformation length and return time. A class is a subclass of
+    pso:PhysicalProperty whose members are the stream functions of its levels; the pressures where a class ends
+    were learned. lc: Core.describe()["layer_classes"], or None to take the classes back."""
+    g = o.g
+    for c in list(g.subjects(RDFS.subClassOf, TC.LayerClass)):
+        g.remove((None, RDF.type, c))
+        g.remove((c, None, None))
+    g.remove((TC.LayerClass, None, None))
+    if not lc:
+        return o
+    g.add((TC.LayerClass, RDF.type, OWL.Class))
+    g.add((TC.LayerClass, RDFS.subClassOf, PSO.PhysicalProperty))
+    g.add((TC.LayerClass, RDFS.label, Literal("the stream function of a layer whose levels share their numbers")))
+    edge = [0.0] + [float(x) for x in lc["edges_hPa"]] + [1100.0]
+    for k, members in enumerate(lc["members"]):
+        c = _layer(k)
+        g.add((c, RDF.type, OWL.Class))
+        g.add((c, RDFS.subClassOf, TC.LayerClass))
+        g.add((c, RDFS.label, Literal(f"stream function of the levels between {edge[k]:.0f} and {edge[k + 1]:.0f} hPa")))
+        g.add((c, TC.pressureFrom, _dec(edge[k])))
+        g.add((c, TC.pressureTo, _dec(edge[k + 1])))
+        g.add((c, TC.deformationLengthKm, _dec(lc["deformation_length_km"][k])))
+        g.add((c, TC.relaxationTimeDays, _dec(lc["relaxation_time_days"][k])))
+        for p in members:
+            g.add((_lev(p), RDF.type, c))
+    return o
+
+
+def layer_classes(o: Onto):
+    """The classes of layers in the graph: [(class, [levels], deformation length km, return time days)]."""
+    g, out = o.g, []
+    for c in sorted(g.subjects(RDFS.subClassOf, TC.LayerClass), key=str):
+        out.append((str(c).split("#")[1], sorted(int(g.value(n, TC.level)) for n in g.subjects(RDF.type, c)),
+                    float(g.value(c, TC.deformationLengthKm)), float(g.value(c, TC.relaxationTimeDays))))
+    return out
+
+
+def _belt(name):
+    return TC[f"belt_{name}"]
+
+
+def _json(xs):
+    return Literal(json.dumps([float(f"{float(x):.4g}") for x in xs]))
+
+
+def store_processes(o: Onto, procs):
+    """The processes that add to the transition, as individuals with their learned numbers (the format of
+    Core.describe_processes). What was there before is taken back: the graph holds exactly `procs`."""
+    g, t = o.g, TC.trans_vorticity
+    for cls in (TC.Forcing, TC.LatitudeBelt):
+        for n in list(g.subjects(RDF.type, cls)):
+            g.remove((n, None, None))
+            g.remove((None, None, n))
+    g.remove((TC.shape_orography, None, None))
+    for c in PR.CLASSES:  # a class of processes is there only while it has a member
+        g.remove((TC[c], None, None))
+    for name, n in procs.items():
+        label, law, source, uses = PR.CATALOG[name]
+        f, c = TC[f"forc_{name}"], TC[PR.CLASS_OF[name]]
+        g.add((c, RDF.type, OWL.Class))
+        g.add((c, RDFS.subClassOf, TC.Forcing))
+        g.add((c, RDFS.label, Literal(PR.CLASSES[PR.CLASS_OF[name]])))
+        g.add((f, RDF.type, c))
+        g.add((f, RDF.type, TC.Forcing))
+        g.add((f, RDFS.label, Literal(label)))
+        g.add((f, BFO.processProfileOf, TC.proc_atmospheric_flow))
+        g.add((f, TC.followsLaw, TC[f"law_{law}"]))
+        g.add((f, TC.addsTo, t))
+        if source:
+            g.add((f, TC.statedIn, Literal(source)))
+        for p in PR.levels_of(name):
+            g.add((f, TC.actsOn, _lev(p)))
+        if uses == "shape_orography":
+            g.add((TC.shape_orography, RDF.type, PSO.Shape))
+            g.add((TC.shape_orography, RDFS.label, Literal("height of the surface of the Earth above the sphere")))
+            g.add((TC.shape_orography, BFO.sDependsOn, TC.obj_earth))
+        if uses:
+            g.add((f, TC.forcedBy, TC[uses]))
+        if name == "orography":
+            g.add((f, TC.strength, _json(n["strength"])))
+            g.add((f, TC.depthM, _dec(n["depth_m"])))
+        elif name in ("thermal", "friction"):
+            g.add((f, TC.ratePerDay, _json(n["rate_per_day"])))
+        elif name == "diffusion":
+            g.add((f, TC.factor, _json(n["factor"])))
+        elif name == "regions":
+            fac = np.asarray(n["factor"], float)  # (levels, belts)
+            edge = [-90.0] + [float(x) for x in n["edges"]] + [90.0]  # where a belt ends is learned
+            for k, (belt, _, _) in enumerate(PR.REGIONS):
+                b, lo, hi = _belt(belt), edge[k], edge[k + 1]
+                g.add((b, RDF.type, TC.LatitudeBelt))
+                g.add((b, RDFS.label, Literal(f"the atmosphere of the latitude belt {belt.replace('_', ' ')}")))
+                g.add((b, BFO.continuantPartOf, TC.obj_atmosphere))
+                g.add((b, TC.latitudeFrom, _dec(lo)))
+                g.add((b, TC.latitudeTo, _dec(hi)))
+                g.add((b, TC.relaxationFactor, _json(fac[:, k])))
+                g.add((f, TC.distinguishes, b))
+        else:
+            g.add((f, TC.strength, _json(n["strength"])))
+            g.add((f, TC.fadingDays, _dec(n["fading_days"])))
+    return o
+
+
+def processes(o: Onto):
+    """The processes stored in the graph, in the format of Core.describe_processes."""
+    g, out = o.g, {}
+    for name in PR.PROCESSES:
+        f = TC[f"forc_{name}"]
+        if (f, RDF.type, TC.Forcing) not in g:
+            continue
+        J = lambda p, n=f: json.loads(str(g.value(n, p)))  # noqa: E731
+        if name == "orography":
+            out[name] = {"levels_hPa": PR.levels_of(name), "strength": J(TC.strength), "depth_m": float(g.value(f, TC.depthM))}
+        elif name == "thermal":
+            out[name] = {"rate_per_day": J(TC.ratePerDay)}
+        elif name == "friction":
+            out[name] = {"levels_hPa": PR.levels_of(name), "rate_per_day": J(TC.ratePerDay)}
+        elif name == "diffusion":
+            out[name] = {"factor": J(TC.factor)}
+        elif name == "regions":
+            cols = [J(TC.relaxationFactor, _belt(belt)) for belt, _, _ in PR.REGIONS]
+            out[name] = {"names": [r[0] for r in PR.REGIONS], "factor": np.asarray(cols).T.tolist(),
+                         "edges": [float(g.value(_belt(belt), TC.latitudeTo)) for belt, _, _ in PR.REGIONS[:-1]]}
+        else:
+            out[name] = {"source": PR.SOURCES[name], "strength": J(TC.strength), "fading_days": float(g.value(f, TC.fadingDays))}
+    return out
 
 
 def numbers(o: Onto):
@@ -201,17 +352,21 @@ def numbers(o: Onto):
             "nu4": float(g.value(t, TC.hyperdiffusion)),
             **({"stretching_factor": json.loads(str(g.value(t, TC.stretchingFactor))),
                 "static_stability": json.loads(str(g.value(t, TC.staticStability)))}
-               if (t, TC.stretchingFactor, None) in g else {})}
+               if (t, TC.stretchingFactor, None) in g else {}),
+            **({"processes": processes(o)} if (None, RDF.type, TC.Forcing) in g else {})}
 
 
-def core_of(o: Onto, grid):
-    """The model compiled from the ontology: a Core whose numbers are those of the graph."""
+def core_of(o: Onto, grid, orog=None):
+    """The model compiled from the ontology: a Core whose numbers are those of the graph.
+    orog: (H, W) height of the surface in m, needed if the graph holds the process orography (a field of the data)."""
     import torch
 
     from . import transition_learn as TL
     n = numbers(o)
-    fac = n.get("stretching_factor")
-    core = TL.Core(grid, n_sub=n["n_sub"], nu4=n["nu4"], **({"couple": 1.0, "stab": n["static_stability"]} if fac else {}))
+    fac, procs = n.get("stretching_factor"), n.get("processes", {})
+    core = TL.Core(grid, n_sub=n["n_sub"], nu4=n["nu4"], processes=list(procs), orog=orog,
+                   **({"couple": 1.0, "stab": n["static_stability"]} if fac else {}))
+    core.set_processes(procs)
     with torch.no_grad():
         if fac:
             core.raw_k.copy_(torch.as_tensor(np.log(np.expm1(np.maximum(np.array(fac), 1e-6))), dtype=torch.float32))
@@ -243,7 +398,29 @@ def check(o: Onto):
                 problems.append(f"level {p}: {str(q).split('#')[1]} is missing or not positive")
         if (None, TC.steers, _lev(p)) not in g:
             problems.append(f"level {p}: no level carries its vorticity")
-    notes.append("each level is moved on its own law: no divergence, no heating; q, tcwv are not reached")
+    for name, members, km, days in layer_classes(o):
+        if not members:
+            problems.append(f"{name}: a class of layers without a level")
+        for p in members:
+            if abs(float(g.value(_lev(p), TC.deformationLengthKm)) / km - 1) > 1e-3 or \
+                    abs(float(g.value(_lev(p), TC.relaxationTimeDays)) / days - 1) > 1e-3:
+                problems.append(f"{name}: level {p} does not carry the numbers of its class")
+    in_class = [p for _, members, _, _ in layer_classes(o) for p in members]
+    if in_class and sorted(in_class) != sorted(LEVELS):
+        problems.append("the classes of layers do not hold every level exactly once")
+    procs = processes(o)
+    for name in procs:
+        f = TC[f"forc_{name}"]
+        if (f, TC.addsTo, t) not in g or (f, TC.actsOn, None) not in g:
+            problems.append(f"process {name}: it does not say which transition it adds to, or on which levels")
+        if PR.CATALOG[name][3] and (f, TC.forcedBy, None) not in g:
+            problems.append(f"process {name}: it does not say what forces it")
+    if procs and not problems:
+        problems += PR.signs(procs, [1.0 / float(g.value(_lev(p), TC.relaxationTimeDays)) for p in LEVELS])
+    notes.append("the transition moves the rotational flow only; q, tcwv are not reached" if procs else
+                 "each level is moved on its own law: no divergence, no heating; q, tcwv are not reached")
+    if procs:
+        notes.append("processes added to the transition: " + ", ".join(procs))
     if str(g.value(t, TC.numbers)) == "initial":
         notes.append("the numbers of the transition are the initial ones (not learned yet)")
     return problems, notes
@@ -280,6 +457,37 @@ def _section(o: Onto):
         for p in LEVELS:
             if (_lev(p), TC.coupledByStretching, None) in g:
                 L.append(f'{n_(_lev(p))} tc:coupledByStretching {objs(_lev(p), TC.coupledByStretching)} .')
+    if (TC.LayerClass, RDF.type, OWL.Class) in g:
+        L.append(f'tc:LayerClass a owl:Class ; rdfs:subClassOf pso:PhysicalProperty ; rdfs:label '
+                 f'"{g.value(TC.LayerClass, RDFS.label)}" .')
+        for c in sorted(g.subjects(RDFS.subClassOf, TC.LayerClass), key=str):
+            L.append(f'{n_(c)} a owl:Class ; rdfs:subClassOf tc:LayerClass ; rdfs:label "{g.value(c, RDFS.label)}" ; '
+                     f'tc:pressureFrom {g.value(c, TC.pressureFrom)} ; tc:pressureTo {g.value(c, TC.pressureTo)} ; '
+                     f'tc:deformationLengthKm {g.value(c, TC.deformationLengthKm)} ; tc:relaxationTimeDays '
+                     f'{g.value(c, TC.relaxationTimeDays)} .')
+            L.append(" ".join(f"{n_(x)} a {n_(c)} ." for x in sorted(g.subjects(RDF.type, c), key=str)))
+    for c in PR.CLASSES:
+        if (TC[c], RDF.type, OWL.Class) in g:
+            L.append(f'tc:{c} a owl:Class ; rdfs:subClassOf tc:Forcing ; rdfs:label "{PR.CLASSES[c]}" .')
+    for name in processes(o):
+        f = TC[f"forc_{name}"]
+        if name == "orography":
+            L.append(f'tc:shape_orography a pso:Shape ; rdfs:label "{g.value(TC.shape_orography, RDFS.label)}" ; '
+                     f'bfo:sDependsOn tc:obj_earth .')
+        num = " ; ".join(f"tc:{k} {objs(f, TC[k]) if k not in ('depthM', 'fadingDays') else g.value(f, TC[k])}"
+                         for k in ("strength", "ratePerDay", "factor", "depthM", "fadingDays") if (f, TC[k], None) in g)
+        L.append(f'{n_(f)} a tc:Forcing , tc:{PR.CLASS_OF[name]} ; rdfs:label "{g.value(f, RDFS.label)}" ; bfo:processProfileOf '
+                 f'{objs(f, BFO.processProfileOf)} ; tc:followsLaw {objs(f, TC.followsLaw)} ; tc:addsTo '
+                 f'{objs(f, TC.addsTo)} ; tc:actsOn {objs(f, TC.actsOn)}'
+                 + (f' ; tc:forcedBy {objs(f, TC.forcedBy)}' if (f, TC.forcedBy, None) in g else "")
+                 + (f' ; tc:statedIn {objs(f, TC.statedIn)}' if (f, TC.statedIn, None) in g else "")
+                 + (f' ; tc:distinguishes {objs(f, TC.distinguishes)}' if (f, TC.distinguishes, None) in g else "")
+                 + (f' ; {num}' if num else "") + " .")
+        for belt, _, _ in (PR.REGIONS if name == "regions" else ()):
+            b = _belt(belt)
+            L.append(f'{n_(b)} a tc:LatitudeBelt ; rdfs:label "{g.value(b, RDFS.label)}" ; bfo:continuantPartOf '
+                     f'tc:obj_atmosphere ; tc:latitudeFrom {g.value(b, TC.latitudeFrom)} ; tc:latitudeTo '
+                     f'{g.value(b, TC.latitudeTo)} ; tc:relaxationFactor {objs(b, TC.relaxationFactor)} .')
     for name in BALANCE:
         n = TC[f"bal_{name}"]
         L.append(f'{n_(n)} a tc:BalanceRelation ; rdfs:label "{g.value(n, RDFS.label)}" ; tc:underLaw '
@@ -290,6 +498,7 @@ def _section(o: Onto):
 
 
 pso.EXTRA["classes"] += [(TC.Transition, PSO.PhysicalBehaviour, None),
-                         (TC.BalanceRelation, PSO.InformationContentEntity, None)]
+                         (TC.BalanceRelation, PSO.InformationContentEntity, None),
+                         (TC.Forcing, PSO.PhysicalBehaviour, None), (TC.LatitudeBelt, BFO.FiatObjectPart, None)]
 pso.EXTRA["relations"] += RELATIONS
 pso.EXTRA["sections"].append(_section)

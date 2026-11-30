@@ -150,7 +150,8 @@ def main():
         from ontocore import transition_learn as TL
         if a.learned.endswith(".ttl"):  # the model is built from the ontology alone
             from ontocore import dynamics
-            core = dynamics.core_of(Onto.load(a.learned), g)
+            orog = np.load(os.path.join(a.data, "static.npz"))["orog"] / 9.80665  # height of the surface, m
+            core = dynamics.core_of(Onto.load(a.learned), g, orog=orog)
         else:
             core = TL.load(a.learned, data)
         vort, best = TL.Learned(core, data, a.batch, a.ens, a.eps), -1.0

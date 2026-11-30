@@ -108,3 +108,86 @@ def test_coupling_between_levels_is_stored_and_rebuilt():
     dynamics.store(o, TL.Core(g).describe())  # a transition without coupling again: the relations are taken back
     assert competency.ask(o, "CQ21") == [] and "stretching_factor" not in dynamics.numbers(o)
     assert pso.check(o)[0] == []
+
+
+def test_processes_are_stored_as_individuals_and_the_model_comes_back():
+    torch = pytest.importorskip("torch")
+    from ontocore import processes as PR
+    from ontocore import transition_learn as TL
+    g, x = _state(B=2)
+    lam, phi = np.deg2rad(g.lon_deg)[None, :], g.latr[:, None]
+    orog = (1500.0 * np.exp(-((phi - 0.6) / 0.3) ** 2) * (1 + np.cos(lam - 1.0))).astype(np.float32)
+    core = TL.Core(g, couple=0.4, processes=PR.PROCESSES, orog=orog)
+    with torch.no_grad():
+        core.oro.copy_(torch.tensor([0.2, 0.5, 0.9])), core.thermal.fill_(0.05), core.friction.fill_(0.15)
+        core.log_nu.normal_(0, 0.3), core.region.normal_(0, 0.3), core.amp_moisture.normal_(0, 0.2)
+    o = _onto()
+    assert competency.ask(o, "CQ22") == [] and "processes" not in dynamics.numbers(o)
+    dynamics.store(o, core.describe())
+    assert gate.check_graph(o) == [] and pso.check(o)[0] == [] and theory.check(o)[0] == []
+    assert dynamics.check(o)[0] == [] and competency.check(o)[0] == []
+    rows = {str(r[0]).split("#forc_")[1]: int(r[2]) for r in competency.ask(o, "CQ22")}
+    assert rows == {n: len(PR.levels_of(n)) for n in PR.PROCESSES}
+    forced = {str(r[1]).split("#")[1] for r in competency.ask(o, "CQ23")}
+    assert forced == {"shape_orography", "prop_T", "prop_tcwv", "prop_t2m"}
+    assert len(list(o.g.subjects(dynamics.RDF.type, TC.LatitudeBelt))) == len(PR.REGIONS)
+    text = pso.llm_text(o, with_terms=False)
+    assert "tc:forc_orography a tc:Forcing" in text and "tc:belt_tropics a tc:LatitudeBelt" in text
+    assert [t for t in Graph().parse(data=text, format="turtle") if t not in o.g] == []
+    back = dynamics.core_of(Onto(Graph().parse(data=o.g.serialize(format="turtle"), format="turtle")), g, orog=orog)
+    assert back.processes == core.processes
+    u, v = torch.as_tensor(x[:, C.lev("u")]), torch.as_tensor(x[:, C.lev("v")])
+    zeta = core.polar(core.vorticity(u, v))
+    zc = zeta[:1, None].repeat(1, 3, 1, 1, 1)
+    src = torch.as_tensor(np.random.default_rng(0).normal(size=(1, 2, g.H, g.W)).astype(np.float32))
+    with torch.no_grad():
+        a, b = core(zeta[1:], zc, [2], src=src)[2], back(zeta[1:], zc, [2], src=src)[2]
+    assert float((a - b).abs().max()) < 2e-3 * float(a.abs().max())
+    # a number without physical meaning is a problem of the layer
+    bad = core.describe()
+    bad["processes"]["friction"]["rate_per_day"] = [-0.2, 0.1]
+    dynamics.store(o, bad)
+    assert any("friction" in p for p in dynamics.check(o)[0])
+    # taken back: a transition without processes holds none of their individuals
+    dynamics.store(o, TL.Core(g, couple=0.4).describe())
+    assert competency.ask(o, "CQ22") == [] and list(o.g.subjects(dynamics.RDF.type, TC.LatitudeBelt)) == []
+    assert pso.check(o)[0] == [] and dynamics.check(o)[0] == []
+
+
+def test_classes_of_layers_share_numbers_and_are_stored():
+    torch = pytest.importorskip("torch")
+    from ontocore import transition_learn as TL
+    g, x = _state(B=2)
+    plain = TL.Core(g, couple=0.4)
+    with torch.no_grad():
+        plain.raw_r.normal_(-2.0, 0.5), plain.raw_mu2.normal_(float(plain.raw_mu2[0]), 0.3)
+    core = TL.Core(g, couple=0.4, layers=3)
+    new = core.tie_from(plain.state_dict())
+    assert set(new) == {"layer_edge", "lnp"} and core.raw_r.shape == (3,) and torch.equal(core.S, plain.S)
+    m = core.layer_membership()
+    assert m.shape == (C.NLEV, 3) and torch.allclose(m.sum(1), torch.ones(C.NLEV), atol=1e-6)
+    u, v = torch.as_tensor(x[:, C.lev("u")]), torch.as_tensor(x[:, C.lev("v")])
+    zeta = core.polar(core.vorticity(u, v))
+    zc = zeta[:1, None].repeat(1, 2, 1, 1, 1)
+    (core(zeta[1:], zc, [1])[1] ** 2).mean().backward()
+    assert core.layer_edge.grad is not None and float(core.layer_edge.grad.abs().max()) > 0  # the boundary is learned
+    core.hard = True
+    d = core.describe()
+    lc = d["layer_classes"]
+    assert lc["members"] == [[50, 100], [200, 250, 300, 400, 500, 600, 700], [850, 925, 1000]]
+    assert len(set(np.round(d["relaxation_time_days"], 6))) == 3  # the members carry the number of their class
+    o = _onto()
+    dynamics.store(o, d)
+    assert gate.check_graph(o) == [] and pso.check(o)[0] == [] and theory.check(o)[0] == []
+    assert dynamics.check(o)[0] == [] and competency.check(o)[0] == []
+    rows = competency.ask(o, "CQ24")
+    assert len(rows) == 3 and sorted(len(str(r[3]).split()) for r in rows) == [2, 3, 7]
+    text = pso.llm_text(o, with_terms=False)
+    assert "tc:LayerClass_2 a owl:Class" in text
+    assert [t for t in Graph().parse(data=text, format="turtle") if t not in o.g] == []
+    back = dynamics.core_of(Onto(Graph().parse(data=o.g.serialize(format="turtle"), format="turtle")), g)
+    with torch.no_grad():
+        a, b = core(zeta[1:], zc, [1])[1], back(zeta[1:], zc, [1])[1]
+    assert float((a - b).abs().max()) < 2e-3 * float(a.abs().max())
+    dynamics.store(o, plain.describe())  # numbers per level again: the classes are taken back
+    assert competency.ask(o, "CQ24") == [] and dynamics.layer_classes(o) == [] and pso.check(o)[0] == []

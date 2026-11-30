@@ -48,7 +48,7 @@ def main():
     o.save(a.out)
     # the ontology alone gives the model back
     o2 = Onto.load(a.out)
-    core2 = dynamics.core_of(o2, data.grid)
+    core2 = dynamics.core_of(o2, data.grid, orog=cfg.get("orog"))  # the height of the surface is a field of the data
     days = data.ics(2016)[:8]
     d1, d2 = TL.Learned(core, data).advance_days(days, [1, 3]), TL.Learned(core2, data).advance_days(days, [1, 3])
     diff = {L: float(np.abs(d1[L] - d2[L]).max() / np.abs(d1[L]).max()) for L in (1, 3)}
@@ -56,6 +56,9 @@ def main():
     steers = sorted((str(s).split("_")[-1], str(t).split("_")[-1]) for s, t in o2.g.subject_objects(dynamics.TC.steers)
                     if s != t)
     rep = {"problems": problems, "triples": len(o2.g), "competency": competency.check(o2)[1],
+           "processes": {str(r[0]).split("#")[1]: str(r[1]).split("#")[1] for r in competency.ask(o2, "CQ22")},
+           "classes_of_processes": [str(r[0]).split("#")[1] for r in competency.ask(o2, "CQ25")],
+           "classes_of_layers": dynamics.layer_classes(o2),
            "rebuilt_forecast_relative_difference": diff, "numbers": dynamics.numbers(o2),
            "steers_other_level": [f"{s} hPa carries {t} hPa" for s, t in steers],
            "steering_diagonal": [float(x) for x in np.diag(S)]}

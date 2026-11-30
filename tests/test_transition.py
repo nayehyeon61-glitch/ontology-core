@@ -123,3 +123,46 @@ def test_coupling_between_levels_inverts_and_reduces_to_separate_levels():
     (out ** 2).mean().backward()
     assert core.raw_k.grad is not None and torch.isfinite(core.raw_k.grad).all() and float(core.raw_k.grad.abs().max()) > 0
     assert "stretching_factor" in core.describe() and len(core.describe()["mode_deformation_km"]) == C.NLEV
+
+
+def test_processes_start_without_effect_have_gradients_and_keep_the_climatology():
+    torch = pytest.importorskip("torch")
+    from ontocore import transition_learn as TL
+    g, x = _state(B=3)
+    u, v = torch.as_tensor(x[:, C.lev("u")]), torch.as_tensor(x[:, C.lev("v")])
+    lam, phi = np.deg2rad(g.lon_deg)[None, :], g.latr[:, None]
+    orog = (1500.0 * np.exp(-((phi - 0.6) / 0.3) ** 2) * (1 + np.cos(lam - 1.0))).astype(np.float32)
+    plain = TL.Core(g, couple=0.4)
+    full = TL.Core(g, couple=0.4, processes=TL.PROCESSES, orog=orog)
+    assert full.processes == TL.PROCESSES and full.sources == ["moisture", "surface"]
+    m = TL.memberships(g.lat_deg)
+    assert m.shape == (len(TL.REGIONS), g.H) and np.allclose(m.sum(0), 1.0) and m[2, g.H // 2] > 0.9
+    zeta = plain.polar(plain.vorticity(u, v))
+    zc = zeta[:1, None].repeat(1, 3, 1, 1, 1)
+    src = torch.as_tensor(np.random.default_rng(0).normal(size=(1, 2, g.H, g.W)).astype(np.float32))
+    with torch.no_grad():
+        a, b = plain(zeta[1:2], zc, [2])[2], full(zeta[1:2], zc, [2], src=src)[2]
+        assert float((a - b).abs().max()) < 1e-5 * float(a.abs().max())  # every process starts at no effect
+    out = full(zeta[1:2], zc, [1, 2], src=src)
+    (sum((out[L] ** 2).mean() for L in out) / float((a ** 2).mean())).backward()
+    grads = {k: p.grad for k, p in full.named_parameters() if k in ("oro", "thermal", "friction", "log_nu", "region",
+                                                                     "amp_moisture", "amp_surface")}
+    assert len(grads) == 7
+    for k, gr in grads.items():
+        assert gr is not None and torch.isfinite(gr).all() and float(gr.abs().max()) > 0, k
+    with torch.no_grad():  # numbers away from zero: the forecast changes, the climatology stays a solution
+        full.oro.fill_(0.5), full.thermal.fill_(0.1), full.friction.fill_(0.2), full.log_nu.fill_(0.5)
+        full.region.normal_(0, 0.3), full.amp_moisture.fill_(0.3)
+        c = full(zeta[1:2], zc, [2], src=src)[2]
+        assert float((c - a).abs().max()) > 1e-3 * float(a.abs().max())
+        psi_c = full.inverse(zeta[:1])
+        still = full(zeta[:1], zc, [2], src=0 * src)[2]
+        assert float((still - psi_c).abs().max()) < 1e-3 * float(psi_c.abs().max())
+    d = full.describe()["processes"]
+    assert set(d) == set(TL.PROCESSES) and d["orography"]["levels_hPa"] == [850, 925, 1000]
+    again = TL.Core(g, couple=0.4, processes=TL.PROCESSES, orog=orog)
+    again.load_state_dict(plain.state_dict(), strict=False)
+    again.set_processes(d)
+    with torch.no_grad():
+        e = again(zeta[1:2], zc, [2], src=src)[2]
+    assert float((e - c).abs().max()) < 1e-4 * float(c.abs().max())

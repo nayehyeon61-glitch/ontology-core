@@ -18,6 +18,7 @@ from .onto import TC, Onto
 PREFIX = f"""PREFIX tc: <{TC}>
 PREFIX pso: <{pso.PSO}>
 PREFIX bfo: <{pso.BFO}>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 """
 
 
@@ -111,6 +112,25 @@ QUESTIONS = {
                          "under which law?",
              "SELECT ?upper ?lower ?law WHERE { ?a tc:coupledByStretching ?b . ?a tc:level ?upper . ?b tc:level ?lower . "
              "tc:coupledByStretching tc:underLaw ?law }",
+             lambda o, r: None),
+    "CQ22": ("dynamics", "Which processes add to the tendency of the transition, under which law, and on how many "
+                         "levels?",
+             "SELECT ?process ?law (COUNT(?level) AS ?levels) WHERE { ?process a tc:Forcing ; tc:addsTo ?t ; "
+             "tc:followsLaw ?law ; tc:actsOn ?level . ?t a tc:Transition } GROUP BY ?process ?law",
+             lambda o, r: None),
+    "CQ24": ("dynamics", "Which classes of layers were formed, between which pressures, and which levels are their "
+                         "members?",
+             "SELECT ?class ?from ?to (GROUP_CONCAT(STR(?p); separator=' ') AS ?levels) WHERE { ?class rdfs:subClassOf "
+             "tc:LayerClass ; tc:pressureFrom ?from ; tc:pressureTo ?to . ?m a ?class ; tc:level ?p } "
+             "GROUP BY ?class ?from ?to",
+             lambda o, r: None),
+    "CQ25": ("dynamics", "Which classes of processes have a member that was admitted?",
+             "SELECT ?class (COUNT(?process) AS ?members) WHERE { ?class rdfs:subClassOf tc:Forcing . "
+             "?process a ?class } GROUP BY ?class",
+             lambda o, r: None),
+    "CQ23": ("dynamics", "Which properties force the flow without being moved by a transition?",
+             "SELECT ?process ?property WHERE { ?process a tc:Forcing ; tc:forcedBy ?property . "
+             "FILTER NOT EXISTS { ?t a tc:Transition ; tc:moves ?property } }",
              lambda o, r: None),
 }
 

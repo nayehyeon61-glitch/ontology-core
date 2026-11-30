@@ -36,7 +36,7 @@ def loss_of(core, fields, days, leads, w):
     with torch.no_grad():
         psi0 = core.inverse(z0)
         truth = {L: core.inverse(fields.zeta(days + L)) for L in leads}
-    psi = core(z0, fields.clim(days, max(leads)), leads)
+    psi = core(z0, fields.clim(days, max(leads)), leads, src=fields.sources(days))
     rel = {}
     for L in leads:
         num = ((psi[L] - truth[L]) ** 2 * w).mean((0, 2, 3))
@@ -52,7 +52,7 @@ def moments(core, fields, days, leads, w):
     zc = fields.clim(days, max(leads))
     with torch.no_grad():
         psi0 = core.inverse(z0)
-    psi = core(z0, zc, leads)
+    psi = core(z0, zc, leads, src=fields.sources(days))
     out = {}
     for L in leads:
         with torch.no_grad():
@@ -95,6 +95,15 @@ def main():
     ap.add_argument("--init", default=None, help="core.pt to start from (numbers it does not hold keep their first value)")
     ap.add_argument("--couple", type=float, default=0.0,
                     help="first value of the learned factor on the stretching coupling between levels (0: none)")
+    ap.add_argument("--processes", nargs="*", default=[], choices=list(TL.PROCESSES),
+                    help="processes added to the transition (entities of the dynamics layer); their numbers start "
+                         "at no effect")
+    ap.add_argument("--layers", type=int, default=0, choices=[0, 2, 3, 4],
+                    help="classes of layers: the levels share deformation length and return time within a class, "
+                         "and the pressures where a class ends are learned (0: every level has its own numbers)")
+    ap.add_argument("--lr-new", type=float, default=None,
+                    help="learning rate of the numbers that --init does not hold (default: --lr)")
+    ap.add_argument("--steps", type=int, default=0, help="number of steps (default: from --epochs)")
     ap.add_argument("--level-weights", type=float, nargs="+", default=None,
                     help="weight of each level in the loss and in the choice on the dev year (default: equal)")
     ap.add_argument("--lead-weights", type=float, nargs="+", default=None,
@@ -110,11 +119,32 @@ def main():
         Tm = np.array([(data._clim[:, c] * data.grid.w[None]).mean() for c in np.arange(C.NCH)[C.lev("t")]])
         cfg.update(couple=a.couple, stab=[float(x) for x in TL.stability(Tm)])
         log("static stability between levels (1e-6 m2 s-2 Pa-2): " + " ".join(f"{x * 1e6:.2f}" for x in cfg["stab"]))
-    core = TL.Core(data.grid, **cfg)
+    if a.processes:
+        cfg["processes"] = list(a.processes)
+        if "orography" in a.processes:  # height of the surface in m (the archive holds its geopotential)
+            cfg["orog"] = (np.load(os.path.join(a.data, "static.npz"))["orog"] / 9.80665).tolist()
+    new = []
     if a.init:
         ck = torch.load(a.init, weights_only=False)
-        missing = core.load_state_dict(ck["state"], strict=False)
-        log(f"started from {a.init} (dev {ck.get('dev')}); not in it: {list(missing.missing_keys)}")
+        if not a.couple and ck["config"].get("couple"):  # the structure of the model that is continued
+            cfg.update(couple=ck["config"]["couple"], stab=ck["config"]["stab"])
+        for k in ("processes", "orog"):
+            if k in ck["config"] and k not in cfg:
+                cfg[k] = ck["config"][k]
+        if ck["config"].get("processes"):
+            cfg["processes"] = sorted(set(cfg.get("processes", [])) | set(ck["config"]["processes"]))
+        if ck["config"].get("layers") and not a.layers:
+            cfg["layers"] = ck["config"]["layers"]
+    if a.layers:
+        cfg["layers"] = a.layers
+    core = TL.Core(data.grid, **cfg)
+    if a.init:
+        if cfg.get("layers") and not ck["config"].get("layers"):  # the classes start from the means of their members
+            missing = core.tie_from(ck["state"])
+        else:
+            missing = list(core.load_state_dict(ck["state"], strict=False).missing_keys)
+        new = [k for k in missing if k in dict(core.named_parameters())]
+        log(f"started from {a.init} (dev {ck.get('dev')}); not in it: {missing}")
     fields = TL.Fields(core, data)
     for name, p in (("S", core.S), ("mu", core.raw_mu2), ("r", core.raw_r)):
         p.requires_grad_(name not in a.freeze)
@@ -134,9 +164,16 @@ def main():
     dev = data.days([DEV], hi=hi)
     dev = dev[np.linspace(0, len(dev) - 1, a.dev_days).astype(int)]
     rng = np.random.default_rng(0)
-    opt = torch.optim.Adam([p for p in core.parameters() if p.requires_grad], lr=a.lr)
-    steps = int(a.epochs * len(tr) / a.batch)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, max(steps, 1), eta_min=a.lr * 0.1)
+    named = [(k, p) for k, p in core.named_parameters() if p.requires_grad]
+    groups = [{"params": [p for k, p in named if k not in new], "lr": a.lr}]
+    if new:
+        groups.append({"params": [p for k, p in named if k in new], "lr": a.lr_new or a.lr})
+    opt = torch.optim.Adam(groups)
+    steps = a.steps or int(a.epochs * len(tr) / a.batch)
+    floor = [0.1 * g["lr"] for g in groups]
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, [
+        (lambda k, f=f, g=g: (f + 0.5 * (g["lr"] - f) * (1 + np.cos(np.pi * min(k, steps) / max(steps, 1)))) / g["lr"])
+        for f, g in zip(floor, groups)])  # a cosine from each group's rate down to a tenth of it
 
     def on_dev():
         with torch.no_grad():
@@ -205,6 +242,19 @@ def main():
         del loss, rel  # the graph of this step is freed before the next one is built (half the peak memory)
         if a.limit and step >= a.limit:
             break
+    if cfg.get("layers"):  # judged and stored: the model with every level in exactly one class
+        ck = torch.load(os.path.join(a.out, "core.pt"), weights_only=False)
+        core.load_state_dict(ck["state"])
+        core.hard = True
+        d, per = on_dev()
+        cfg["hard"] = True
+        torch.save({"config": cfg, "state": core.state_dict(), "step": ck["step"], "dev": d, "dev_soft": ck["dev"],
+                    "dev_by_lead_level": {L: per[L].tolist() for L in a.leads}}, os.path.join(a.out, "core.pt"))
+        rec = json.load(open(os.path.join(a.out, "train.json")))
+        rec.update(hard={"dev": d, "by_lead": {L: float(per[L].mean()) for L in a.leads}}, learned=core.describe())
+        json.dump(rec, open(os.path.join(a.out, "train.json"), "w"), indent=1)
+        log(f"with every level in one class: dev {d:.4f} " + " ".join(f"{L}d {per[L].mean():.3f}" for L in a.leads)
+            + " | classes " + json.dumps(core.describe()["layer_classes"]["members"]))
     log(f"best dev {best[0]:.4f} at step {best[1]} (start {d0:.4f})")
 
 

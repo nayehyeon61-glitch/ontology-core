@@ -23,6 +23,18 @@ and what the flow carries is zeta_l + f + (G psi)_l, so that the thickness betwe
 too and a wave can grow at the expense of the temperature contrast (baroclinic growth). The inverse is taken in
 the vertical modes of -mu2 + G (a symmetric eigenproblem of the size of the number of levels).
 
+Processes that can be added to the transition (entities of the ontology's dynamics layer, each with numbers of its
+own; all start at "no effect", so a model with a new process starts as the model without it):
+
+    orography   the flow over mountains stretches the lowest layers: what is carried gets + kappa_l f h / H
+    thermal     an anomaly of the thickness between levels (temperature) returns at a rate of its own:
+                - a_l (G psi - the same of the climatology)_l
+    friction    the relative vorticity of the lowest levels is spun down: - e_l (zeta_l - climatology)
+    diffusion   the scale-selective damping has a factor per level: nu4 exp(d_l)
+    regions     the return time depends on the latitude belt: r_l exp(sum_k c_lk m_k(latitude))
+    moisture    an anomaly of the column water vapour of the initial day forces the flow while it fades
+    surface     the same for the anomaly of the 2 m temperature
+
 The climatology is a solution of this equation by construction, so the transition moves anomalies and the mean
 state stays where the data have it. One day is n_sub Runge-Kutta steps; L days are L such days, one after another,
 each from the state the day before left: nothing is fitted per lead.
@@ -32,10 +44,31 @@ import torch
 from torch.utils.checkpoint import checkpoint
 
 from . import contract as C
+from .processes import ACTS_ON, BELT_EDGES, LAYER_EDGES, PROCESSES, REGIONS, SOURCES
 from .transition import Sphere
 
 
 F0 = 2 * C.OMEGA * np.sin(np.deg2rad(45.0))  # Coriolis parameter of the quasi-geostrophic coupling
+H_SCALE = 8.0e3  # m: depth over which a mountain of height h squeezes the column (f h / H)
+FORCE_UNIT = 1.0e-5 / C.DAY  # a forcing of 1 changes q by 1e-5 1/s in a day, per standard deviation of its source
+NU_MAX = 1.6  # the factor on the scale-selective damping stays below exp(1.6) = 5 (the explicit step is stable to 7)
+
+
+def memberships(lat_deg, width=8.0, edges=None):
+    """(belts, H): how much each latitude belongs to each belt (smooth edges, the belts sum to one)."""
+    e = torch.as_tensor(np.asarray(BELT_EDGES if edges is None else edges, np.float32))
+    return soft_classes(torch.as_tensor(np.asarray(lat_deg, np.float32)), e, width).T.numpy()
+
+
+def soft_classes(x, edges, width, hard=False):
+    """(len(x), len(edges) + 1): membership of every x in the classes that the edges separate. A class holds the
+    x between two edges; the memberships of an x sum to one. hard: every x in one class only."""
+    s = torch.sigmoid((x[:, None] - edges[None, :]) * (4.0 / width))
+    one, zero = torch.ones_like(s[:, :1]), torch.zeros_like(s[:, :1])
+    m = torch.cat([one, s], 1) - torch.cat([s, zero], 1)
+    if hard:
+        m = torch.nn.functional.one_hot(m.argmax(1), m.shape[1]).to(m.dtype)
+    return m
 
 
 def _t(x):
@@ -60,9 +93,15 @@ def standard_temperature(p=None):
 
 
 class Core(torch.nn.Module):
-    def __init__(self, g, n_sub=12, nu4=2.0e16, mu_km=2000.0, relax_days=30.0, couple=0.0, stab=None):
+    def __init__(self, g, n_sub=12, nu4=2.0e16, mu_km=2000.0, relax_days=30.0, couple=0.0, stab=None,
+                 processes=(), orog=None, layers=0, hard=False):
         """couple: first value of the learned factor on the stretching coupling between levels (0: no coupling,
-        every level on its own). stab: static stability between neighbouring levels (default: standard atmosphere)."""
+        every level on its own). stab: static stability between neighbouring levels (default: standard atmosphere).
+        processes: names from PROCESSES that are added to the transition. orog: (H, W) height of the surface in m
+        (needed by the process orography).
+        layers: with K > 1 the levels are members of K classes of layers that follow one another in pressure. The
+        deformation length and the return time are numbers of the class, shared by its members, and the pressures
+        where one class ends are learned (soft memberships while learning; hard: every level in one class)."""
         super().__init__()
         s = Sphere(g)
         self.H, self.W, self.L, self.n_sub, self.nu4 = g.H, g.W, len(C.LEVELS_HPA), n_sub, float(nu4)
@@ -97,8 +136,13 @@ class Core(torch.nn.Module):
         self.register_buffer("d", _t(d[:, None]))
         # the numbers that are learned
         self.S = torch.nn.Parameter(torch.eye(self.L))
-        self.raw_mu2 = torch.nn.Parameter(torch.full((self.L,), self._inv_softplus(1.0 / (mu_km * 1e3) ** 2 / scale)))
-        self.raw_r = torch.nn.Parameter(torch.full((self.L,), self._inv_softplus(1.0 / relax_days)))
+        self.layers, self.hard = int(layers), bool(hard)
+        n_own = self.layers if self.layers > 1 else self.L  # numbers of the classes, or of every level
+        self.raw_mu2 = torch.nn.Parameter(torch.full((n_own,), self._inv_softplus(1.0 / (mu_km * 1e3) ** 2 / scale)))
+        self.raw_r = torch.nn.Parameter(torch.full((n_own,), self._inv_softplus(1.0 / relax_days)))
+        if self.layers > 1:
+            self.register_buffer("lnp", _t(np.log(np.asarray(C.LEVELS_HPA, float))))
+            self.layer_edge = torch.nn.Parameter(_t(np.log(LAYER_EDGES[self.layers])))  # ln(hPa), learned
         self.couple = float(couple)
         if self.couple > 0:
             p = np.asarray(C.LEVELS_PA, float)
@@ -110,17 +154,73 @@ class Core(torch.nn.Module):
             self.register_buffer("k0", _t(F0 ** 2 / (stab * np.diff(p) * dp.mean()) / scale))
             self.register_buffer("dsq", _t(np.sqrt(dp / dp.mean())))
             self.raw_k = torch.nn.Parameter(torch.full((self.L - 1,), self._inv_softplus(self.couple)))
+        # ---- processes added to the transition: every number starts where the process has no effect
+        self.processes = tuple(x for x in PROCESSES if x in set(processes))
+        unknown = set(processes) - set(PROCESSES)
+        assert not unknown, f"unknown processes {sorted(unknown)}"
+        lev = list(C.LEVELS_HPA)
+        zeros = lambda n: torch.nn.Parameter(torch.zeros(n))  # noqa: E731
+        if "orography" in self.processes:
+            assert orog is not None, "the process orography needs the height of the surface"
+            self.register_buffer("topo", _t(s.f * np.asarray(orog, float) / H_SCALE))  # (H, W), 1/s
+            self.register_buffer("oro_idx", torch.tensor([lev.index(p) for p in ACTS_ON["orography"]]))
+            self.oro = zeros(len(ACTS_ON["orography"]))
+        if "thermal" in self.processes:
+            assert self.couple > 0, "the process thermal acts on the thickness between coupled levels"
+            self.thermal = zeros(self.L)  # 1/day
+        if "friction" in self.processes:
+            self.register_buffer("fric_idx", torch.tensor([lev.index(p) for p in ACTS_ON["friction"]]))
+            self.friction = zeros(len(ACTS_ON["friction"]))  # 1/day
+        if "diffusion" in self.processes:
+            self.log_nu = zeros(self.L)
+        if "regions" in self.processes:
+            self.register_buffer("lat", _t(g.lat_deg))
+            self.region = torch.nn.Parameter(torch.zeros(self.L, len(REGIONS)))
+            self.belt_edge = torch.nn.Parameter(_t(BELT_EDGES) / 10.0)  # in tens of degrees, learned
+        self.sources = [x for x in self.processes if x in SOURCES]
+        for name in self.sources:
+            setattr(self, "amp_" + name, zeros(self.L))  # in FORCE_UNIT per standard deviation of the source
+            setattr(self, "raw_tau_" + name, torch.nn.Parameter(torch.tensor(self._inv_softplus(5.0))))  # days
 
     @staticmethod
     def _inv_softplus(y):
         return float(np.log(np.expm1(y))) if y < 20 else float(y)
 
     # ---- the numbers in physical units
+    LAYER_WIDTH = 0.25  # in ln(pressure): how sharp the boundary between two classes of layers is while learning
+
+    def layer_membership(self):
+        """(L, K): membership of every level in the classes of layers."""
+        return soft_classes(self.lnp, self.layer_edge, self.LAYER_WIDTH, self.hard)
+
+    def _per_level(self, raw):
+        v = torch.nn.functional.softplus(raw)
+        return self.layer_membership() @ v if self.layers > 1 else v
+
     def mu2(self):
-        return torch.nn.functional.softplus(self.raw_mu2) * self.lam_scale  # 1/m^2
+        return self._per_level(self.raw_mu2) * self.lam_scale  # 1/m^2, per level
 
     def rate(self):
-        return torch.nn.functional.softplus(self.raw_r) / C.DAY  # 1/s
+        return self._per_level(self.raw_r) / C.DAY  # 1/s, per level
+
+    def tie_from(self, state):
+        """Start the classes of layers from a model that has numbers per level: every class takes the mean of its
+        members (in the raw numbers), and everything else is copied."""
+        own = self.state_dict()
+        with torch.no_grad():
+            m = soft_classes(self.lnp, self.layer_edge, self.LAYER_WIDTH, True)  # (L, K)
+            for k in ("raw_mu2", "raw_r"):
+                if state[k].shape[0] == self.L and self.layers > 1:
+                    v = torch.nn.functional.softplus(state[k])
+                    mean = (m * v[:, None]).sum(0) / m.sum(0).clamp(min=1)
+                    own[k] = torch.log(torch.expm1(mean.clamp(min=1e-8)))
+                else:
+                    own[k] = state[k]
+            for k, v in state.items():
+                if k in own and k not in ("raw_mu2", "raw_r") and own[k].shape == v.shape:
+                    own[k] = v
+        self.load_state_dict(own)
+        return [k for k in own if k not in state]
 
     def vertical(self, mu2):
         """(G, mode_mu2, E) of the coupling between levels, or (None, None, None) without it.
@@ -205,44 +305,94 @@ class Core(torch.nn.Module):
         q = zeta - mu2[None, :, None, None] * psi
         return q if G is None else q + torch.einsum("lm,bmhw->blhw", G, psi)
 
-    def tendency(self, q, mu2, rate, qc, zc, adv_c, dqc, G=None, mode_mu2=None, E=None):
+    def _on_levels(self, idx, values):
+        """(L,) with `values` on the levels idx and zero elsewhere."""
+        return torch.zeros(self.L, dtype=values.dtype).scatter(0, idx, values)
+
+    BELT_WIDTH = 8.0  # degrees: how sharp the edge between two latitude belts is
+
+    def belts(self):
+        """(H, belts): membership of every latitude in the belts, with the learned edges."""
+        return soft_classes(self.lat, self.belt_edge * 10.0, self.BELT_WIDTH)
+
+    def carried_extra(self):
+        """What the processes add to the quantity the flow carries: (1, L, H, W) or None."""
+        if "orography" not in self.processes:
+            return None
+        return self._on_levels(self.oro_idx, self.oro)[None, :, None, None] * self.topo[None, None]
+
+    def forcing(self, src, day):
+        """(B, L, H, W) forcing of q during `day` (1 = the first day) from the initial anomalies src (B, sources,
+        H, W), each fading with a time scale of its own; None without such a process."""
+        if not self.sources or src is None:
+            return None
+        out = 0.0
+        for k, name in enumerate(self.sources):
+            tau = torch.nn.functional.softplus(getattr(self, "raw_tau_" + name))
+            amp = getattr(self, "amp_" + name) * torch.exp(-(day - 0.5) / tau) * FORCE_UNIT
+            out = out + amp[None, :, None, None] * src[:, k, None]
+        return out
+
+    def tendency(self, q, mu2, rate, qc, zc, adv_c, dqc, G=None, mode_mu2=None, E=None, stc=None, force=None):
         psi = self.psi_of(q, mu2, G, mode_mu2, E)
         zeta = q + mu2[None, :, None, None] * psi
         carried = zeta + self.f
+        st = None
         if G is not None:
             st = torch.einsum("lm,bmhw->blhw", G, psi)
             zeta = zeta - st
             carried = zeta + self.f + st
-        t = -(self.jacobian(self.steer(psi), carried) - adv_c) - rate[None, :, None, None] * (q - qc) \
-            - self.nu4 * self.lap(self.lap(zeta - zc)) + dqc
+        P = self.processes
+        if "orography" in P:
+            carried = carried + self.carried_extra()
+        damp = rate[None, :, None, None]
+        if "regions" in P:
+            damp = damp * torch.exp(self.region @ self.belts().T)[None, :, :, None]
+        nu = self.nu4
+        if "diffusion" in P:
+            nu = self.nu4 * torch.exp(self.log_nu.clamp(max=NU_MAX))[None, :, None, None]
+        t = -(self.jacobian(self.steer(psi), carried) - adv_c) - damp * (q - qc) \
+            - nu * self.lap(self.lap(zeta - zc)) + dqc
+        if "thermal" in P:
+            t = t - (self.thermal / C.DAY)[None, :, None, None] * (st - stc)
+        if "friction" in P:
+            t = t - (self._on_levels(self.fric_idx, self.friction) / C.DAY)[None, :, None, None] * (zeta - zc)
+        if force is not None:
+            t = t + force
         return self.polar(t)
 
-    def substep(self, q, mu2, rate, qc, zc, adv_c, dqc, G=None, mode_mu2=None, E=None):
+    def substep(self, q, mu2, rate, qc, zc, adv_c, dqc, G=None, mode_mu2=None, E=None, stc=None, force=None):
         h = C.DAY / self.n_sub
-        f = lambda x: self.tendency(x, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E)  # noqa: E731
+        f = lambda x: self.tendency(x, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E, stc, force)  # noqa: E731
         k1 = f(q)
         k2 = f(q + h / 2 * k1)
         k3 = f(q + h / 2 * k2)
         return q + h / 6 * (k1 + 2 * k2 + 2 * k3 + f(q + h * k3))
 
-    def one_day(self, q, zc, zc_next, mu2, rate, save_memory=False, G=None, mode_mu2=None, E=None):
+    def one_day(self, q, zc, zc_next, mu2, rate, save_memory=False, G=None, mode_mu2=None, E=None, force=None):
         """q a day later. zc, zc_next: relative vorticity of the climatology of this day and the next.
-        save_memory: keep only the state between substeps and recompute a substep when its gradient is needed."""
+        save_memory: keep only the state between substeps and recompute a substep when its gradient is needed.
+        force: (B, L, H, W) forcing of q during this day, or None."""
         pc, pc_next = self.inverse(zc), self.inverse(zc_next)
         qc = self.q_of(zc, pc, mu2, G)
         dqc = (self.q_of(zc_next, pc_next, mu2, G) - qc) / C.DAY
-        carried = zc + self.f if G is None else zc + self.f + torch.einsum("lm,bmhw->blhw", G, pc)
+        stc = None if G is None else torch.einsum("lm,bmhw->blhw", G, pc)
+        carried = zc + self.f if G is None else zc + self.f + stc
+        if "orography" in self.processes:
+            carried = carried + self.carried_extra()
         adv_c = self.jacobian(self.steer(pc), carried)
         for _ in range(self.n_sub):
             if save_memory:
-                q = checkpoint(self.substep, q, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E, use_reentrant=False)
+                q = checkpoint(self.substep, q, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E, stc, force,
+                               use_reentrant=False)
             else:
-                q = self.substep(q, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E)
+                q = self.substep(q, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E, stc, force)
         return q
 
-    def forward(self, zeta0, zc, leads, save_memory=True):
+    def forward(self, zeta0, zc, leads, save_memory=True, src=None):
         """zeta0 (B, L, H, W): relative vorticity of the initial day. zc (B, days + 1, L, H, W): that of the
-        climatology of the initial day and of every day after it. Returns {lead: psi of that day}."""
+        climatology of the initial day and of every day after it. src (B, sources, H, W): the initial anomalies
+        that force the flow (Fields.sources), for the processes that have one. Returns {lead: psi of that day}."""
         mu2, rate = self.mu2(), self.rate()
         G, mode_mu2, E = self.vertical(mu2)
         zeta0 = self.polar(zeta0)
@@ -250,7 +400,8 @@ class Core(torch.nn.Module):
         out = {}
         for day in range(1, max(leads) + 1):
             a, b = zc[:, day - 1], zc[:, day]
-            q = self.one_day(q, a, b, mu2, rate, save_memory and q.requires_grad, G, mode_mu2, E)
+            q = self.one_day(q, a, b, mu2, rate, save_memory and q.requires_grad, G, mode_mu2, E,
+                             self.forcing(src, day))
             if day in leads:
                 out[day] = self.psi_of(q, mu2, G, mode_mu2, E)
         return out
@@ -267,7 +418,60 @@ class Core(torch.nn.Module):
                 out["stretching_factor"] = torch.nn.functional.softplus(self.raw_k).tolist()
                 out["static_stability"] = self.stab
                 out["mode_deformation_km"] = [float(1e-3 / np.sqrt(max(float(x), 1e-30))) for x in mode_mu2]
+        if self.processes:
+            out["processes"] = self.describe_processes()
+        if self.layers > 1:
+            with torch.no_grad():
+                m = soft_classes(self.lnp, self.layer_edge, self.LAYER_WIDTH, True).numpy()
+                sp = torch.nn.functional.softplus
+                out["layer_classes"] = {
+                    "edges_hPa": torch.exp(self.layer_edge).tolist(), "hard": self.hard,
+                    "members": [[int(p) for p, x in zip(C.LEVELS_HPA, m[:, k]) if x > 0.5] for k in range(self.layers)],
+                    "deformation_length_km": [float(1e-3 / np.sqrt(x)) for x in (sp(self.raw_mu2) * self.lam_scale)],
+                    "relaxation_time_days": [float(1 / x) for x in sp(self.raw_r)]}
         return out
+
+    def describe_processes(self):
+        """{process: its learned numbers}, in the units the ontology stores."""
+        out = {}
+        with torch.no_grad():
+            P = self.processes
+            if "orography" in P:
+                out["orography"] = {"levels_hPa": ACTS_ON["orography"], "strength": self.oro.tolist(),
+                                    "depth_m": H_SCALE}
+            if "thermal" in P:
+                out["thermal"] = {"rate_per_day": self.thermal.tolist()}
+            if "friction" in P:
+                out["friction"] = {"levels_hPa": ACTS_ON["friction"], "rate_per_day": self.friction.tolist()}
+            if "diffusion" in P:
+                out["diffusion"] = {"factor": torch.exp(self.log_nu.clamp(max=NU_MAX)).tolist()}
+            if "regions" in P:
+                out["regions"] = {"names": [r[0] for r in REGIONS], "factor": torch.exp(self.region).tolist(),
+                                  "edges": (self.belt_edge * 10.0).tolist()}
+            for name in self.sources:
+                out[name] = {"source": SOURCES[name], "strength": getattr(self, "amp_" + name).tolist(),
+                             "fading_days": float(torch.nn.functional.softplus(getattr(self, "raw_tau_" + name)))}
+        return out
+
+    def set_processes(self, numbers):
+        """Put stored numbers (the format of describe_processes) back into the model."""
+        with torch.no_grad():
+            f32 = lambda x: torch.as_tensor(np.asarray(x, np.float32))  # noqa: E731
+            for name, n in numbers.items():
+                if name == "orography":
+                    self.oro.copy_(f32(n["strength"]))
+                elif name == "thermal":
+                    self.thermal.copy_(f32(n["rate_per_day"]))
+                elif name == "friction":
+                    self.friction.copy_(f32(n["rate_per_day"]))
+                elif name == "diffusion":
+                    self.log_nu.copy_(torch.log(f32(n["factor"])))
+                elif name == "regions":
+                    self.region.copy_(torch.log(f32(n["factor"])))
+                    self.belt_edge.copy_(f32(n["edges"]) / 10.0)
+                else:
+                    getattr(self, "amp_" + name).copy_(f32(n["strength"]))
+                    getattr(self, "raw_tau_" + name).fill_(self._inv_softplus(float(n["fading_days"])))
 
 
 class Fields:
@@ -289,6 +493,17 @@ class Fields:
         """(B, n_days + 1, L, H, W): the climatology's vorticity on the initial day and the days after it."""
         doy = self.data.doy[np.asarray(days)]
         return torch.stack([self.zc[(doy + k) % len(self.zc)] for k in range(n_days + 1)], 1)
+
+    def sources(self, days):
+        """(B, sources, H, W): the anomalies of the initial day that force the flow, in standard deviations of
+        their variable; None if the transition has no such process."""
+        if not self.core.sources:
+            return None
+        days = np.asarray(days)
+        ch = [C.IDX[SOURCES[name]] for name in self.core.sources]
+        x = self.data.x[days][:, ch]
+        cl = self.data._clim[self.data.doy[days]][:, ch]
+        return _t((x - cl) / self.data.std[ch][None, :, None, None])
 
 
 class Learned:
@@ -320,15 +535,16 @@ class Learned:
                 z0 = self.fields.zeta(d)
                 psi0 = self.core.inverse(z0)
                 zc = self.fields.clim(d, max(leads))
+                src = self.fields.sources(d)
                 if self.members <= 1:
-                    psi = self.core(z0, zc, leads)
+                    psi = self.core(z0, zc, leads, src=src)
                 else:
                     psi = {L: 0.0 for L in leads}
                     for k in range((self.members + 1) // 2):
                         ab = np.array([self._perturbation(t, k) for t in d])
                         dz = self.eps * (self.fields.zeta(ab[:, 0]) - self.fields.zeta(ab[:, 1]))
                         for sign in ((1.0, -1.0) if 2 * k + 1 < self.members else (1.0,)):
-                            one = self.core(z0 + sign * dz, zc, leads)
+                            one = self.core(z0 + sign * dz, zc, leads, src=src)
                             for L in leads:
                                 psi[L] = psi[L] + one[L] / self.members
                 for L in leads:
