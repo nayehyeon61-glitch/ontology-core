@@ -1,0 +1,137 @@
+{"round": 1, "eq": "v", "term": "ddp(v)*id(omega)", "stage": "evidence", "result": "retracted", "gain": 0.00011722885249445397}
+{"round": 1, "eq": "Phi", "term": "ddphi(sp)*id(alpha_s)*id(inv_a)*id(v1000)", "stage": "evidence", "result": "retracted", "gain": 3.254012618391505e-05}
+{"round": 1, "eq": "T", "term": "ddp(T)*id(omega)", "stage": "evidence", "result": "retracted", "gain": 1.4439905898798455e-05}
+{"round": 1, "eq": "u", "term": "ddp(u)*id(omega)", "stage": "evidence", "result": "retracted", "gain": -6.439366762402143e-06}
+{"round": 1, "eq": "sp", "term": "ddphi(sp)*id(inv_a)*id(v1000)", "stage": "evidence", "result": "retracted", "gain": -2.628411204566583e-05}
+{"round": 1, "eq": "sp", "term": "ddlam(sp)*id(inv_a_cosphi)*id(u1000)", "stage": "evidence", "result": "retracted", "gain": -3.521289432422553e-05}
+{"round": 1, "eq": "v", "term": "ddphi(v)*id(inv_a)*id(v)", "stage": "evidence", "result": "retracted", "gain": -7.044177357662385e-05}
+{"round": 1, "eq": "sp", "term": "id(omega1000)", "stage": "evidence", "result": "retracted", "gain": -7.685752557561043e-05}
+{"round": 1, "eq": "Phi", "term": "ddlam(sp)*id(alpha_s)*id(inv_a_cosphi)*id(u1000)", "stage": "evidence", "result": "retracted", "gain": -0.00010275280498781708}
+{"round": 1, "eq": "msl", "term": "id(omega1000)", "stage": "evidence", "result": "retracted", "gain": -0.00012600696928682237}
+{"round": 1, "eq": "msl", "term": "ddphi(msl)*id(inv_a)*id(v1000)", "stage": "evidence", "result": "retracted", "gain": -0.0001489847419954976}
+{"round": 1, "eq": "u", "term": "id(tanphi_over_a)*id(u)*id(v)", "stage": "evidence", "result": "retracted", "gain": -0.00020014849019605457}
+{"round": 1, "eq": "t2m", "term": "ddlam(t2m)*id(inv_a_cosphi)*id(u1000)", "stage": "evidence", "result": "retracted", "gain": -0.00025903025105357413}
+{"round": 1, "eq": "v", "term": "id(tanphi_over_a)*id(u)^2", "stage": "evidence", "result": "retracted", "gain": -0.00027874819429626885}
+{"round": 1, "eq": "T", "term": "id(Tv)*id(kappa_over_p)*id(omega)", "stage": "evidence", "result": "retracted", "gain": -0.00045081570320488346}
+{"round": 1, "eq": "u", "term": "ddphi(u)*id(inv_a)*id(v)", "stage": "evidence", "result": "retracted", "gain": -0.0004901065985782257}
+{"round": 2, "eq": "u", "term": "anom(u)*id(qsat)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.01958197718081841}
+{"round": 2, "eq": "u", "term": "anom(u)*id(q)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.0017264654214846284}
+{"round": 2, "eq": "u", "term": "id(nu)*lap(u)", "stage": "evidence", "result": "accepted", "gain": 0.0068102039010475846}
+{"round": 2, "eq": "u", "term": "anom(u)*id(inv_a)*id(u)", "stage": "evidence", "result": "accepted", "gain": 0.0011257293692450432}
+{"round": 2, "eq": "u", "term": "ddphi(Phi)*id(qsat)*id(tanphi_over_a)", "stage": "evidence", "result": "rejected", "gain": 0.004940362264653969}
+{"round": 2, "eq": "u", "term": "ddphi(q)*id(f)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.005871147008143833}
+{"round": 2, "eq": "u", "term": "anom(u)*id(inv_a_cosphi)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.007199317544923374}
+{"round": 2, "eq": "u", "term": "id(q)*id(rate)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.006360010721990293}
+{"round": 2, "eq": "u", "term": "id(inv_a_cosphi)*id(ke)*id(q)", "stage": "evidence", "result": "rejected", "gain": 0.0036356300494995025}
+{"round": 2, "eq": "u", "term": "ddphi(vort)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.008808690118044527}
+{"round": 2, "eq": "u", "term": "ddphi(Phi)*id(q)*id(tanphi_over_a)", "stage": "evidence", "result": "rejected", "gain": 0.005332902167528769}
+{"round": 2, "eq": "u", "term": "ddphi(Phi)*id(tanphi_over_a)", "stage": "evidence", "result": "rejected", "gain": 0.00428926763887167}
+{"round": 2, "eq": "u", "term": "ddlam(ke)*id(inv_a_cosphi)", "stage": "evidence", "result": "rejected", "gain": 9.157345681465312e-06, "origin": "textbook"}
+{"round": 2, "eq": "u", "term": "ddphi(psit)*id(inv_a)", "stage": "evidence", "result": "accepted", "gain": 0.0012707171471984385, "origin": "textbook"}
+{"round": 2, "eq": "u", "term": "id(absvort)*id(v)", "stage": "evidence", "result": "rejected", "gain": 0.0002505488903141728, "origin": "textbook"}
+{"round": 2, "eq": "u", "term": "id(agx)", "stage": "evidence", "result": "rejected", "gain": 0.00015120392717601905, "origin": "textbook"}
+{"round": 2, "eq": "v", "term": "anom(v)*id(qsat)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.02516579533200934}
+{"round": 2, "eq": "v", "term": "id(nu)*lap(v)", "stage": "evidence", "result": "rejected", "gain": 0.018814664743185314}
+{"round": 2, "eq": "v", "term": "anom(v)*id(q)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.0014205029578651246}
+{"round": 2, "eq": "v", "term": "id(q)*id(rate)*id(v)", "stage": "evidence", "result": "accepted", "gain": 0.001140824492723111}
+{"round": 2, "eq": "v", "term": "anom(v)*id(inv_a_cosphi)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.0173177006356853}
+{"round": 2, "eq": "v", "term": "id(rate)*id(v)", "stage": "evidence", "result": "accepted", "gain": 0.03837309260972921}
+{"round": 2, "eq": "v", "term": "id(qsat)*id(rate)*id(v)", "stage": "evidence", "result": "rejected", "gain": 0.02138208533112522}
+{"round": 2, "eq": "v", "term": "dlag(v)*id(qsat)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.006337143771049325}
+{"round": 2, "eq": "v", "term": "id(inv_a)*id(u)*id(v)", "stage": "evidence", "result": "rejected", "gain": 0.021147566769499707}
+{"round": 2, "eq": "v", "term": "ddlam(q)*id(ke)*id(tanphi_over_a)", "stage": "evidence", "result": "rejected", "gain": 0.007475242951048858}
+{"round": 2, "eq": "v", "term": "ddlam(q)*id(Phi)*id(tanphi_over_a)", "stage": "evidence", "result": "rejected", "gain": 0.004157251057294031}
+{"round": 2, "eq": "v", "term": "ddlam(q)*id(f)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.004953950351524544}
+{"round": 2, "eq": "v", "term": "ddlam(psit)*id(inv_a_cosphi)", "stage": "evidence", "result": "rejected", "gain": 0.000618686432978216, "origin": "textbook"}
+{"round": 2, "eq": "v", "term": "ddphi(ke)*id(inv_a)", "stage": "evidence", "result": "rejected", "gain": 9.897839840955491e-06, "origin": "textbook"}
+{"round": 2, "eq": "v", "term": "id(absvort)*id(u)", "stage": "evidence", "result": "rejected", "gain": 9.585764861870516e-05, "origin": "textbook"}
+{"round": 2, "eq": "v", "term": "id(agy)", "stage": "evidence", "result": "rejected", "gain": 5.262385604982989e-05, "origin": "textbook"}
+{"round": 2, "eq": "T", "term": "anom(T)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.03131157915064042}
+{"round": 2, "eq": "T", "term": "id(nu)*lap(T)", "stage": "evidence", "result": "accepted", "gain": 0.001482203553131889}
+{"round": 2, "eq": "T", "term": "id(nu)*lap(Tv)", "stage": "evidence", "result": "rejected", "gain": 0.013328238113385113}
+{"round": 2, "eq": "T", "term": "id(nu)*id(q)*lap(Tv)", "stage": "evidence", "result": "rejected", "gain": 0.00895703967410065}
+{"round": 2, "eq": "T", "term": "id(nu)*id(qsat)*lap(T)", "stage": "wellposed", "result": "rejected", "gain": 0.008647071234998582, "reason": "negative diffusivity at lead 1 (backward heat equation)"}
+{"round": 2, "eq": "T", "term": "id(nu)*id(q)*lap(T)", "stage": "wellposed", "result": "rejected", "gain": 0.009104480169208506, "reason": "negative diffusivity at lead 10 (backward heat equation)"}
+{"round": 2, "eq": "T", "term": "anom(T)*id(qsat)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.013131070973129003}
+{"round": 2, "eq": "T", "term": "id(nu)*id(qsat)*lap(Tv)", "stage": "evidence", "result": "rejected", "gain": 0.008732745001809261}
+{"round": 2, "eq": "T", "term": "anom(T)*id(inv_a_cosphi)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.011185635871632016}
+{"round": 2, "eq": "T", "term": "anom(T)*id(q)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.013754705265837178}
+{"round": 2, "eq": "T", "term": "anom(t2m)*id(qsat)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.0034319361046380586}
+{"round": 2, "eq": "T", "term": "anom(T)*id(inv_a)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.01648119702869444}
+{"round": 2, "eq": "T", "term": "id(omega)*id(stab)", "stage": "evidence", "result": "rejected", "gain": 0.0003229763462488794, "origin": "textbook"}
+{"round": 2, "eq": "q", "term": "anom(q)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.02875503963623094}
+{"round": 2, "eq": "q", "term": "anom(q)*id(qsat)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.020364518497168388}
+{"round": 2, "eq": "q", "term": "anom(q)*id(q)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.017130440300334226}
+{"round": 2, "eq": "q", "term": "id(nu)*id(q)*lap(q)", "stage": "evidence", "result": "accepted", "gain": 0.0012419328166657084}
+{"round": 2, "eq": "q", "term": "id(nu)*id(qsat)*lap(q)", "stage": "evidence", "result": "rejected", "gain": 0.013295194001676891}
+{"round": 2, "eq": "q", "term": "dlag(q)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.004607237995122887}
+{"round": 2, "eq": "q", "term": "id(q)^2*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.0032732578100106435}
+{"round": 2, "eq": "q", "term": "anom(q)*id(inv_a_cosphi)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.006379306364345666}
+{"round": 2, "eq": "q", "term": "anom(q)*id(inv_a)*id(u)", "stage": "evidence", "result": "accepted", "gain": 0.0014762399041691465}
+{"round": 2, "eq": "q", "term": "anom(q)*id(tanphi_over_a)*id(v)", "stage": "evidence", "result": "rejected", "gain": 0.00029736388599729824}
+{"round": 2, "eq": "q", "term": "ddlam(u)*id(inv_a)*id(qsat)", "stage": "evidence", "result": "rejected", "gain": 0.00038680670889032487}
+{"round": 2, "eq": "q", "term": "anom(v)*id(qsat)*id(tanphi_over_a)", "stage": "evidence", "result": "rejected", "gain": 0.0005644952421059168}
+{"round": 2, "eq": "Phi", "term": "anom(Phi)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.028366667170608456}
+{"round": 2, "eq": "Phi", "term": "anom(Phi)*id(q)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.013954898655548359}
+{"round": 2, "eq": "Phi", "term": "anom(msl)*id(alpha_s)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.015518275506003432}
+{"round": 2, "eq": "Phi", "term": "anom(Phi)*id(qsat)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.013574747859369851}
+{"round": 2, "eq": "Phi", "term": "anom(sp)*id(alpha_s)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.015990516105415242}
+{"round": 2, "eq": "Phi", "term": "anom(Phi)*id(inv_a)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.015438805982324694}
+{"round": 2, "eq": "Phi", "term": "id(nu)*id(q)*lap(Phi)", "stage": "wellposed", "result": "rejected", "gain": 0.008837521026074602, "reason": "negative diffusivity at lead 10 (backward heat equation)"}
+{"round": 2, "eq": "Phi", "term": "anom(Phi)*id(inv_a_cosphi)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.010033625122295525}
+{"round": 2, "eq": "Phi", "term": "id(nu)*lap(Phi)", "stage": "wellposed", "result": "rejected", "gain": 0.01562224000443141, "reason": "negative diffusivity at lead 10 (backward heat equation)"}
+{"round": 2, "eq": "Phi", "term": "ddlam(v)*id(f)*id(u)", "stage": "evidence", "result": "accepted", "gain": 0.002436315940618383}
+{"round": 2, "eq": "Phi", "term": "id(nu)*id(qsat)*lap(Phi)", "stage": "evidence", "result": "rejected", "gain": 0.008360841593575807}
+{"round": 2, "eq": "Phi", "term": "id(absvort)*id(nu)*id(vort)", "stage": "evidence", "result": "accepted", "gain": 0.0010361614511472106}
+{"round": 2, "eq": "Phi", "term": "ddlam(Phi)*id(inv_a_cosphi)*id(u)", "stage": "evidence", "result": "rejected", "gain": 0.0023781677867359408, "origin": "textbook"}
+{"round": 2, "eq": "Phi", "term": "ddphi(Phi)*id(inv_a)*id(v)", "stage": "evidence", "result": "accepted", "gain": 0.0023483300108917138, "origin": "textbook"}
+{"round": 2, "eq": "Phi", "term": "id(Rd_over_p)*id(Tv)*id(omega)", "stage": "evidence", "result": "rejected", "gain": 0.001139512088735778, "origin": "textbook"}
+{"round": 2, "eq": "Phi", "term": "id(f)*id(psit)", "stage": "evidence", "result": "rejected", "gain": 0.001215882665172946, "origin": "textbook"}
+{"round": 2, "eq": "t2m", "term": "ddphi(T1000)*id(inv_a)*id(v500)", "stage": "evidence", "result": "accepted", "gain": 0.0019049202824078793}
+{"round": 2, "eq": "t2m", "term": "ddphi(T850)*id(inv_a)*id(v500)", "stage": "evidence", "result": "rejected", "gain": 0.0023520917991769474}
+{"round": 2, "eq": "t2m", "term": "ddphi(t2m)*id(inv_a)*id(v500)", "stage": "evidence", "result": "rejected", "gain": 0.002916269268980365}
+{"round": 2, "eq": "t2m", "term": "ddphi(T1000)*id(inv_a)*id(v700)", "stage": "evidence", "result": "rejected", "gain": 0.0025229131845889152}
+{"round": 2, "eq": "t2m", "term": "ddphi(T850)*id(inv_a)*id(v700)", "stage": "evidence", "result": "rejected", "gain": 0.001716542353139644}
+{"round": 2, "eq": "t2m", "term": "ddphi(T1000)*id(inv_a_cosphi)*id(v500)", "stage": "evidence", "result": "rejected", "gain": 0.0012389422645473769}
+{"round": 2, "eq": "t2m", "term": "ddphi(T850)*id(inv_a_cosphi)*id(v500)", "stage": "evidence", "result": "rejected", "gain": 0.0008717622918099632}
+{"round": 2, "eq": "t2m", "term": "id(div1000)*id(t2m)", "stage": "evidence", "result": "accepted", "gain": 0.0034969908964840035}
+{"round": 2, "eq": "t2m", "term": "ddphi(t2m)*id(f)*id(q850)", "stage": "evidence", "result": "rejected", "gain": 0.0008029337800820324}
+{"round": 2, "eq": "t2m", "term": "ddphi(T1000)*id(inv_a_cosphi)*id(v700)", "stage": "evidence", "result": "rejected", "gain": 0.0006383200598647498}
+{"round": 2, "eq": "t2m", "term": "ddphi(T1000)*id(inv_a)*id(v850)", "stage": "evidence", "result": "rejected", "gain": 0.0012784365604446846}
+{"round": 2, "eq": "t2m", "term": "id(nu)*id(q850)*lap(t2m)", "stage": "evidence", "result": "accepted", "gain": 0.0013640501350602185}
+{"round": 2, "eq": "sp", "term": "id(nu)*id(q850)*lap(msl)", "stage": "evidence", "result": "rejected", "gain": 0.009420108798140286}
+{"round": 2, "eq": "sp", "term": "id(nu)*lap(msl)", "stage": "evidence", "result": "rejected", "gain": 0.010819237603003296}
+{"round": 2, "eq": "sp", "term": "anom(sp)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.03602367000429807}
+{"round": 2, "eq": "sp", "term": "anom(msl)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.0353720482455091}
+{"round": 2, "eq": "sp", "term": "dlag(msl)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.0041920032305226285}
+{"round": 2, "eq": "sp", "term": "dlag(sp)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.004340437179979034}
+{"round": 2, "eq": "sp", "term": "id(omega500)", "stage": "evidence", "result": "rejected", "gain": 0.0010555511815339702}
+{"round": 2, "eq": "sp", "term": "ddlam(omega500)", "stage": "evidence", "result": "rejected", "gain": 0.001881457805009229}
+{"round": 2, "eq": "sp", "term": "id(mfc)*id(rate)*id(u850)", "stage": "evidence", "result": "rejected", "gain": 0.002169626701595706}
+{"round": 2, "eq": "sp", "term": "id(mfc)*id(rate)*id(u700)", "stage": "evidence", "result": "rejected", "gain": 0.002444482388838015}
+{"round": 2, "eq": "sp", "term": "id(mfc)*id(rate)*id(u500)", "stage": "evidence", "result": "accepted", "gain": 0.002028756188570402}
+{"round": 2, "eq": "sp", "term": "anom(sp)*id(inv_a_cosphi)*id(u500)", "stage": "evidence", "result": "rejected", "gain": 0.011266861952680784}
+{"round": 2, "eq": "tcwv", "term": "anom(tcwv)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.028711836217218067}
+{"round": 2, "eq": "tcwv", "term": "anom(tcwv)*id(q850)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.017174959783111232}
+{"round": 2, "eq": "tcwv", "term": "id(nu)*id(q850)*lap(tcwv)", "stage": "evidence", "result": "rejected", "gain": 0.011095228836139226}
+{"round": 2, "eq": "tcwv", "term": "anom(tcwv)*id(inv_a_cosphi)*id(u500)", "stage": "evidence", "result": "rejected", "gain": 0.012205247843566913}
+{"round": 2, "eq": "tcwv", "term": "anom(tcwv)*id(inv_a)*id(u500)", "stage": "evidence", "result": "accepted", "gain": 0.0018809993577254547}
+{"round": 2, "eq": "tcwv", "term": "anom(tcwv)*id(inv_a_cosphi)*id(u700)", "stage": "evidence", "result": "rejected", "gain": 0.007397099190300682}
+{"round": 2, "eq": "tcwv", "term": "anom(tcwv)*id(inv_a)*id(u700)", "stage": "evidence", "result": "rejected", "gain": 0.007083566346877401}
+{"round": 2, "eq": "tcwv", "term": "id(div1000)*id(tcwv)", "stage": "evidence", "result": "accepted", "gain": 0.0011017290041379635}
+{"round": 2, "eq": "tcwv", "term": "ddphi(tcwv)*id(inv_a)*id(v500)", "stage": "evidence", "result": "rejected", "gain": 0.0032711036185373854}
+{"round": 2, "eq": "tcwv", "term": "ddphi(tcwv)*id(inv_a)*id(v700)", "stage": "evidence", "result": "rejected", "gain": 0.003059401282957841}
+{"round": 2, "eq": "tcwv", "term": "ddphi(tcwv)*id(inv_a_cosphi)*id(v500)", "stage": "evidence", "result": "rejected", "gain": 0.002642466177574798}
+{"round": 2, "eq": "tcwv", "term": "id(colq)*id(tanphi_over_a)*id(v700)", "stage": "evidence", "result": "rejected", "gain": 0.0027719028770972765}
+{"round": 2, "eq": "msl", "term": "anom(sp)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.03571341855803567}
+{"round": 2, "eq": "msl", "term": "anom(msl)*id(rate)", "stage": "evidence", "result": "accepted", "gain": 0.03600175981209752}
+{"round": 2, "eq": "msl", "term": "anom(sp)*id(q850)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.02233598764088135}
+{"round": 2, "eq": "msl", "term": "anom(msl)*id(q850)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.022461737395027936}
+{"round": 2, "eq": "msl", "term": "id(nu)*id(q850)*lap(msl)", "stage": "evidence", "result": "rejected", "gain": 0.009419940416483141}
+{"round": 2, "eq": "msl", "term": "dlag(sp)*id(q850)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.0034158897432292057}
+{"round": 2, "eq": "msl", "term": "anom(sp)*id(inv_a_cosphi)*id(u700)", "stage": "evidence", "result": "rejected", "gain": 0.008966516684890125}
+{"round": 2, "eq": "msl", "term": "anom(sp)*id(inv_a)*id(u700)", "stage": "evidence", "result": "rejected", "gain": 0.015977399658326674}
+{"round": 2, "eq": "msl", "term": "dlag(msl)*id(rate)", "stage": "evidence", "result": "rejected", "gain": 0.004528209835238106}
+{"round": 2, "eq": "msl", "term": "anom(sp)*id(inv_a_cosphi)*id(u500)", "stage": "evidence", "result": "rejected", "gain": 0.011030886823756303}
+{"round": 2, "eq": "msl", "term": "anom(sp)*id(inv_a)*id(u500)", "stage": "evidence", "result": "rejected", "gain": 0.018119346292873928}
+{"round": 2, "eq": "msl", "term": "ddphi(u1000)*id(sp)*id(tanphi_over_a)", "stage": "evidence", "result": "rejected", "gain": 0.003657517936470789}

@@ -1,0 +1,4 @@
+round,version,embed,gen,terms,proposed,accepted,retracted,dev_score_reencoded,relations_learned,ill_posed,dev_skill_d1,dev_skill_d3,dev_skill_d5,dev_skill_d10,dev_score,skill_u,skill_v,skill_T,skill_q,skill_Phi,skill_t2m,skill_sp,skill_tcwv,skill_msl,seconds,refused_ill_posed
+0,v000,onto-llama,zs,33,0,0,0,,0,0,-247.4946,-792.4107,-1802.5296,-6246.3345,-2272.1924,-157.6234,-200.5876,-94.3017,-148.1807,-4778.9593,-46.6824,-7680.2254,-29.5939,-7313.577,16.2,
+1,v001,onto-llama,zs,17,0,0,16,0.036,0,0,0.0609,0.0271,0.0275,0.0286,0.036,0.0329,0.0439,0.0585,0.0605,0.0428,0.0365,0.0,0.0431,0.0058,925.0,
+2,v002,onto-llama,zs,43,121,26,0,0.0359,8,0,0.2417,0.3067,0.3463,0.3786,0.3183,0.3059,0.4123,0.3533,0.3443,0.3511,0.0974,0.3424,0.3282,0.33,1755.9,4

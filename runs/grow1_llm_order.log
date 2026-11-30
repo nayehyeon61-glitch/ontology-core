@@ -1,0 +1,6 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 2073.79it/s]
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+order of the frozen LLM: diffusion (-0.900, gain +0.0000), regions (-0.939, gain +0.0017), moisture (-0.950, gain +0.0000), surface (-0.984, gain +0.0000), thermal (-1.005, gain +0.0027), waves (-1.011), cooling (-1.171), memory (-1.199, gain +0.0070), friction (-1.271, gain +0.0000), orography (-1.556, gain +0.0013)
+rank correlation of the frozen LLM's likelihood with the gate's gain: -0.29 (gain of the first day: -0.48)
+rank correlation of the tuned LLM's likelihood with the gate's gain: +0.33 (gain of the first day: +0.19)
+maxrss GB 4.640588
