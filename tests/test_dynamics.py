@@ -163,7 +163,7 @@ def test_classes_of_layers_share_numbers_and_are_stored():
         plain.raw_r.normal_(-2.0, 0.5), plain.raw_mu2.normal_(float(plain.raw_mu2[0]), 0.3)
     core = TL.Core(g, couple=0.4, layers=3)
     new = core.tie_from(plain.state_dict())
-    assert set(new) == {"layer_edge", "lnp"} and core.raw_r.shape == (3,) and torch.equal(core.S, plain.S)
+    assert set(new) == {"layer_edge", "lnp", "raw_mu2", "raw_r"} and core.raw_r.shape == (3,) and torch.equal(core.S, plain.S)
     m = core.layer_membership()
     assert m.shape == (C.NLEV, 3) and torch.allclose(m.sum(1), torch.ones(C.NLEV), atol=1e-6)
     u, v = torch.as_tensor(x[:, C.lev("u")]), torch.as_tensor(x[:, C.lev("v")])

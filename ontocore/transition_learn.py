@@ -220,7 +220,7 @@ class Core(torch.nn.Module):
                 if k in own and k not in ("raw_mu2", "raw_r") and own[k].shape == v.shape:
                     own[k] = v
         self.load_state_dict(own)
-        return [k for k in own if k not in state]
+        return [k for k in own if k not in state or state[k].shape != own[k].shape]  # what has to be learned anew
 
     def vertical(self, mu2):
         """(G, mode_mu2, E) of the coupling between levels, or (None, None, None) without it.
