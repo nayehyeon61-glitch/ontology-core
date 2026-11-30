@@ -1,0 +1,36 @@
+[   387s] control (no candidate, 40 steps): dev 0.5375 (start 0.5375)
+[   788s] orography  dev 0.5362 gain +0.0013 | ADMITTED: better than the control by 0.0013
+[  1184s] thermal    dev 0.5348 gain +0.0027 | refused: thermal: the thickness anomaly of a level would grow by itself
+[  1575s] friction   dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[  1958s] diffusion  dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[  2341s] regions    dev 0.5358 gain +0.0017 | ADMITTED: better than the control by 0.0017
+[  2721s] moisture   dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[  3098s] surface    dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[  3480s] memory     dev 0.5305 gain +0.0070 | ADMITTED: better than the control by 0.0070
+[  3879s] regions    added to memory: dev 0.5286, adds +0.0019 | ADMITTED
+[  4292s] orography  added to memory+regions: dev 0.5271, adds +0.0014 | ADMITTED
+[  4679s] layers 3: dev 0.5460 (soft 0.5439) | refused: 8 numbers instead of 24, score worse than the control by 0.0085 (more than the tolerance 0.001) | members [[50, 100], [200, 250, 300, 400, 500, 600, 700], [850, 925, 1000]]
+[  5095s] layers 4: dev 0.5410 (soft 0.5392) | refused: 11 numbers instead of 24, score worse than the control by 0.0035 (more than the tolerance 0.001) | members [[50, 100], [200, 250, 300, 400], [500, 600, 700, 850], [925, 1000]]
+[  5509s] layers 6: dev 0.5397 (soft 0.5382) | refused: 17 numbers instead of 24, score worse than the control by 0.0022 (more than the tolerance 0.001) | members [[50], [100], [200, 250, 300], [400], [500, 600, 700, 850], [925, 1000]]
+[  5509s] admitted entities: ['memory', 'regions', 'orography']; classes of layers: none
+[  8783s] together final (memory + regions + orography; classes of layers: none; 180 steps): dev 0.5124, control 0.5363, gain +0.0239 | passes
+[  8783s] ADMITTED into the ontology: memory + regions + orography; classes of layers: none
+[  8783s] GROW_DONE
+[     0s] control (no candidate, 40 steps): dev 0.5375 (start 0.5375)
+[     1s] orography  dev 0.5362 gain +0.0013 | ADMITTED: better than the control by 0.0013
+[     1s] thermal    dev 0.5348 gain +0.0027 | refused: thermal: the thickness anomaly of a level would grow by itself
+[     1s] friction   dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[     1s] diffusion  dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[     1s] regions    dev 0.5358 gain +0.0017 | ADMITTED: better than the control by 0.0017
+[     1s] moisture   dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[     1s] surface    dev 0.5375 gain +0.0000 | refused: gain 0.0000 below the threshold 0.0010
+[     1s] memory     dev 0.5305 gain +0.0070 | ADMITTED: better than the control by 0.0070
+[     1s] regions    added to memory: dev 0.5286, adds +0.0019 | ADMITTED
+[     1s] orography  added to memory+regions: dev 0.5271, adds +0.0014 | ADMITTED
+[     1s] layers 3: dev 0.5460 (soft 0.5439) | refused: 8 numbers instead of 24, score worse than the control by 0.0085 (more than the tolerance 0.001) | members [[50, 100], [200, 250, 300, 400, 500, 600, 700], [850, 925, 1000]]
+[     1s] layers 4: dev 0.5410 (soft 0.5392) | refused: 11 numbers instead of 24, score worse than the control by 0.0035 (more than the tolerance 0.001) | members [[50, 100], [200, 250, 300, 400], [500, 600, 700, 850], [925, 1000]]
+[     1s] layers 6: dev 0.5397 (soft 0.5382) | refused: 17 numbers instead of 24, score worse than the control by 0.0022 (more than the tolerance 0.001) | members [[50], [100], [200, 250, 300], [400], [500, 600, 700, 850], [925, 1000]]
+[     1s] admitted entities: ['memory', 'regions', 'orography']; classes of layers: none
+[     1s] together final (memory + regions + orography; classes of layers: none; 180 steps): dev 0.5124, control 0.5363, gain +0.0239 | passes
+[     1s] ADMITTED into the ontology: memory + regions + orography; classes of layers: none
+[     1s] GROW_DONE
