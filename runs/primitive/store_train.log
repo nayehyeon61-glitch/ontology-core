@@ -1,0 +1,16 @@
+{
+ "problems": [],
+ "triples": 8318,
+ "rebuilt_forecast_relative_difference": {
+  "1": 0.00026952059124596417,
+  "3": 0.0004492748121265322
+ },
+ "terms_furthest_from_the_equation": [
+  "q advection_lam: max |ln factor| 0.405",
+  "q vertical_advection: max |ln factor| 0.361",
+  "u vertical_advection: max |ln factor| 0.309",
+  "v vertical_advection: max |ln factor| 0.300",
+  "q advection_phi: max |ln factor| 0.291",
+  "T advection_lam: max |ln factor| 0.285"
+ ]
+}
