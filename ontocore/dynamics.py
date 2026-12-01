@@ -397,15 +397,63 @@ def numbers(o: Onto):
             **({"start_hour_utc": int(g.value(t, TC.startsAtHourUTC))} if (t, TC.startsAtHourUTC, None) in g else {})}
 
 
-def core_of(o: Onto, grid, orog=None):
+def stamp(o: Onto, version, record) -> Onto:
+    """Mark the ontology as a version of the forecast model: tc:modelVersion on the ontology, and what it was
+    trained and scored on (record: {"grid_deg", "train_years", "dev_year", "test_year", "parent"}) as literals."""
+    g, node = o.g, TC[""]
+    g.set((node, TC.modelVersion, Literal(str(version))))
+    for key, prop in (("grid_deg", TC.gridSpacingDeg), ("train_years", TC.trainingYears), ("dev_year", TC.devYear),
+                      ("test_year", TC.testYear), ("parent", TC.parentVersion)):
+        if record.get(key) is not None:
+            v = record[key]
+            g.set((node, prop, Literal(" ".join(map(str, v)) if isinstance(v, (list, tuple)) else str(v))))
+    return o
+
+
+def on_grid(n_sub, nu4, nlon_from, nlon_to):
+    """(n_sub, nu4) of a transition moved from a grid of nlon_from longitudes to one of nlon_to: the substep shrinks
+    with the grid spacing (the same Courant number; a multiple of 4 for the four times of a day) and the
+    hyperdiffusion with its fourth power (the same damping time at the shortest wave the grid holds)."""
+    if nlon_from == nlon_to:
+        return int(n_sub), float(nu4)
+    r = nlon_to / nlon_from
+    return int(4 * np.ceil(n_sub * r / 4 - 1e-9)), float(nu4) / r ** 4
+
+
+def regrid(o: Onto, nlat, nlon) -> dict:
+    """Move the ontology to another grid: the mesh, and the substep, its Courant number and the hyperdiffusion of
+    the transition (on_grid). The learned numbers are physical (km, days, steering, degrees per day) and stay.
+    Returns {"n_sub": (before, after), "nu4": (before, after)}, empty if the grid is the same."""
+    old = pso.mesh(o)
+    if old == (int(nlat), int(nlon)):
+        return {}
+    g, t = o.g, TC.trans_vorticity
+    pso.set_mesh(o, nlat, nlon)
+    g.set((TC.timestep_day, TC.courantNumber, Literal(f"{theory.courant(o):.1f}")))
+    if (t, TC.substepSeconds, None) not in g:
+        return {"mesh": (old, (int(nlat), int(nlon)))}
+    n0, nu0 = int(round(C.DAY / float(g.value(t, TC.substepSeconds)))), float(g.value(t, TC.hyperdiffusion))
+    n1, nu1 = on_grid(n0, nu0, old[1], int(nlon))
+    dx = C.A_EARTH * np.cos(np.deg2rad(60.0)) * 2 * np.pi / int(nlon)
+    g.set((t, TC.substepSeconds, _dec(C.DAY / n1)))
+    g.set((t, TC.courantNumber, Literal(f"{theory.REFERENCE_SPEED * C.DAY / n1 / dx:.2f}")))
+    g.set((t, TC.hyperdiffusion, Literal(float(nu1), datatype=XSD.double)))
+    return {"mesh": (old, (int(nlat), int(nlon))), "n_sub": (n0, n1), "nu4": (nu0, nu1)}
+
+
+def core_of(o: Onto, grid, orog=None, n_sub=None, nu4=None):
     """The model compiled from the ontology: a Core whose numbers are those of the graph.
-    orog: (H, W) height of the surface in m, needed if the graph holds the process orography (a field of the data)."""
+    orog: (H, W) height of the surface in m, needed if the graph holds the process orography (a field of the data).
+    On a grid other than the ontology's mesh the substep and the hyperdiffusion follow the grid (on_grid); n_sub and
+    nu4 set them by hand."""
     import torch
 
     from . import transition_learn as TL
     n = numbers(o)
+    m = pso.mesh(o)
+    ns, nu = on_grid(n["n_sub"], n["nu4"], m[1] if m else grid.W, grid.W)
     fac, procs = n.get("stretching_factor"), n.get("processes", {})
-    core = TL.Core(grid, n_sub=n["n_sub"], nu4=n["nu4"], processes=list(procs), orog=orog,
+    core = TL.Core(grid, n_sub=n_sub or ns, nu4=nu4 or nu, processes=list(procs), orog=orog,
                    start_hour=n.get("start_hour_utc", 0),
                    **({"couple": 1.0, "stab": n["static_stability"]} if fac else {}))
     core.set_processes(procs)

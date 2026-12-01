@@ -74,6 +74,23 @@ def unexplained(mom, ridge=1e-6):
     return 1 - (r1 ** 2 * m22 - 2 * r1 * r2 * m12 + r2 ** 2 * m11) / (det * yy)
 
 
+def from_ontology(path, data, root, log):
+    """{"config", "state"} of the model compiled from an ontology on the grid of the data, as a core.pt holds them."""
+    from ontocore import dynamics, pso
+    from ontocore.onto import Onto
+    o = Onto.load(path)
+    orog = np.load(os.path.join(root, "static.npz"))["orog"] / 9.80665  # height of the surface, m
+    core = dynamics.core_of(o, data.grid, orog=orog)
+    cfg = {"n_sub": core.n_sub, "nu4": core.nu4, "processes": list(core.processes), "start_hour": core.start_hour}
+    if "orography" in core.processes:
+        cfg["orog"] = orog.tolist()
+    if core.couple > 0:
+        cfg.update(couple=core.couple, stab=list(core.stab))
+    log(f"compiled from {path} (mesh {pso.mesh(o)}) on the grid {data.grid.H} x {data.grid.W}: "
+        f"n_sub {core.n_sub}, nu4 {core.nu4:.3g}, processes {cfg['processes']}, start {core.start_hour} UTC")
+    return {"config": cfg, "state": TL.cpu_state(core), "dev": None}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/era5_5p625")
@@ -83,17 +100,20 @@ def main():
     ap.add_argument("--every", type=int, default=3, help="every n-th training day")
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--lr", type=float, default=0.02)
-    ap.add_argument("--sub", type=int, default=12)
+    ap.add_argument("--sub", type=int, default=None, help="substeps per day (default 12; from an ontology: its own, moved to the grid of the data)")
     ap.add_argument("--mu_km", type=float, default=2000.0)
     ap.add_argument("--relax_days", type=float, default=30.0)
-    ap.add_argument("--nu4", type=float, default=2.0e16)
+    ap.add_argument("--nu4", type=float, default=None, help="hyperdiffusion, m^4/s (default 2e16; from an ontology: its own, moved to the grid of the data)")
     ap.add_argument("--dev_days", type=int, default=40)
     ap.add_argument("--dev_every", type=int, default=15, help="steps between checks on the dev year")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0, help="stop after this many steps (quick check)")
     ap.add_argument("--freeze", nargs="*", default=[], choices=["S", "mu", "r"])
     ap.add_argument("--loss", default="mse", choices=["mse", "blend"])
-    ap.add_argument("--init", default=None, help="core.pt to start from (numbers it does not hold keep their first value)")
+    ap.add_argument("--init", default=None, help="core.pt to start from (numbers it does not hold keep their first value), "
+                                                 "or an ontology (.ttl) with the dynamics layer: the model compiled "
+                                                 "from it on the grid of the data (dynamics.core_of)")
+    ap.add_argument("--device", default=os.environ.get("OC_DEVICE", "cpu"), help="cpu or cuda")
     ap.add_argument("--couple", type=float, default=0.0,
                     help="first value of the learned factor on the stretching coupling between levels (0: none)")
     ap.add_argument("--processes", nargs="*", default=[], choices=list(TL.PROCESSES),
@@ -114,11 +134,19 @@ def main():
                          "times of a day (needs data/<year>_6h.npy); default: as the --init model, else 0")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
+    TL.set_device(a.device)
     torch.manual_seed(0)
     os.makedirs(a.out, exist_ok=True)
     log = lambda s: print(s, flush=True)  # noqa: E731
     data = LeanData(a.data, TRAIN + [DEV], TRAIN)
-    cfg = {"n_sub": a.sub, "nu4": a.nu4, "mu_km": a.mu_km, "relax_days": a.relax_days}
+    ck = None
+    if a.init and a.init.endswith(".ttl"):  # the model compiled from the ontology, on the grid of the data
+        ck = from_ontology(a.init, data, a.data, log)
+    elif a.init:
+        ck = torch.load(a.init, weights_only=False, map_location="cpu")
+    cfg = {"n_sub": a.sub or (ck["config"]["n_sub"] if ck and a.init.endswith(".ttl") else 12),
+           "nu4": a.nu4 or (ck["config"]["nu4"] if ck and a.init.endswith(".ttl") else 2.0e16),
+           "mu_km": a.mu_km, "relax_days": a.relax_days}
     if a.couple > 0:  # static stability between levels from the mean temperature profile of the training years
         Tm = np.array([(data._clim[:, c] * data.grid.w[None]).mean() for c in np.arange(C.NCH)[C.lev("t")]])
         cfg.update(couple=a.couple, stab=[float(x) for x in TL.stability(Tm)])
@@ -129,7 +157,6 @@ def main():
             cfg["orog"] = (np.load(os.path.join(a.data, "static.npz"))["orog"] / 9.80665).tolist()
     new = []
     if a.init:
-        ck = torch.load(a.init, weights_only=False)
         if not a.couple and ck["config"].get("couple"):  # the structure of the model that is continued
             cfg.update(couple=ck["config"]["couple"], stab=ck["config"]["stab"])
         for k in ("processes", "orog"):
@@ -155,15 +182,16 @@ def main():
     fields = TL.Fields(core, data)
     for name, p in (("S", core.S), ("mu", core.raw_mu2), ("r", core.raw_r)):
         p.requires_grad_(name not in a.freeze)
-    w = torch.as_tensor(data.grid.w)[None, None]
-    wlev = torch.tensor(a.level_weights or [1.0] * len(C.LEVELS_HPA), dtype=torch.float64)
+    w = torch.as_tensor(data.grid.w, device=TL.DEVICE)[None, None]
+    wlev = torch.tensor(a.level_weights or [1.0] * len(C.LEVELS_HPA), dtype=torch.float64, device=TL.DEVICE)
     wlead = torch.tensor(a.lead_weights or [1.0] * len(a.leads), dtype=torch.float64)
     wlev, wlead = wlev / wlev.sum(), wlead / wlead.sum()
     i500 = list(C.LEVELS_HPA).index(500)
 
     def pooled(rel):
         """One number from {lead: (levels,)}: the weighted mean over levels and leads."""
-        return sum(wl * (torch.as_tensor(rel[L]).double() * wlev).sum() for wl, L in zip(wlead, a.leads))
+        return sum(float(wl) * (torch.as_tensor(rel[L], device=TL.DEVICE).double() * wlev).sum()
+                   for wl, L in zip(wlead, a.leads))
 
     hi = max(a.leads)
     tr = data.days(TRAIN, hi=hi)
@@ -189,14 +217,14 @@ def main():
                 for i in range(0, len(dev), 20):
                     mom = moments(core, fields, dev[i:i + 20], a.leads, w)
                     tot = mom if tot is None else {L: tot[L] + mom[L] for L in a.leads}
-                per = {L: unexplained(tot[L]).numpy() for L in a.leads}
+                per = {L: unexplained(tot[L]).cpu().numpy() for L in a.leads}
                 return float(pooled(per)), per
             tot, per = [], {L: [] for L in a.leads}
             for i in range(0, len(dev), 20):
                 l, rel = loss_of(core, fields, dev[i:i + 20], a.leads, w)
                 tot.append(float(l) * len(dev[i:i + 20]))
                 for L in a.leads:
-                    per[L].append(rel[L].numpy() * len(dev[i:i + 20]))
+                    per[L].append(rel[L].cpu().numpy() * len(dev[i:i + 20]))
         per = {L: (np.sum(v, 0) / len(dev)) for L, v in per.items()}
         return float(pooled(per)), per
 
@@ -213,7 +241,7 @@ def main():
     log(f"start: dev {'unexplained part of the blend' if a.loss == 'blend' else 'error relative to persistence'} {d0:.4f} | by lead " +
         " ".join(f"{L}d {per0[L].mean():.3f}" for L in a.leads) + f" | {time.time() - t0:.0f}s")
     hist, best = [{"step": 0, "dev": d0, "by_lead": {L: float(per0[L].mean()) for L in a.leads}}], (d0, 0)
-    torch.save({"config": cfg, "state": core.state_dict(), "step": 0, "dev": d0}, os.path.join(a.out, "core.pt"))
+    torch.save({"config": cfg, "state": TL.cpu_state(core), "step": 0, "dev": d0}, os.path.join(a.out, "core.pt"))
     order, k = rng.permutation(len(tr)), 0
     for step in range(1, steps + 1):
         if k + a.batch > len(order):
@@ -239,7 +267,7 @@ def main():
                 " | 500 hPa " + " ".join(f"{per[L][i500]:.3f}" for L in a.leads)
             if d < best[0]:
                 best = (d, step)
-                torch.save({"config": cfg, "state": core.state_dict(), "step": step, "dev": d,
+                torch.save({"config": cfg, "state": TL.cpu_state(core), "step": step, "dev": d,
                             "dev_by_lead_level": {L: per[L].tolist() for L in a.leads}},
                            os.path.join(a.out, "core.pt"))
             json.dump({"args": vars(a), "history": hist, "best": {"dev": best[0], "step": best[1]},
@@ -250,12 +278,12 @@ def main():
         if a.limit and step >= a.limit:
             break
     if cfg.get("layers"):  # judged and stored: the model with every level in exactly one class
-        ck = torch.load(os.path.join(a.out, "core.pt"), weights_only=False)
+        ck = torch.load(os.path.join(a.out, "core.pt"), weights_only=False, map_location="cpu")
         core.load_state_dict(ck["state"])
         core.hard = True
         d, per = on_dev()
         cfg["hard"] = True
-        torch.save({"config": cfg, "state": core.state_dict(), "step": ck["step"], "dev": d, "dev_soft": ck["dev"],
+        torch.save({"config": cfg, "state": TL.cpu_state(core), "step": ck["step"], "dev": d, "dev_soft": ck["dev"],
                     "dev_by_lead_level": {L: per[L].tolist() for L in a.leads}}, os.path.join(a.out, "core.pt"))
         rec = json.load(open(os.path.join(a.out, "train.json")))
         rec.update(hard={"dev": d, "by_lead": {L: float(per[L].mean()) for L in a.leads}}, learned=core.describe())

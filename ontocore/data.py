@@ -57,7 +57,17 @@ class Data:
         return t[(t - lo >= 0) & (t + hi < len(self.x))]
 
     def ics(self, year, every=3, max_lead=10):
-        """Initial conditions: every third day of the year whose longest lead stays inside the year."""
+        """Initial conditions: every third day of the year whose longest lead stays inside the year (and whose day
+        before, if the record has one, is the day before in the calendar: years need not follow one another)."""
         t = np.nonzero(self.year == year)[0]
         t = t[::every]
-        return t[(self.year[np.minimum(t + max_lead, len(self.x) - 1)] == year) & (t + max_lead < len(self.x))]
+        t = t[(self.year[np.minimum(t + max_lead, len(self.x) - 1)] == year) & (t + max_lead < len(self.x))]
+        return t[self.follows(t)]
+
+    def follows(self, t):
+        """True where index t is the first of the record or the calendar day after index t - 1."""
+        t = np.asarray(t)
+        start = np.array([np.datetime64(f"{y}-01-01") for y in range(int(self.year.min()), int(self.year.max()) + 2)])
+        date = start[self.year - self.year.min()] + self.doy.astype("timedelta64[D]")
+        prev = date[np.maximum(t - 1, 0)]
+        return (t == 0) | (date[t] - prev == np.timedelta64(1, "D"))

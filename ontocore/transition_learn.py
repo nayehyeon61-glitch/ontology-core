@@ -44,6 +44,8 @@ The climatology is a solution of this equation by construction, so the transitio
 state stays where the data have it. One day is n_sub Runge-Kutta steps; L days are L such days, one after another,
 each from the state the day before left: nothing is fitted per lead.
 """
+import os
+
 import numpy as np
 import torch
 from torch.utils.checkpoint import checkpoint
@@ -79,8 +81,18 @@ def soft_classes(x, edges, width, hard=False):
     return m
 
 
+# where the tensors live: "cpu", or "cuda" on a GPU server (OC_DEVICE=cuda, or set_device)
+DEVICE = torch.device(os.environ.get("OC_DEVICE", "cpu"))
+
+
+def set_device(name):
+    global DEVICE
+    DEVICE = torch.device(name)
+    return DEVICE
+
+
 def _t(x):
-    return torch.as_tensor(np.asarray(x, np.float32))
+    return torch.as_tensor(np.asarray(x, np.float32), device=DEVICE)
 
 
 def stability(T, p=None):
@@ -208,6 +220,7 @@ class Core(torch.nn.Module):
         if self.has_memory:  # the part of the error of the day before the start that keeps acting, and for how long
             self.amp_memory = zeros(self.L)  # 1: the whole error of that day is added again during the first day
             self.raw_tau_memory = torch.nn.Parameter(torch.tensor(self._inv_softplus(3.0)))  # days
+        self.to(DEVICE)
 
     @staticmethod
     def _inv_softplus(y):
@@ -256,7 +269,7 @@ class Core(torch.nn.Module):
         if self.couple <= 0:
             return None, None, None
         k = torch.nn.functional.softplus(self.raw_k) * self.k0
-        z = torch.zeros(1, dtype=k.dtype)
+        z = torch.zeros(1, dtype=k.dtype, device=k.device)
         K = torch.diag(k, 1) + torch.diag(k, -1) - torch.diag(torch.cat([k, z]) + torch.cat([z, k]))
         d = self.dsq
         V = K / (d[:, None] * d[None, :]) - torch.diag(mu2 / self.lam_scale)
@@ -334,7 +347,7 @@ class Core(torch.nn.Module):
 
     def _on_levels(self, idx, values):
         """(L,) with `values` on the levels idx and zero elsewhere."""
-        return torch.zeros(self.L, dtype=values.dtype).scatter(0, idx, values)
+        return torch.zeros(self.L, dtype=values.dtype, device=values.device).scatter(0, idx, values)
 
     BELT_WIDTH = 8.0  # degrees: how sharp the edge between two latitude belts is
 
@@ -463,7 +476,7 @@ class Core(torch.nn.Module):
     def describe(self):
         """The learned numbers in units a reader can check."""
         with torch.no_grad():
-            mu2, r, S = self.mu2().numpy(), self.rate().numpy() * C.DAY, self.S.numpy()
+            mu2, r, S = self.mu2().cpu().numpy(), self.rate().cpu().numpy() * C.DAY, self.S.cpu().numpy()
         out = {"levels_hPa": C.LEVELS_HPA, "deformation_length_km": [float(1e-3 / np.sqrt(x)) for x in mu2],
                "relaxation_time_days": [float(1 / x) for x in r], "steering": S.tolist()}
         if self.start_hour:
@@ -478,7 +491,7 @@ class Core(torch.nn.Module):
             out["processes"] = self.describe_processes()
         if self.layers > 1:
             with torch.no_grad():
-                m = soft_classes(self.lnp, self.layer_edge, self.LAYER_WIDTH, True).numpy()
+                m = soft_classes(self.lnp, self.layer_edge, self.LAYER_WIDTH, True).cpu().numpy()
                 sp = torch.nn.functional.softplus
                 out["layer_classes"] = {
                     "edges_hPa": torch.exp(self.layer_edge).tolist(), "hard": self.hard,
@@ -597,7 +610,7 @@ class Fields:
         before = np.maximum(days - 1, 0)
         with torch.no_grad():
             e = self.core.day_error(self.zeta0(before), self.zeta0(days), self.clim(before, 1), self.sources(before))
-            e[torch.as_tensor(days < 1)] = 0.0
+            e[torch.as_tensor(days < 1, device=e.device)] = 0.0
         return e
 
 
@@ -643,7 +656,7 @@ class Learned:
                             for L in leads:
                                 psi[L] = psi[L] + one[L] / self.members
                 for L in leads:
-                    out[L].append((psi[L] - psi0).numpy())
+                    out[L].append((psi[L] - psi0).cpu().numpy())
         return {L: np.concatenate(v) for L, v in out.items()}
 
     def courant(self, speed=50.0, lat=60.0):
@@ -651,8 +664,13 @@ class Learned:
         return float(speed * C.DAY / self.core.n_sub / dx)
 
 
+def cpu_state(module):
+    """The state of a module on the CPU: a checkpoint that loads anywhere."""
+    return {k: v.detach().cpu() for k, v in module.state_dict().items()}
+
+
 def load(path, data):
-    ck = torch.load(path, weights_only=False)
+    ck = torch.load(path, weights_only=False, map_location="cpu")
     core = Core(data.grid, **ck["config"])
     core.load_state_dict(ck["state"])
     return core.eval()

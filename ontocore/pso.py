@@ -228,6 +228,21 @@ def _lit(v):
     return Literal(float(v), datatype=XSD.double)
 
 
+def mesh(o: Onto):
+    """(nlat, nlon) of the grid the ontology describes, or None."""
+    g = o.g
+    n, m = g.value(TC.mesh_latlon, TC.nlat), g.value(TC.mesh_latlon, TC.nlon)
+    return None if n is None or m is None else (int(n), int(m))
+
+
+def set_mesh(o: Onto, nlat, nlon) -> Onto:
+    """Put the ontology on another latitude-longitude grid (one value each; extend only adds)."""
+    g = o.g
+    g.set((TC.mesh_latlon, TC.nlat, Literal(int(nlat), datatype=XSD.integer)))
+    g.set((TC.mesh_latlon, TC.nlon, Literal(int(nlon), datatype=XSD.integer)))
+    return o
+
+
 def extend(o: Onto, nlat=32, nlon=64) -> Onto:
     """Add the PSO-Physics and PSO-Sim layers to a tendency-core ontology and link the two (idempotent)."""
     g = o.g

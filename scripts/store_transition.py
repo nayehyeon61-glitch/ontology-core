@@ -34,8 +34,12 @@ def main():
     a = ap.parse_args()
     data = LeanData(a.data, [2016], [2016])
     core = TL.load(a.core, data)
-    cfg = torch.load(a.core, weights_only=False)["config"]
-    o = dynamics.extend(Onto.load(a.onto), n_sub=cfg["n_sub"], nu4=cfg["nu4"])
+    cfg = torch.load(a.core, weights_only=False, map_location="cpu")["config"]
+    o = Onto.load(a.onto)
+    moved = dynamics.regrid(o, data.grid.H, data.grid.W)  # the mesh of the data the core was trained on
+    if moved:
+        print("ontology moved to the grid of the data:", moved)
+    o = dynamics.extend(o, n_sub=cfg["n_sub"], nu4=cfg["nu4"])
     handover = None
     if a.test:
         b = np.asarray(json.load(open(a.test))["weights"]["P+D+T"])[:, :, 3]  # (leads, NCH): weight of the change

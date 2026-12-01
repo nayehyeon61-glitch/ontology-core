@@ -1,0 +1,26 @@
+[   122s] start: dev unexplained part of the blend 0.5637 | by lead 1d 0.261 2d 0.487 3d 0.650 5d 0.856
+[   187s] step 1/60 train 0.5953 1d 0.280 2d 0.515 3d 0.692 5d 0.895
+[   240s] step 2/60 train 0.5887 1d 0.275 2d 0.519 3d 0.689 5d 0.873
+[   290s] step 3/60 train 0.5818 1d 0.283 2d 0.511 3d 0.661 5d 0.872
+[   343s] step 4/60 train 0.5489 1d 0.249 2d 0.464 3d 0.629 5d 0.854
+[   394s] step 5/60 train 0.5695 1d 0.259 2d 0.479 3d 0.656 5d 0.883
+[   444s] step 6/60 train 0.5676 1d 0.264 2d 0.486 3d 0.644 5d 0.876
+[   458s] step 7: loss not finite, batch skipped
+[   513s] step 8/60 train 0.5422 1d 0.252 2d 0.463 3d 0.625 5d 0.828
+[   565s] step 9/60 train 0.5720 1d 0.264 2d 0.484 3d 0.661 5d 0.879
+[   618s] step 10/60 train 0.5702 1d 0.258 2d 0.487 3d 0.670 5d 0.866
+[   672s] step 11/60 train 0.5548 1d 0.246 2d 0.469 3d 0.642 5d 0.862
+[   726s] step 12/60 train 0.5705 1d 0.255 2d 0.486 3d 0.665 5d 0.875
+[   739s] step 13: loss not finite, batch skipped
+[   754s] step 14: loss not finite, batch skipped
+[   808s] step 15/60 train 0.5781 1d 0.255 2d 0.498 3d 0.680 5d 0.881
+[   859s] step 16/60 train 0.5688 1d 0.248 2d 0.482 3d 0.653 5d 0.892
+[   911s] step 17/60 train 0.5717 1d 0.272 2d 0.490 3d 0.656 5d 0.868
+[   968s] step 18/60 train 0.5608 1d 0.266 2d 0.475 3d 0.639 5d 0.864
+[  1022s] step 19/60 train 0.5669 1d 0.263 2d 0.485 3d 0.657 5d 0.863
+[  1144s] step 20/60 train 0.5738 1d 0.274 2d 0.499 3d 0.663 5d 0.860 | dev nan 1d 0.253 2d 0.471 3d 0.637 5d nan
+[  1198s] step 21/60 train 0.5545 1d 0.247 2d 0.476 3d 0.653 5d 0.842
+[  1246s] step 22/60 train 0.5611 1d 0.256 2d 0.477 3d 0.654 5d 0.857
+[  1296s] step 23/60 train 0.5741 1d 0.265 2d 0.500 3d 0.656 5d 0.875
+[  1347s] step 24/60 train 0.5538 1d 0.260 2d 0.481 3d 0.631 5d 0.843
+[  1398s] step 25/60 train 0.5564 1d 0.252 2d 0.478 3d 0.652 5d 0.844

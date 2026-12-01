@@ -153,8 +153,11 @@ def main():
     ap.add_argument("--bands", type=int, nargs="+", default=None,
                     help="lower edges of bands of zonal wavenumber (e.g. 0 1 4 8): the initial anomaly and the "
                          "transition get one weight per band instead of one for all scales")
+    ap.add_argument("--device", default=os.environ.get("OC_DEVICE", "cpu"), help="cpu or cuda (the learned transition)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    from ontocore import transition_learn as _TL
+    _TL.set_device(a.device)
     log = lambda s: print(s, flush=True)  # noqa: E731
     data = LeanData(a.data, TRAIN + [DEV, TEST], TRAIN)
     g = data.grid

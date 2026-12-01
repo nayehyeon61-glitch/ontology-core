@@ -73,8 +73,12 @@ def main():
                     help="weight of the mean square of the learned details in the loss (keeps a detail at the "
                          "schema's value unless the forecast asks for more)")
     ap.add_argument("--limit", type=int, default=0, help="stop after this many steps (quick check)")
+    ap.add_argument("--wild", type=float, default=100.0,
+                    help="skip a batch whose forecast anomaly has more than this many times the variance of the "
+                         "true anomaly in some channel and lead (a forecast close to blowing up)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
+    torch.set_flush_denormal(True)  # numbers below 1e-38 are 0: on a CPU they make arithmetic a hundred times slower
     torch.manual_seed(0)
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()
@@ -131,6 +135,11 @@ def main():
         loss = pooled(rel) + a.detail_weight * model.details()
         if not torch.isfinite(loss):
             log(f"step {step}: loss not finite, batch skipped")
+            continue
+        wild = max(float((mom[L][:, 2] / mom[L][:, 5]).max()) for L in a.leads)
+        if wild > a.wild:  # the forecast anomaly far beyond any true one: a forecast close to blowing up
+            log(f"step {step}: forecast anomaly {wild:.0f} times the variance of the true one, batch skipped")
+            del loss, rel, mom
             continue
         loss.backward()
         torch.nn.utils.clip_grad_norm_(params, 1.0)
