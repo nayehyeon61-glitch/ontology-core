@@ -1,0 +1,18 @@
+[     6s] started from runs/primitive/schema/core.pt (dev 0.5552608331778034)
+[    74s] start: dev unexplained part of the blend 0.5553 | by lead 1d 0.254 2d 0.474 3d 0.639 5d 0.854
+[   131s] step 1/30 train 0.5872 1d 0.272 2d 0.503 3d 0.682 5d 0.891
+[   187s] step 2/30 train 0.5845 1d 0.269 2d 0.512 3d 0.682 5d 0.875
+[   240s] step 3/30 train 0.5756 1d 0.280 2d 0.505 3d 0.655 5d 0.862
+[   293s] step 4/30 train 0.5521 1d 0.248 2d 0.466 3d 0.634 5d 0.860
+[   348s] step 5/30 train 0.5659 1d 0.259 2d 0.477 3d 0.652 5d 0.876
+[   405s] step 6/30 train 0.5633 1d 0.263 2d 0.483 3d 0.640 5d 0.868
+[   460s] step 7/30 train 0.5776 1d 0.250 2d 0.474 3d 0.668 5d 0.919
+[   513s] step 8/30 train 0.5356 1d 0.251 2d 0.457 3d 0.615 5d 0.819
+[   566s] step 9/30 train 0.5687 1d 0.264 2d 0.482 3d 0.655 5d 0.873
+[   698s] step 10/30 train 0.5630 1d 0.257 2d 0.479 3d 0.658 5d 0.858 | dev nan 1d 0.249 2d 0.463 3d 0.631 5d nan | back to the state of step 0, learning rate halved
+[   927s] step 11/30 train 0.5562 1d 0.250 2d 0.474 3d 0.646 5d 0.855
+[   995s] step 12/30 train 0.5749 1d 0.259 2d 0.491 3d 0.669 5d 0.881
+[  1050s] step 13/30 train 0.5756 1d 0.256 2d 0.492 3d 0.657 5d 0.898
+[  1104s] step 14/30 train 0.5682 1d 0.255 2d 0.490 3d 0.666 5d 0.862
+[  1161s] step 15/30 train 0.5746 1d 0.258 2d 0.499 3d 0.677 5d 0.864
+[  1216s] step 16/30 train 0.5675 1d 0.250 2d 0.483 3d 0.650 5d 0.887
