@@ -1,0 +1,57 @@
+[  262s] train: 8/1903 days
+[  338s] train: 88/1903 days
+[  422s] train: 168/1903 days
+[  508s] train: 248/1903 days
+[  594s] train: 328/1903 days
+[  679s] train: 408/1903 days
+[  764s] train: 488/1903 days
+[  852s] train: 568/1903 days
+[  939s] train: 648/1903 days
+[ 1028s] train: 728/1903 days
+[ 1109s] train: 808/1903 days
+[ 1193s] train: 888/1903 days
+[ 1277s] train: 968/1903 days
+[ 1361s] train: 1048/1903 days
+[ 1444s] train: 1128/1903 days
+[ 1526s] train: 1208/1903 days
+[ 1613s] train: 1288/1903 days
+[ 1698s] train: 1368/1903 days
+[ 1776s] train: 1448/1903 days
+[ 1841s] train: 1528/1903 days
+[ 1909s] train: 1608/1903 days
+[ 1980s] train: 1688/1903 days
+[ 2046s] train: 1768/1903 days
+[ 2111s] train: 1848/1903 days
+[ 2253s] dev: 119 days
+[ 2350s] test: 119 days
+[ 2350s] z500 1d point                  dev 206.2 test 209.4 (ridge 0.0)
+[ 2350s] z500 1d stencil 5x9 + four times dev 140.1 test 140.9 (ridge 0.0001)
+[ 2350s] z500 1d stencil 5x9 + four times + from 18 UTC dev 115.4 test 115.2 (ridge 0.0001)
+[ 2350s] z500 3d point                  dev 489.9 test 500.1 (ridge 0.0)
+[ 2350s] z500 3d stencil 5x9 + four times dev 460.5 test 472.8 (ridge 0.0001)
+[ 2350s] z500 3d stencil 5x9 + four times + from 18 UTC dev 425.6 test 436.7 (ridge 0.001)
+[ 2350s] t850 1d point                  dev 1.924 test 1.926 (ridge 0.0)
+[ 2350s] t850 1d stencil 5x9 + four times dev 1.008 test 1.013 (ridge 0.0001)
+[ 2350s] t850 1d stencil 5x9 + four times + from 18 UTC dev 0.9949 test 0.9984 (ridge 0.0001)
+[ 2350s] t850 3d point                  dev 2.883 test 2.88 (ridge 0.0)
+[ 2350s] t850 3d stencil 5x9 + four times dev 2.477 test 2.479 (ridge 0.0001)
+[ 2350s] t850 3d stencil 5x9 + four times + from 18 UTC dev 2.429 test 2.438 (ridge 0.001)
+[ 2350s] u850 1d point                  dev 2.466 test 2.449 (ridge 0.0)
+[ 2350s] u850 1d stencil 5x9 + four times dev 1.79 test 1.786 (ridge 0.0001)
+[ 2350s] u850 1d stencil 5x9 + four times + from 18 UTC dev 1.583 test 1.567 (ridge 0.0001)
+[ 2350s] u850 3d point                  dev 3.957 test 4.02 (ridge 0.0)
+[ 2350s] u850 3d stencil 5x9 + four times dev 3.702 test 3.797 (ridge 0.001)
+[ 2350s] u850 3d stencil 5x9 + four times + from 18 UTC dev 3.555 test 3.628 (ridge 0.0001)
+[ 2350s] t2m 1d point                  dev 1.335 test 1.328 (ridge 0.0)
+[ 2350s] t2m 1d stencil 5x9 + four times dev 0.8819 test 0.8841 (ridge 0.0001)
+[ 2350s] t2m 1d stencil 5x9 + four times + from 18 UTC dev 0.8583 test 0.8603 (ridge 0.0001)
+[ 2350s] t2m 3d point                  dev 2.042 test 2.022 (ridge 0.0)
+[ 2350s] t2m 3d stencil 5x9 + four times dev 1.825 test 1.828 (ridge 0.0001)
+[ 2350s] t2m 3d stencil 5x9 + four times + from 18 UTC dev 1.798 test 1.802 (ridge 0.0001)
+[ 2350s] msl 1d point                  dev 2.808 test 2.8 (ridge 0.0)
+[ 2350s] msl 1d stencil 5x9 + four times dev 1.741 test 1.747 (ridge 0.0001)
+[ 2350s] msl 1d stencil 5x9 + four times + from 18 UTC dev 1.536 test 1.539 (ridge 0.0001)
+[ 2350s] msl 3d point                  dev 5.206 test 5.261 (ridge 0.0)
+[ 2350s] msl 3d stencil 5x9 + four times dev 4.871 test 4.986 (ridge 0.0001)
+[ 2350s] msl 3d stencil 5x9 + four times + from 18 UTC dev 4.625 test 4.738 (ridge 0.0001)
+[ 2350s] weights saved: runs/y16/local_weights.npz
