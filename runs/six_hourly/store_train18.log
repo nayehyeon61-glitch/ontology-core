@@ -1,0 +1,105 @@
+{
+ "problems": [],
+ "triples": 8071,
+ "competency": {
+  "CQ01": 9,
+  "CQ02": 1,
+  "CQ03": 1,
+  "CQ04": 48,
+  "CQ05": 2,
+  "CQ06": 1,
+  "CQ07": 472,
+  "CQ08": 0,
+  "CQ09": 11,
+  "CQ10": 21,
+  "CQ11": 46,
+  "CQ12": 1,
+  "CQ13": 1,
+  "CQ14": 18,
+  "CQ15": 1,
+  "CQ16": 1,
+  "CQ17": 1,
+  "CQ18": 1,
+  "CQ19": 12,
+  "CQ20": 2,
+  "CQ21": 11,
+  "CQ22": 4,
+  "CQ24": 0,
+  "CQ25": 4,
+  "CQ23": 1,
+  "CQ26": 1
+ },
+ "processes": {
+  "forc_memory": "law_empirical",
+  "forc_orography": "law_potential_vorticity",
+  "forc_regions": "law_empirical",
+  "forc_waves": "law_empirical"
+ },
+ "classes_of_processes": [
+  "BoundaryForcing",
+  "InitialCorrection",
+  "RegionalRelaxation",
+  "WavePropagation"
+ ],
+ "classes_of_layers": [],
+ "rebuilt_forecast_relative_difference": {
+  "1": 0.00018622612697072327,
+  "3": 0.0004093505849596113
+ },
+ "steers_other_level": [
+  "1000 hPa carries 100 hPa",
+  "1000 hPa carries 925 hPa",
+  "200 hPa carries 100 hPa",
+  "200 hPa carries 1000 hPa",
+  "200 hPa carries 600 hPa",
+  "200 hPa carries 925 hPa",
+  "250 hPa carries 400 hPa",
+  "250 hPa carries 50 hPa",
+  "250 hPa carries 925 hPa",
+  "300 hPa carries 400 hPa",
+  "300 hPa carries 925 hPa",
+  "400 hPa carries 100 hPa",
+  "400 hPa carries 200 hPa",
+  "500 hPa carries 1000 hPa",
+  "500 hPa carries 400 hPa",
+  "500 hPa carries 925 hPa",
+  "600 hPa carries 1000 hPa",
+  "600 hPa carries 400 hPa",
+  "600 hPa carries 850 hPa",
+  "600 hPa carries 925 hPa",
+  "700 hPa carries 100 hPa",
+  "700 hPa carries 1000 hPa",
+  "700 hPa carries 200 hPa",
+  "700 hPa carries 600 hPa",
+  "700 hPa carries 925 hPa",
+  "850 hPa carries 1000 hPa",
+  "850 hPa carries 250 hPa",
+  "850 hPa carries 50 hPa",
+  "850 hPa carries 925 hPa",
+  "925 hPa carries 1000 hPa"
+ ],
+ "steering_diagonal": [
+  0.7325,
+  0.4362,
+  1.25,
+  0.6792,
+  1.37,
+  0.6395,
+  1.619,
+  0.6589,
+  1.348,
+  0.9232,
+  0.5824,
+  0.333
+ ]
+}
+ | Which property is moved in time by its own law, by which law, and where is that stated? | 1 | trans_vorticity / prop_psi / law_potential_vorticity / Satoh eq. 20.2.41 |
+| CQ16 | Can the step of the transition be repeated (Courant number below the bound of the solver)? | 1 | trans_vorticity / 1.15 / 2.8 |
+| CQ17 | Through which relations does a change of the stream function reach the temperature? | 1 | bal_linear / prop_Phi / bal_hydrostatic |
+| CQ18 | The flow of which levels carries the vorticity of 500 hPa? | 1 | 500 |
+| CQ19 | How long does each level take to return to its seasonal state, and what is its deformation length? | 12 | 100 / 23.055 / 1707.8; 1000 / 4.8156 / 943.56; 200 / 7.0885 / 4238.1 |
+| CQ20 | Which properties of the state does the transition not reach? | 2 | prop_q; prop_tcwv |
+| CQ21 | Which neighbouring levels are tied by the stretching of the layer between them, and under which law? | 11 | 100 / 200 / law_potential_vorticity; 200 / 250 / law_potential_vorticity; 250 / 300 / law_potential_vorticity |
+| CQ22 | Which processes add to the tendency of the transition, under which law, and on how many levels? | 4 | forc_memory / law_empirical / 12; forc_orography / law_potential_vorticity / 3; forc_regions / law_empirical / 12 |
+| CQ24 | Which classes of layers were formed, between which pressures, and which levels are their members? | 0 |  |
+| CQ25 | Which classes of processes have a member that was admitted? | 4 | BoundaryForcing / 1; InitialCorrection / 
