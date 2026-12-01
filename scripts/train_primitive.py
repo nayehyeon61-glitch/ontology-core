@@ -76,6 +76,9 @@ def main():
     ap.add_argument("--wild", type=float, default=100.0,
                     help="skip a batch whose forecast anomaly has more than this many times the variance of the "
                          "true anomaly in some channel and lead (a forecast close to blowing up)")
+    ap.add_argument("--no-revert", dest="revert", action="store_false",
+                    help="keep the state when a dev forecast runs away (default: go back to the best finite state "
+                         "and halve the learning rate)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     torch.set_flush_denormal(True)  # numbers below 1e-38 are 0: on a CPU they make arithmetic a hundred times slower
@@ -154,6 +157,13 @@ def main():
                 best = (d, step)
                 torch.save({"config": cfg, "state": model.state_dict(), "step": step, "dev": d},
                            os.path.join(a.out, "core.pt"))
+            elif not np.isfinite(d) and a.revert:
+                # a dev forecast ran away: go on from the best finite state with half the learning rate (the
+                # moments of Adam start again, they point the way that led there)
+                model.load_state_dict(torch.load(os.path.join(a.out, "core.pt"), weights_only=False)["state"])
+                opt.state.clear()
+                sched.base_lrs = [b * 0.5 for b in sched.base_lrs]
+                msg += f" | back to the state of step {best[1]}, learning rate halved"
             json.dump({"args": vars(a), "history": hist, "best": {"dev": best[0], "step": best[1]},
                        "learned": model.describe(), "seconds": time.time() - t0},
                       open(os.path.join(a.out, "train.json"), "w"), indent=1)
