@@ -1,7 +1,7 @@
 {
  "version": "v1.0",
  "parent": null,
- "created_kst": "2026-12-01 15:30",
+ "created_kst": "2026-12-01 22:55",
  "data": {
   "source": "ERA5 from WeatherBench2",
   "grid_deg": 5.625,
@@ -49,6 +49,12 @@
    "from": "runs/llm/pso_free_rules/ontology/final.ttl",
    "sha256": "a81c2e7757238f73457f7b82a417d4fe53d6c5a219aa08499a9e96f1472cdec3",
    "bytes": 243743
+  },
+  "local_weights.npz": {
+   "what": "weights of the local correction",
+   "from": "runs/versions_v1/local_weights.npz",
+   "sha256": "0137084f90ad646d6e0e9fe739e54ceb2342e98a442b285fd18cb368e4b37f49",
+   "bytes": 7432714
   }
  },
  "scores": {
@@ -142,7 +148,8 @@
   "python scripts/train_transition.py --init runs/grow1/final/core.pt --out runs/grow2/final --processes waves --loss blend --leads 1 2 3 5 7 10 --batch 4 --lr 0.002 --lr-new 0.02 --steps 120 --dev_every 30 (after grow1: memory, regions, orography admitted by the gate; scripts/grow_dynamics.py)",
   "python scripts/transition_test.py --learned runs/grow2/final/core.pt --out runs/grow2_test_final --bands 0 1 4 8",
   "python scripts/store_transition.py --core runs/grow2/final/core.pt --test runs/grow2_test_final/transition_test.json --out runs/grow2_test_final/ontology_dynamic.ttl",
-  "python scripts/first_day_local.py --core runs/grow2/final/core.pt --out runs/six_hourly/local_1_3.json --leads 1 3 --six-hourly --from-18utc"
+  "python scripts/first_day_local.py --core runs/grow2/final/core.pt --out runs/six_hourly/local_1_3.json --leads 1 3 --six-hourly --from-18utc",
+  "python scripts/first_day_local.py --core runs/grow2/final/core.pt --out runs/versions_v1/local.json --leads 1 3 5 10 --six-hourly --from-18utc --stream --rows 'point' 'stencil 5x9 + four times' 'stencil 5x9 + four times + from 18 UTC' --save-weights runs/versions_v1/local_weights.npz"
  ],
- "note": "best configuration on 2026-12-01: the grown transition (four entities admitted by the gate) blended with persistence and the direct forecast, and the local correction with stencils 5x9, the four times of the initial day and runs from 18 UTC. Weights of the local correction: saved after the running experiments (first_day_local --stream --save-weights)."
+ "note": "best configuration on 2026-12-01: the grown transition (four entities admitted by the gate) blended with persistence and the direct forecast, and the local correction with stencils 5x9, the four times of the initial day and runs from 18 UTC. Weights of the local correction: local_weights.npz, fitted on 2012-2015 by summing the normal equations day by day (first_day_local --stream --save-weights); the same 2017 scores as the in-memory fit (Z500 117.1/443.8/634.3/759.2)."
 }
