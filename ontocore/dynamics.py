@@ -550,3 +550,168 @@ pso.EXTRA["classes"] += [(TC.Transition, PSO.PhysicalBehaviour, None),
                          (TC.Forcing, PSO.PhysicalBehaviour, None), (TC.LatitudeBelt, BFO.FiatObjectPart, None)]
 pso.EXTRA["relations"] += RELATIONS
 pso.EXTRA["sections"].append(_section)
+
+
+# ---- the second transition: the primitive equations of v000 with a learned factor per term and level
+PRIMITIVE_LAW = ("the primitive equations on pressure levels: momentum, thermodynamic energy and moisture moved in "
+                 "time, continuity and hydrostatic balance holding at every time", "Satoh eqs. 3.2.13-3.2.16")
+PRIMITIVE_TEXT = ("u, v, T, q of the twelve levels and the geopotential of the lowest level are moved by the terms "
+                  "of the primitive equations of v000, each with a learned factor per level; omega from continuity "
+                  "(zero at the top and, after O'Brien, at the ground), the geopotential of the levels from the "
+                  "hydrostatic thickness, the lowest one from the mass convergence of the column")
+PRIMITIVE_SOURCE = "tendency-core ontology v000; Satoh eqs. 3.2.13-3.2.16; O'Brien (1970) for omega"
+
+
+_V000_TERMS = []
+
+
+def _primitive_terms(o: Onto = None):
+    """{(equation, term name of ontocore.primitive): term node}: the primitive-equation terms of v000. The nodes are
+    those of v000 whatever the status of the term in o (the direct forecast may have dropped or re-proposed a term;
+    the transition integrates the equations as written)."""
+    if not _V000_TERMS:
+        _V000_TERMS.extend(Onto.v000().terms())
+    out = {}
+    for t in _V000_TERMS:
+        if t.proposed_by != "primitive_equations":
+            continue
+        name = t.kind
+        if t.kind == "advection":
+            op = next(f[0] for f in t.factors if f[1] == t.eq and f[0] in ("ddlam", "ddphi"))
+            name = "advection_lam" if op == "ddlam" else "advection_phi"
+        out[(t.eq, name)] = (TC[t.tid], t)
+    return out
+
+
+def store_primitive(o: Onto, numbers, learned=True):
+    """Write the primitive-equation transition (ontocore.primitive.Primitive.describe()) into the graph: the
+    transition, the terms it integrates (tc:integratesTerm) with their factor per level, the return times."""
+    from . import primitive as P
+    if not is_dynamic(o):
+        extend(o)
+    g, t = o.g, TC.trans_primitive
+    g.add((TC.integratesTerm, RDF.type, OWL.ObjectProperty))
+    g.add((TC.integratesTerm, RDFS.domain, TC.Transition))
+    g.add((TC.integratesTerm, RDFS.range, TC.Term))
+    g.add((t, RDF.type, TC.Transition))
+    g.set((t, RDFS.label, Literal(PRIMITIVE_TEXT)))
+    g.set((t, BFO.processProfileOf, TC.proc_atmospheric_flow))
+    law = TC.law_primitive_equations  # one law per transition: the system of the five
+    g.add((law, RDF.type, TC.PhysicalLaw))
+    g.set((law, RDFS.label, Literal(PRIMITIVE_LAW[0])))
+    g.set((law, TC.statedIn, Literal(PRIMITIVE_LAW[1])))
+    g.set((t, TC.followsLaw, law))
+    for v in ("u", "v", "T", "q", "Phi"):
+        g.add((t, TC.moves, TC[f"prop_{v}"]))
+    g.set((t, TC.statedIn, Literal(PRIMITIVE_SOURCE)))
+    g.set((t, TC.implementedBy, Literal("ontocore.primitive.Primitive")))
+    g.set((t, TC.substepSeconds, _dec(C.DAY / numbers["n_sub"])))
+    g.set((t, TC.hyperdiffusion, Literal(float(numbers["nu4"]), datatype=XSD.double)))
+    g.set((t, TC.numbers, Literal("learned from the error of the composed forecast" if learned else "initial")))
+    # return times to the climatology per level, one row per variable in the order u, v, T, q (no quotes: the text
+    # for the model writes a literal as it is)
+    g.set((t, TC.returnTimeDays, Literal(json.dumps([[float(f"{x:.4g}") for x in numbers["return_time_days"][v]]
+                                                      for v in P.VARS]))))
+    g.set((t, TC.returnTimeDaysLowest, _dec(numbers["return_time_days_low"])))
+    g.set((t, TC.surfaceMassFactor, _dec(numbers["mass"])))
+    g.remove((t, TC.startsAtHourUTC, None))
+    g.remove((t, TC.forecastsMeanOfHoursUTC, None))
+    if numbers.get("start_hour_utc"):
+        g.set((t, TC.startsAtHourUTC, Literal(int(numbers["start_hour_utc"]), datatype=XSD.integer)))
+        g.set((t, TC.forecastsMeanOfHoursUTC, Literal(json.dumps([0, 6, 12, 18]))))
+    g.set((t, TC.composition, Literal(START_18[1 if numbers.get("start_hour_utc") else 0])))
+    nodes = _primitive_terms()
+    g.remove((t, TC.integratesTerm, None))
+    for eq, names in P.TERMS.items():
+        for name in names:
+            n, term = nodes[(eq, name)]
+            if (n, RDF.type, TC.Term) not in g:  # a term the graph no longer holds: the equation's own one
+                o.add_term(term)
+            g.add((t, TC.integratesTerm, n))
+            g.set((n, TC.factorByLevel, Literal(json.dumps([float(f"{x:.4g}") for x in numbers["factors"][eq][name]]))))
+    return o
+
+
+def is_primitive(o: Onto) -> bool:
+    return (TC.trans_primitive, RDF.type, TC.Transition) in o.g
+
+
+def primitive_numbers(o: Onto):
+    """The numbers of the primitive-equation transition as stored (the format of Primitive.describe())."""
+    from . import primitive as P
+    g, t = o.g, TC.trans_primitive
+    nodes = {k: n for k, (n, _) in _primitive_terms().items()}
+    return {"levels_hPa": LEVELS, "n_sub": int(round(C.DAY / float(g.value(t, TC.substepSeconds)))),
+            "nu4": float(g.value(t, TC.hyperdiffusion)),
+            "start_hour_utc": int(g.value(t, TC.startsAtHourUTC)) if (t, TC.startsAtHourUTC, None) in g else 0,
+            "factors": {eq: {name: json.loads(str(g.value(nodes[(eq, name)], TC.factorByLevel))) for name in names}
+                        for eq, names in P.TERMS.items()},
+            "mass": float(g.value(t, TC.surfaceMassFactor)),
+            "return_time_days": dict(zip(P.VARS, json.loads(str(g.value(t, TC.returnTimeDays))))),
+            "return_time_days_low": float(g.value(t, TC.returnTimeDaysLowest))}
+
+
+def primitive_of(o: Onto, data):
+    """The primitive-equation transition built from the graph alone, on the mesh of data."""
+    import torch
+
+    from . import primitive as P
+    n = primitive_numbers(o)
+    m = P.build(data, n_sub=n["n_sub"], nu4=n["nu4"], start_hour=n["start_hour_utc"])
+    with torch.no_grad():
+        for eq, names in P.TERMS.items():
+            for i, name in enumerate(names):
+                m.factor[eq][i].copy_(torch.as_tensor(n["factors"][eq][name], dtype=torch.float32))
+        m.mass.fill_(n["mass"])
+        inv = lambda days: np.log(np.expm1(1.0 / np.asarray(days, np.float64)))  # noqa: E731
+        for i, v in enumerate(P.VARS):
+            m.raw_r[i].copy_(torch.as_tensor(inv(n["return_time_days"][v]), dtype=torch.float32))
+        m.raw_r[len(P.VARS)].fill_(float(inv(n["return_time_days_low"])))
+    return m.eval()
+
+
+def check_primitive(o: Onto):
+    """Problems of the primitive-equation transition, if the graph holds one."""
+    from . import primitive as P
+    if not is_primitive(o):
+        return []
+    g, t, problems = o.g, TC.trans_primitive, []
+    for p in (TC.moves, TC.followsLaw, TC.substepSeconds, TC.composition, TC.returnTimeDays, TC.surfaceMassFactor):
+        if (t, p, None) not in g:
+            problems.append(f"the primitive-equation transition states no {str(p).split('#')[1]}")
+    nodes = {k: n for k, (n, _) in _primitive_terms().items()}
+    for eq, names in P.TERMS.items():
+        for name in names:
+            n = nodes.get((eq, name))
+            if n is None or (t, TC.integratesTerm, n) not in g:
+                problems.append(f"the primitive-equation transition does not integrate the {name} term of {eq}")
+            elif len(json.loads(str(g.value(n, TC.factorByLevel) or "[]"))) != len(LEVELS):
+                problems.append(f"the {name} term of {eq}: no factor for every level")
+    if not problems:
+        rt = json.loads(str(g.value(t, TC.returnTimeDays)))
+        if len(rt) != len(P.VARS) or any(not x > 0 for row in rt for x in row):
+            problems.append("the primitive-equation transition has a return time that is not positive")
+    return problems
+
+
+def _section_primitive(o: Onto):
+    if not is_primitive(o):
+        return []
+    g, n_, t = o.g, pso._n, TC.trans_primitive
+
+    def objs(n, p):
+        return " , ".join(sorted(pso._obj(x) for x in g.objects(n, p)))
+    L = ["\n# the primitive-equation transition: the terms it integrates and their learned factor per level "
+         f"({', '.join(str(p) for p in LEVELS)} hPa); return times per level, rows u, v, T, q"]
+    L.append(f'{n_(t)} a tc:Transition ; rdfs:label "{g.value(t, RDFS.label)}" ; tc:followsLaw {objs(t, TC.followsLaw)} ; '
+             f'tc:moves {objs(t, TC.moves)} ; tc:substepSeconds {g.value(t, TC.substepSeconds)} ; tc:composition '
+             f'{objs(t, TC.composition)} ; tc:numbers {objs(t, TC.numbers)} ; tc:surfaceMassFactor '
+             f'{g.value(t, TC.surfaceMassFactor)} ; tc:returnTimeDays {objs(t, TC.returnTimeDays)}'
+             + (f' ; tc:startsAtHourUTC {g.value(t, TC.startsAtHourUTC)}' if (t, TC.startsAtHourUTC, None) in g else "")
+             + " .")
+    for n in sorted(g.objects(t, TC.integratesTerm), key=str):
+        L.append(f'{n_(t)} tc:integratesTerm {n_(n)} . {n_(n)} tc:factorByLevel {objs(n, TC.factorByLevel)} .')
+    return L
+
+
+pso.EXTRA["sections"].append(_section_primitive)

@@ -90,3 +90,45 @@ def test_channels_of_the_forecast():
     i5, i10 = C.LEVELS_HPA.index(500), C.LEVELS_HPA.index(1000)
     exact = C.R_DRY * 260.0 * np.log(2.0)
     assert float((phi[:, i5] - phi[:, i10] - exact).abs().max()) < 1e-3 * exact
+
+
+def test_the_ontology_holds_the_primitive_transition_and_gives_it_back():
+    from types import SimpleNamespace
+
+    from rdflib import Graph
+
+    from ontocore import competency, dynamics, gate, pso, theory
+    from ontocore.onto import TC, Onto
+    g, x = _state(B=2)
+    clim = np.zeros((1, C.NCH, g.H, g.W), np.float32)
+    clim[:, C.IDX["sp"]] = 9.5e4
+    data = SimpleNamespace(grid=g, _clim=clim)
+    m = _model(g, start_hour=18)
+    with torch.no_grad():
+        for p in m.factor.values():
+            p.mul_(torch.linspace(0.5, 1.5, p.shape[-1]))
+        m.mass.fill_(0.9)
+        m.raw_r.add_(0.3)
+    o = dynamics.extend(theory.extend(pso.extend(Onto.v000())))
+    assert not dynamics.is_primitive(o) and dynamics.check_primitive(o) == []
+    dynamics.store_primitive(o, m.describe())
+    assert dynamics.is_primitive(o) and dynamics.check_primitive(o) == []
+    assert gate.check_graph(o) == [] and pso.check(o)[0] == [] and dynamics.check(o)[0] == []
+    assert competency.check(o)[0] == []
+    assert len(list(o.g.objects(TC.trans_primitive, TC.integratesTerm))) == sum(len(t) for t in PE.TERMS.values())
+    o2 = Onto(Graph().parse(data=o.g.serialize(format="turtle"), format="turtle"))
+    back = dynamics.primitive_numbers(o2)
+    want = m.describe()
+    for eq in PE.TERMS:
+        for name in PE.TERMS[eq]:
+            assert np.allclose(back["factors"][eq][name], want["factors"][eq][name], rtol=1e-3)
+    assert back["start_hour_utc"] == 18 and np.isclose(back["mass"], 0.9)
+    m2 = dynamics.primitive_of(o2, data)
+    Xc, X0 = _start(x)
+    with torch.no_grad():
+        a, b = m(X0, [Xc, Xc], [1])[1], m2(X0, [Xc, Xc], [1])[1]
+    for u, w in zip(a, b):
+        assert float((u - w).abs().max()) <= 1e-3 * float(u.abs().max())
+    text = pso.llm_text(o, with_terms=False)
+    assert "tc:integratesTerm" in text and "tc:factorByLevel" in text
+    assert [t for t in Graph().parse(data=text, format="turtle") if t not in o.g] == []
