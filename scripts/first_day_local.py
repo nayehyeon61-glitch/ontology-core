@@ -176,7 +176,14 @@ class Normal:
         m = s1 / n
         sd = (s2 / n - m ** 2).clamp_min(0).sqrt() + 1e-9
         A = XX / (sd[:, :, None] * sd[:, None, :]) + ridge * n * t.eye(sd.shape[1], dtype=t.float64, device=self.dev)
-        b = t.linalg.solve(A, (Xy / sd)[..., None])[..., 0]
+        rhs = (Xy / sd)[..., None]
+        # Cholesky, not linalg.solve: on a CPU, torch 2.15 with oneMKL stops in a batched solve of several 315 x 315
+        # matrices ("Parameter 6 was incorrect on entry to DLASWP"); A is symmetric and, with a ridge, positive
+        L, info = t.linalg.cholesky_ex(A)
+        if int(info.max()) == 0:
+            b = t.cholesky_solve(rhs, L)[..., 0]
+        else:  # no ridge and columns that repeat: the least-squares solution
+            b = t.as_tensor(np.linalg.pinv(A.cpu().numpy(), hermitian=True) @ rhs.cpu().numpy(), device=self.dev)[..., 0]
         H = self.XX.shape[0]
         return (b.expand(H, -1), sd.expand(H, -1)) if pooled else (b, sd)
 

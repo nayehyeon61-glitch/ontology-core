@@ -23,7 +23,7 @@ def _onto():
 def test_on_grid_keeps_the_courant_number_and_the_damping_of_the_shortest_wave():
     n, nu = dynamics.on_grid(12, 2.0e16, 64, 240)
     assert n == 48 and n % 4 == 0
-    assert nu == pytest.approx(2.0e16 * (64 / 240) ** 4)
+    assert nu == pytest.approx(2.0e16 * (64 / 240) ** 4, rel=1e-5)
     assert dynamics.on_grid(12, 2.0e16, 64, 64) == (12, 2.0e16)
 
 
@@ -37,12 +37,14 @@ def test_regrid_moves_the_mesh_and_the_transition_and_core_of_follows_the_grid()
     c1 = float(o.g.value(TC.trans_vorticity, TC.courantNumber))
     assert c1 == pytest.approx(c0, rel=0.1) and c1 < dynamics.STABLE_BELOW
     assert dynamics.check(o)[0] == []
+    from ontocore import gate
+    assert gate.check_graph(o) == []  # the moved numbers read back the same from Turtle
     assert dynamics.regrid(o, 119, 240) == {}
     # a model compiled from an ontology of the coarse mesh on a finer grid takes the finer substep
     lat = np.linspace(-88.5, 88.5, 119)[::8]
     g = Grid(lat, np.arange(0, 360, 1.5)[::2])  # 15 x 120: small, the same rule
     core = dynamics.core_of(_onto(), g)
-    assert core.n_sub == 24 and core.nu4 == pytest.approx(2.0e16 * (64 / 120) ** 4)
+    assert core.n_sub == 24 and core.nu4 == pytest.approx(2.0e16 * (64 / 120) ** 4, rel=1e-5)
     assert dynamics.core_of(_onto(), g, n_sub=32).n_sub == 32
 
 
@@ -123,3 +125,14 @@ def test_make_version_writes_a_manifest_with_hashes(tmp_path):
     assert man["scores"]["local_correction"]["rmse"]["z500"] == [117.0, 443.0]
     o2 = Onto.load(str(tmp_path / "versions" / "v0.1" / "ontology.ttl"))
     assert str(o2.g.value(TC[""], TC.modelVersion)) == "v0.1"
+
+
+def test_batch_for_fills_the_given_part_of_the_gpu():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+    from train_transition import batch_for
+    GB = 2 ** 30
+    # a step at batch 1 peaks at 3.5 GB, at batch 2 at 6.5 GB: 3 GB a day of the batch, 0.5 GB besides
+    b, per, rest = batch_for(3.5 * GB, 6.5 * GB, 96 * GB, 1 * GB, frac=0.7, most=64)
+    assert per == 3 * GB and rest == 0.5 * GB and b == int((0.7 * 96 - 1 - 0.5) // 3)
+    assert batch_for(3.5 * GB, 6.5 * GB, 96 * GB, 1 * GB, frac=0.7, most=16)[0] == 16
+    assert batch_for(30 * GB, 60 * GB, 16 * GB, 0, frac=0.7, most=16)[0] == 1  # never below one day

@@ -124,7 +124,7 @@ def extend(o: Onto, n_sub=DEFAULT["n_sub"], nu4=DEFAULT["nu4"]) -> Onto:
     g.set((t, TC.substepSeconds, _dec(C.DAY / n_sub)))
     g.set((t, TC.courantNumber, Literal(f"{theory.REFERENCE_SPEED * C.DAY / n_sub / dx:.2f}")))
     g.set((t, TC.stableBelow, Literal(f"{STABLE_BELOW:.1f}")))
-    g.set((t, TC.hyperdiffusion, Literal(float(nu4), datatype=XSD.double)))
+    g.set((t, TC.hyperdiffusion, _double(nu4)))
     g.set((t, TC.composition, Literal(START_18[0])))
     # what ties the levels: potential vorticity with the stretching term, weighted by the static stability
     law = TC.law_potential_vorticity
@@ -410,6 +410,11 @@ def stamp(o: Onto, version, record) -> Onto:
     return o
 
 
+def _double(x):
+    """A double with six significant digits: rdflib writes seven in Turtle, so the number reads back the same."""
+    return Literal(float(f"{float(x):.6g}"), datatype=XSD.double)
+
+
 def on_grid(n_sub, nu4, nlon_from, nlon_to):
     """(n_sub, nu4) of a transition moved from a grid of nlon_from longitudes to one of nlon_to: the substep shrinks
     with the grid spacing (the same Courant number; a multiple of 4 for the four times of a day) and the
@@ -417,7 +422,8 @@ def on_grid(n_sub, nu4, nlon_from, nlon_to):
     if nlon_from == nlon_to:
         return int(n_sub), float(nu4)
     r = nlon_to / nlon_from
-    return int(4 * np.ceil(n_sub * r / 4 - 1e-9)), float(nu4) / r ** 4
+    # six significant digits: what the Turtle of rdflib writes of a double, so the stored number reads back the same
+    return int(4 * np.ceil(n_sub * r / 4 - 1e-9)), float(f"{float(nu4) / r ** 4:.6g}")
 
 
 def regrid(o: Onto, nlat, nlon) -> dict:
@@ -437,7 +443,7 @@ def regrid(o: Onto, nlat, nlon) -> dict:
     dx = C.A_EARTH * np.cos(np.deg2rad(60.0)) * 2 * np.pi / int(nlon)
     g.set((t, TC.substepSeconds, _dec(C.DAY / n1)))
     g.set((t, TC.courantNumber, Literal(f"{theory.REFERENCE_SPEED * C.DAY / n1 / dx:.2f}")))
-    g.set((t, TC.hyperdiffusion, Literal(float(nu1), datatype=XSD.double)))
+    g.set((t, TC.hyperdiffusion, _double(nu1)))
     return {"mesh": (old, (int(nlat), int(nlon))), "n_sub": (n0, n1), "nu4": (nu0, nu1)}
 
 
@@ -674,7 +680,7 @@ def store_primitive(o: Onto, numbers, learned=True):
     g.set((t, TC.statedIn, Literal(PRIMITIVE_SOURCE)))
     g.set((t, TC.implementedBy, Literal("ontocore.primitive.Primitive")))
     g.set((t, TC.substepSeconds, _dec(C.DAY / numbers["n_sub"])))
-    g.set((t, TC.hyperdiffusion, Literal(float(numbers["nu4"]), datatype=XSD.double)))
+    g.set((t, TC.hyperdiffusion, _double(numbers["nu4"])))
     g.set((t, TC.numbers, Literal("learned from the error of the composed forecast" if learned else "initial")))
     # return times to the climatology per level, one row per variable in the order u, v, T, q (no quotes: the text
     # for the model writes a literal as it is)

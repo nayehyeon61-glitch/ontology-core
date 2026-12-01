@@ -74,6 +74,40 @@ def unexplained(mom, ridge=1e-6):
     return 1 - (r1 ** 2 * m22 - 2 * r1 * r2 * m12 + r2 ** 2 * m11) / (det * yy)
 
 
+def batch_for(peak1, peak2, total, used, frac=0.7, most=16):
+    """The batch whose training step fits in frac of a GPU's memory, from the peaks of a step at batch 1 and 2
+    (bytes above what was allocated before the step), the memory of the GPU and what is allocated already."""
+    per = max(peak2 - peak1, 1)
+    rest = max(peak1 - per, 0)
+    return max(1, min(most, int((frac * total - used - rest) // per))), per, rest
+
+
+def auto_batch(train_loss, days, params, most=16, frac=0.7, log=print):
+    """--batch auto: one training step at batch 1 and one at 2 (no update) measure the memory of a day of the batch
+    on the GPU; the batch then fills about frac of it. Without a GPU: 4."""
+    if TL.DEVICE.type != "cuda":
+        log("batch auto: no GPU, batch 4")
+        return 4
+    peaks = []
+    for b in (1, 2):
+        torch.cuda.synchronize()
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats(TL.DEVICE)
+        before = torch.cuda.memory_allocated(TL.DEVICE)
+        loss, _ = train_loss(np.sort(days[:b]))
+        loss.backward()
+        for p in params:
+            p.grad = None
+        del loss
+        torch.cuda.synchronize()
+        peaks.append(torch.cuda.max_memory_allocated(TL.DEVICE) - before)
+    total = torch.cuda.get_device_properties(TL.DEVICE).total_memory
+    batch, per, rest = batch_for(peaks[0], peaks[1], total, torch.cuda.memory_allocated(TL.DEVICE), frac, most)
+    log(f"batch auto: {per / 2 ** 30:.2f} GB per day of the batch, {rest / 2 ** 30:.2f} GB besides, "
+        f"{total / 2 ** 30:.0f} GB on {torch.cuda.get_device_name(TL.DEVICE)}: batch {batch}")
+    return batch
+
+
 def from_ontology(path, data, root, log):
     """{"config", "state"} of the model compiled from an ontology on the grid of the data, as a core.pt holds them."""
     from ontocore import dynamics, pso
@@ -98,7 +132,10 @@ def main():
     ap.add_argument("--leads", type=int, nargs="+", default=[1, 2, 3, 5])
     ap.add_argument("--epochs", type=float, default=3.0)
     ap.add_argument("--every", type=int, default=3, help="every n-th training day")
-    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--batch", type=lambda x: x if x == "auto" else int(x), default=8,
+                    help="days per step, or auto: as many as fill --gpu-frac of the GPU's memory (at most --batch-max)")
+    ap.add_argument("--batch-max", type=int, default=16)
+    ap.add_argument("--gpu-frac", type=float, default=0.7)
     ap.add_argument("--lr", type=float, default=0.02)
     ap.add_argument("--sub", type=int, default=None, help="substeps per day (default 12; from an ontology: its own, moved to the grid of the data)")
     ap.add_argument("--mu_km", type=float, default=2000.0)
@@ -204,6 +241,17 @@ def main():
     if new:
         groups.append({"params": [p for k, p in named if k in new], "lr": a.lr_new or a.lr})
     opt = torch.optim.Adam(groups)
+
+    def train_loss(days):
+        if a.loss == "blend":
+            mom = moments(core, fields, days, a.leads, w)
+            rel = {L: unexplained(mom[L]) for L in a.leads}
+            return pooled(rel), rel
+        rel = loss_of(core, fields, days, a.leads, w)[1]
+        return pooled(rel), rel
+
+    if a.batch == "auto":
+        a.batch = auto_batch(train_loss, tr, [p for _, p in named], a.batch_max, a.gpu_frac, log)
     steps = a.steps or int(a.epochs * len(tr) / a.batch)
     floor = [0.1 * g["lr"] for g in groups]
     sched = torch.optim.lr_scheduler.LambdaLR(opt, [
@@ -227,14 +275,6 @@ def main():
                     per[L].append(rel[L].cpu().numpy() * len(dev[i:i + 20]))
         per = {L: (np.sum(v, 0) / len(dev)) for L, v in per.items()}
         return float(pooled(per)), per
-
-    def train_loss(days):
-        if a.loss == "blend":
-            mom = moments(core, fields, days, a.leads, w)
-            rel = {L: unexplained(mom[L]) for L in a.leads}
-            return pooled(rel), rel
-        rel = loss_of(core, fields, days, a.leads, w)[1]
-        return pooled(rel), rel
 
     t0 = time.time()
     d0, per0 = on_dev()

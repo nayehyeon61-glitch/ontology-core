@@ -9,6 +9,9 @@
 # Settings (environment): DATA (data/era5_1p5), OUT (runs/v2.0), DEVICE (cuda), STEPS (600),
 # SIX_YEARS (training years with the four times of a day, for the local correction; default 2004-2011),
 # THREADS (8), FETCH_DAYS (0: whole years; a number: only the first days of every year, for a check),
+# BATCH (auto: the training batch that fills GPU_FRAC=0.7 of the GPU's memory, at most BATCH_MAX=16; on a
+# 96 GB GPU that is BATCH_MAX), TEST_BATCH (16), TEST_EVERY (6: every 6th training day fits the weights of the
+# blend), LOCAL_BATCH (8),
 # for a small check also TRAIN_LEADS, DEV_DAYS, TEST_LIMIT, LOCAL_LEADS, TRAIN_YEARS, VERSIONS
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -26,9 +29,17 @@ TRAIN_LEADS=${TRAIN_LEADS:-1 2 3 5 7 10}
 DEV_DAYS=${DEV_DAYS:-40}
 TEST_LIMIT=${TEST_LIMIT:-0}
 LOCAL_LEADS=${LOCAL_LEADS:-1 3 5 10}
+BATCH=${BATCH:-auto}
+BATCH_MAX=${BATCH_MAX:-16}
+GPU_FRAC=${GPU_FRAC:-0.7}
+TEST_BATCH=${TEST_BATCH:-16}
+TEST_EVERY=${TEST_EVERY:-6}
+LOCAL_BATCH=${LOCAL_BATCH:-8}
 export OC_TRAIN_YEARS="$TRAIN_YEARS" OC_DEVICE="$DEVICE" OMP_NUM_THREADS="$THREADS"
 if [ "$DEVICE" = cpu ]; then  # on a CPU, glibc keeps the freed blocks of the substeps: memory grows by GBs per day
   export MALLOC_MMAP_THRESHOLD_=65536 MALLOC_ARENA_MAX=2
+else  # fewer pieces of GPU memory left unused between the batches of different sizes (training, dev checks)
+  export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 fi
 PY="python -W ignore"
 mkdir -p "$OUT"
@@ -40,11 +51,19 @@ OTHER=$(for y in $TRAIN_YEARS; do [[ " $SIX_YEARS " == *" $y "* ]] || echo -n "$
 [ -n "$OTHER" ] && $PY scripts/fetch_era5.py --grid 1p5 --out "$DATA" --days "$FETCH_DAYS" --years $OTHER
 $PY scripts/fetch_era5.py --grid 1p5 --out "$DATA" --days "$FETCH_DAYS" --both --years $SIX_YEARS 2016 2017
 
+# 2a the GPU: there, the same forecast as on the CPU, seconds per day, memory of a training step, the batch, hours
+if [ "$DEVICE" != cpu ] && [ ! -f "$OUT/gpu_check.json" ]; then
+  log "gpu check"
+  $PY scripts/gpu_check.py --data "$DATA" --onto "$START" --out "$OUT/gpu_check.json" --device "$DEVICE" \
+    --train-leads $TRAIN_LEADS --batch-max "$BATCH_MAX" --gpu-frac "$GPU_FRAC" --steps "$STEPS" --dev-days "$DEV_DAYS" \
+    --threads "$THREADS" 2>&1 | tee "$OUT/gpu_check.log"
+fi
+
 # 2 the v1.0 transition compiled on this grid, trained further on the 32 years (loss: what the blend leaves)
 if [ ! -f "$OUT/train/done" ]; then
   log "train $STEPS steps"
   $PY scripts/train_transition.py --data "$DATA" --init "$START" --out "$OUT/train" --device "$DEVICE" \
-    --loss blend --leads $TRAIN_LEADS --batch 4 --lr 0.002 --every 3 --steps "$STEPS" --dev_every 30 --dev_days "$DEV_DAYS" \
+    --loss blend --leads $TRAIN_LEADS --batch "$BATCH" --batch-max "$BATCH_MAX" --gpu-frac "$GPU_FRAC" --lr 0.002 --every 3 --steps "$STEPS" --dev_every 30 --dev_days "$DEV_DAYS" \
     --threads "$THREADS" > "$OUT/train.log" 2>&1
   touch "$OUT/train/done"
 fi
@@ -53,14 +72,14 @@ fi
 if [ ! -f "$OUT/test/transition_test.json" ]; then
   log "test 2017"
   $PY scripts/transition_test.py --data "$DATA" --learned "$OUT/train/core.pt" --onto "$DIRECT" --out "$OUT/test" \
-    --bands 0 1 4 8 --batch 4 --limit "$TEST_LIMIT" --device "$DEVICE" > "$OUT/test.log" 2>&1
+    --bands 0 1 4 8 --batch "$TEST_BATCH" --every "$TEST_EVERY" --limit "$TEST_LIMIT" --device "$DEVICE" > "$OUT/test.log" 2>&1
 fi
 
 # 4 the local correction: stencils, the four times of the initial day, the runs from 18 UTC (weights saved)
 if [ ! -f "$OUT/local.json" ]; then
   log "local correction"
   $PY scripts/first_day_local.py --data "$DATA" --core "$OUT/train/core.pt" --out "$OUT/local.json" \
-    --leads $LOCAL_LEADS --six-hourly --from-18utc --stream --fit-years $SIX_YEARS --batch 4 --device "$DEVICE" \
+    --leads $LOCAL_LEADS --six-hourly --from-18utc --stream --fit-years $SIX_YEARS --batch "$LOCAL_BATCH" --device "$DEVICE" \
     --threads "$THREADS" --rows 'point' 'stencil 5x9 + four times' 'stencil 5x9 + four times + from 18 UTC' \
     --save-weights "$OUT/local_weights.npz" > "$OUT/local.log" 2>&1
 fi
