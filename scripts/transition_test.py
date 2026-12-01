@@ -67,7 +67,11 @@ def components(data, days, vort, onto, Q, bands=None):
     A[1] = x[:, None] - cl
     if onto is not None:
         A[2] = F.direct(onto, data, Q, days, chunk=len(days)) - cl
-    if vort is not None:
+    if vort is not None and hasattr(vort, "changes"):  # the primitive equations forecast the channels themselves
+        ch = vort.changes(days)
+        for j, L in enumerate(C.LEADS):
+            A[3][:, j] = ch[L]
+    elif vort is not None:
         dpsi = vort.advance_days(days) if hasattr(vort, "advance_days") else \
             vort.advance(x[:, C.lev("u")], x[:, C.lev("v")])
         for j, L in enumerate(C.LEADS):
@@ -126,6 +130,8 @@ def main():
     ap.add_argument("--learned", default=None, help="core.pt of scripts/train_transition.py, or an ontology (.ttl) "
                                                     "with the dynamics layer: the transition with learned "
                                                     "numbers instead of the fixed one")
+    ap.add_argument("--primitive", default=None, help="core.pt of scripts/train_primitive.py: the transition of the "
+                                                      "primitive equations (ontocore.primitive) as the component T")
     ap.add_argument("--ens", type=int, default=1, help="with --learned: members of the ensemble whose mean is scored")
     ap.add_argument("--eps", type=float, default=0.2, help="size of the perturbations of the members")
     ap.add_argument("--bands", type=int, nargs="+", default=None,
@@ -147,7 +153,10 @@ def main():
     # the option of the transition, on the dev year: gain of P+T over P, weights fitted on the dev year itself
     # (two or three numbers per lead and channel against 122 days x 2048 points)
     choice = {}
-    if a.learned:
+    if a.primitive:
+        from ontocore import primitive as PE
+        vort, best = PE.Forecaster(PE.load(a.primitive, data), data, a.batch), -1.0
+    elif a.learned:
         from ontocore import transition_learn as TL
         if a.learned.endswith(".ttl"):  # the model is built from the ontology alone
             from ontocore import dynamics
@@ -156,7 +165,7 @@ def main():
         else:
             core = TL.load(a.learned, data)
         vort, best = TL.Learned(core, data, a.batch, a.ens, a.eps), -1.0
-    for mu in ([] if a.learned else a.mu_km):
+    for mu in ([] if a.learned or a.primitive else a.mu_km):
         vort = T.Vorticity(g, mu, a.nu4, a.sub)
         log(f"dev {DEV}: mu {mu:.0f} km, Courant number of the substep {vort.courant():.2f}")
         M, r, yy = normal_equations(data, dev, vort, None, Q, a.batch, log, a.bands)
@@ -166,7 +175,7 @@ def main():
                       "z500": [float(1 - e1[l, C.IDX["z500"]] / e0[l, C.IDX["z500"]]) for l in range(NL)]}
         log(f"  gain of the transition over damped persistence (z, u, v, t; 1/3/5/10 d): "
             + " ".join(f"{x:+.3f}" for x in gain.mean(1)) + " | z500 " + " ".join(f"{x:+.3f}" for x in choice[mu]["z500"]))
-    if not a.learned:
+    if not (a.learned or a.primitive):
         best = max(choice, key=lambda m: choice[m]["gain"])
         vort = T.Vorticity(g, best, a.nu4, a.sub)
     log(f"chosen mu {best:.0f} km; training years: {len(tr)} days")
@@ -197,7 +206,7 @@ def main():
     nr = {name: [float((np.sqrt(np.maximum(e[l], 0.0)) / data.std).mean()) for l in range(NL)]
           for name, e in rows.items()}
     json.dump({"mu_km": best, "nu4": a.nu4, "substeps_per_day": a.sub, "courant": vort.courant(), "dev_choice": choice,
-               "learned": a.learned, "ensemble": {"members": a.ens, "eps": a.eps}, "bands": a.bands,
+               "learned": a.learned, "primitive": a.primitive, "ensemble": {"members": a.ens, "eps": a.eps}, "bands": a.bands,
                "train_days": len(tr), "test_ics": len(test), "onto": a.onto, "rmse": table, "nrmse": nr,
                "weights": {k: v.tolist() for k, v in B.items()}, "weights_by_scale": by_scale},
               open(os.path.join(a.out, "transition_test.json"), "w"), indent=1)
