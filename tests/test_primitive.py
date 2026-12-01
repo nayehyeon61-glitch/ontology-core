@@ -167,6 +167,24 @@ def test_schemata_share_a_factor_and_details_are_learned_only_as_far_as_allowed(
             want = 0.7 if name.startswith("advection") else 1.0
             assert torch.allclose(F[eq][i], torch.full((m.L,), want))
     assert float(m.details()) == 0.0
+    with torch.no_grad():  # omega acts on T through the static stability: both of its terms share one factor
+        m.schema["static_stability"].fill_(0.9)
+        m.schema["vertical_advection"].fill_(1.1)
+    F = m.factors()
+    T = {name: F["T"][i] for i, name in enumerate(PE.TERMS["T"])}
+    assert torch.allclose(T["vertical_advection"], T["adiabatic"]) and float(T["adiabatic"][0]) == pytest.approx(0.9)
+    assert float(F["u"][PE.TERMS["u"].index("vertical_advection"), 0]) == pytest.approx(1.1)
+    # a state of the six schemata before static_stability (an adiabatic schema of its own): the same factors
+    old = {k: v.clone() for k, v in m.state_dict().items()}
+    old["schema.adiabatic"] = old.pop("schema.static_stability")
+    old["detail_eq.T"][PE.TERMS["T"].index("vertical_advection")] = 0.2  # was: vertical advection 1.1 + 0.2
+    up = PE.upgrade(old)
+    m3 = _model(g, share="schema")
+    m3.load_state_dict(up)
+    assert torch.allclose(m3.factors()["T"][PE.TERMS["T"].index("vertical_advection")], torch.full((m.L,), 1.3))
+    with torch.no_grad():
+        m.schema["static_stability"].fill_(1.0)
+        m.schema["vertical_advection"].fill_(1.0)
     m.set_share("equation")
     assert sum(p.numel() for p in m.parameters() if p.requires_grad) == 6 + 2 + 19 + 5
     m.set_share("level")

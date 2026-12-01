@@ -40,8 +40,19 @@ SCHEMATA = {"advection": "the flow carries a property along the pressure surface
             "coriolis": "the rotation of the Earth turns the wind",
             "metric": "the curvature of the sphere turns the wind",
             "pressure_gradient": "the slope of the geopotential accelerates the wind",
-            "adiabatic": "air that sinks is compressed and warms"}
+            "static_stability": "vertical motion changes the temperature against the static stability: sinking air "
+                                "is compressed and warms, and brings the temperature of the level above"}
 SCHEMA_OF = {"advection_lam": "advection", "advection_phi": "advection"}
+# the two terms of the temperature equation that omega drives act together: omega (kappa T / p - dT/dp), omega times
+# the static stability. With a factor each, a learned factor of 1.033 on the vertical advection and 0.963 on the
+# adiabatic warming made the stability smaller than the data's and a 2016 forecast blew up on its third day
+# (runs/primitive/schema at iteration 20); one schema keeps their ratio.
+SCHEMA_OF_TERM = {("T", "vertical_advection"): "static_stability", ("T", "adiabatic"): "static_stability"}
+
+
+def schema_of(eq, name):
+    """The schema that the term `name` of equation `eq` instantiates."""
+    return SCHEMA_OF_TERM.get((eq, name), SCHEMA_OF.get(name, name))
 SHARE = ("schema", "equation", "level")  # how far the details reach: none, per equation's term, per level too
 VIRT = float(C.VIRT)
 
@@ -122,7 +133,7 @@ class Primitive(torch.nn.Module):
 
     def factors(self):
         """{equation: (terms, levels)}: the factor of every term at every level."""
-        return {eq: torch.stack([self.schema[SCHEMA_OF.get(t, t)] for t in names])[:, None]
+        return {eq: torch.stack([self.schema[schema_of(eq, t)] for t in names])[:, None]
                 + self.detail_eq[eq][:, None] + self.detail[eq] for eq, names in TERMS.items()}
 
     @property
@@ -309,6 +320,13 @@ def upgrade(state):
     """A state saved before the schemata (one factor per term and level, "factor.<eq>" and "raw_r"): the same
     numbers as details of schemata at 1 and of a return rate at the mean."""
     if "raw_r" not in state:
+        if "schema.adiabatic" in state:  # before the schema static_stability: the same factors
+            state = dict(state)
+            a, v = state.pop("schema.adiabatic"), state["schema.vertical_advection"]
+            state["schema.static_stability"] = a
+            i = TERMS["T"].index("vertical_advection")
+            state["detail_eq.T"] = state["detail_eq.T"].clone()
+            state["detail_eq.T"][i] += v - a
         return state
     state = dict(state)
     for eq in TERMS:

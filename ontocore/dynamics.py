@@ -617,7 +617,7 @@ CHANGES = {
     "convergence_to_vertical_motion": ("convergence in the column above forces vertical motion", ("div",),
                                        ("omega",), "continuity", ()),
     "vertical_motion_to_temperature": ("vertical motion warms or cools the air and carries it across the levels",
-                                       ("omega",), ("T",), "thermodynamic", ("adiabatic", "vertical_advection")),
+                                       ("omega",), ("T",), "thermodynamic", ("static_stability",)),
     "temperature_to_geopotential": ("warmer air is thicker: the geopotential of the levels above rises", ("T", "q"),
                                     ("Phi",), "hydrostatic", ()),
     "vertical_motion_to_surface": ("mass converging in the column raises the geopotential of the lowest level",
@@ -724,7 +724,8 @@ def store_primitive(o: Onto, numbers, learned=True):
             if (n, RDF.type, TC.Term) not in g:  # a term the graph no longer holds: the equation's own one
                 o.add_term(term)
             g.add((t, TC.integratesTerm, n))
-            g.set((n, TC.instantiates, TC[f"schema_{P.SCHEMA_OF.get(name, name)}"]))
+            g.remove((n, TC.instantiates, None))
+            g.add((n, TC.instantiates, TC[f"schema_{P.schema_of(eq, name)}"]))
             g.set((n, TC.carries, TC[f"prop_{eq}"]))  # what fills the slot "carried property"
             g.set((n, TC.detailOfEquation, _dec(by_eq[eq][name])))
             g.set((n, TC.factorByLevel, Literal(json.dumps([float(f"{x:.4g}") for x in numbers["factors"][eq][name]]))))
@@ -781,7 +782,8 @@ def primitive_numbers(o: Onto):
             "start_hour_utc": int(g.value(t, TC.startsAtHourUTC)) if (t, TC.startsAtHourUTC, None) in g else 0,
             "factors": {eq: {name: json.loads(str(g.value(nodes[(eq, name)], TC.factorByLevel))) for name in names}
                         for eq, names in P.TERMS.items()},
-            "schemata": {k: float(g.value(TC[f"schema_{k}"], TC.sharedFactor)) for k in P.SCHEMATA},
+            "schemata": {k: float(g.value(TC[f"schema_{k}"], TC.sharedFactor)
+                                  or g.value(TC.schema_adiabatic, TC.sharedFactor)) for k in P.SCHEMATA},
             "detail_by_equation": {eq: {name: float(g.value(nodes[(eq, name)], TC.detailOfEquation)) for name in names}
                                    for eq, names in P.TERMS.items()},
             "mass": float(g.value(t, TC.surfaceMassFactor)),
@@ -803,7 +805,7 @@ def primitive_of(o: Onto, data):
             for i, name in enumerate(names):  # the detail of the level is what the shared parts leave
                 m.detail_eq[eq][i] = n["detail_by_equation"][eq][name]
                 m.detail[eq][i].copy_(torch.as_tensor(n["factors"][eq][name], dtype=torch.float32)
-                                      - n["schemata"][P.SCHEMA_OF.get(name, name)] - n["detail_by_equation"][eq][name])
+                                      - n["schemata"][P.schema_of(eq, name)] - n["detail_by_equation"][eq][name])
         m.mass.fill_(n["mass"])
         inv = lambda days: np.log(np.expm1(1.0 / np.asarray(days, np.float64)))  # noqa: E731
         raw = np.stack([inv(n["return_time_days"][v]) for v in P.VARS]
