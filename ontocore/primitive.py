@@ -33,6 +33,16 @@ TERMS = {"u": ("advection_lam", "advection_phi", "vertical_advection", "coriolis
          "v": ("advection_lam", "advection_phi", "vertical_advection", "coriolis", "metric", "pressure_gradient"),
          "T": ("advection_lam", "advection_phi", "vertical_advection", "adiabatic"),
          "q": ("advection_lam", "advection_phi", "vertical_advection")}
+# the relations that repeat over the equations: one schema each, with the slots "carried property" (the equation)
+# and "level". A schema holds one shared factor; an equation's term and a level add details to it (default 0).
+SCHEMATA = {"advection": "the flow carries a property along the pressure surface",
+            "vertical_advection": "the vertical motion carries a property across the pressure surfaces",
+            "coriolis": "the rotation of the Earth turns the wind",
+            "metric": "the curvature of the sphere turns the wind",
+            "pressure_gradient": "the slope of the geopotential accelerates the wind",
+            "adiabatic": "air that sinks is compressed and warms"}
+SCHEMA_OF = {"advection_lam": "advection", "advection_phi": "advection"}
+SHARE = ("schema", "equation", "level")  # how far the details reach: none, per equation's term, per level too
 VIRT = float(C.VIRT)
 
 
@@ -42,13 +52,14 @@ def _inv_softplus(y):
 
 class Primitive(torch.nn.Module):
     def __init__(self, g, n_sub=48, nu4=2.0e16, relax_days=30.0, start_hour=0, surface_pa=None, below_days=0.5,
-                 cap_deg=70.0):
+                 cap_deg=70.0, share="level"):
         """surface_pa: (H, W) mean surface pressure in Pa. Levels below it hold values extrapolated by the analysis:
         there the terms are left out, the state returns to the climatology within below_days, and their
         divergence does not count in omega. cap_deg: poleward of it the same holds for every level (the rows next
         to the poles of a latitude-longitude mesh are not integrated; 6 % of the area at 70 degrees)."""
         super().__init__()
-        assert start_hour in (0, 18) and n_sub % 4 == 0
+        assert start_hour in (0, 18) and n_sub % 4 == 0 and share in SHARE
+        self.share = share
         self.ops = TL.Core(g)  # the mesh operators (pad across the poles, polar filter, flux-form Laplacian)
         for p in self.ops.parameters():
             p.requires_grad_(False)
@@ -85,11 +96,49 @@ class Primitive(torch.nn.Module):
         keep = np.maximum(1, np.floor(np.arcsin(ratio) / self.dlam + 1e-6))
         self.register_buffer("pf_rows", torch.as_tensor(rows))
         self.register_buffer("pf_mask", torch.tensor((np.arange(self.W // 2 + 1)[None, :] <= keep[:, None]).astype(np.float32)))
-        # learned numbers: a factor per term and level (start: the equation), a return rate per variable and level
-        self.factor = torch.nn.ParameterDict({eq: torch.nn.Parameter(torch.ones(len(t), self.L)) for eq, t in TERMS.items()})
+        # learned numbers. The factor of a term at a level is the shared factor of its schema (start 1: the
+        # equation as written) plus the detail of the equation's term plus the detail of the level (start 0).
+        # share says which details may be learned: "schema" none, "equation" per term, "level" per level too.
+        self.schema = torch.nn.ParameterDict({k: torch.nn.Parameter(torch.ones(())) for k in SCHEMATA})
+        self.detail_eq = torch.nn.ParameterDict({eq: torch.nn.Parameter(torch.zeros(len(t))) for eq, t in TERMS.items()})
+        self.detail = torch.nn.ParameterDict({eq: torch.nn.Parameter(torch.zeros(len(t), self.L)) for eq, t in TERMS.items()})
         self.mass = torch.nn.Parameter(torch.ones(()))  # factor on the diagnosed lowest geopotential
-        # return rates of u, v, T, q per level and (last row, lowest entry) of the lowest geopotential
-        self.raw_r = torch.nn.Parameter(torch.full((len(VARS) + 1, self.L), _inv_softplus(1.0 / relax_days)))
+        # return rates: one schema (an anomaly returns to the climatology), details per variable (u, v, T, q and
+        # the lowest geopotential) and per level
+        self.raw_r0 = torch.nn.Parameter(torch.tensor(_inv_softplus(1.0 / relax_days)))
+        self.raw_r_var = torch.nn.Parameter(torch.zeros(len(VARS) + 1))
+        self.raw_r_lev = torch.nn.Parameter(torch.zeros(len(VARS) + 1, self.L))
+        self.set_share(share)
+
+    def set_share(self, share):
+        """Which details are learned from here on (the values already learned are kept)."""
+        assert share in SHARE
+        self.share = share
+        for p in list(self.detail_eq.values()) + [self.raw_r_var]:
+            p.requires_grad_(share in ("equation", "level"))
+        for p in list(self.detail.values()) + [self.raw_r_lev]:
+            p.requires_grad_(share == "level")
+        return self
+
+    def factors(self):
+        """{equation: (terms, levels)}: the factor of every term at every level."""
+        return {eq: torch.stack([self.schema[SCHEMA_OF.get(t, t)] for t in names])[:, None]
+                + self.detail_eq[eq][:, None] + self.detail[eq] for eq, names in TERMS.items()}
+
+    @property
+    def factor(self):
+        return self.factors()
+
+    @property
+    def raw_r(self):
+        return self.raw_r0 + self.raw_r_var[:, None] + self.raw_r_lev
+
+    def details(self):
+        """The mean square of the details that are learned (a penalty that keeps them at the schema's value unless
+        the data ask for more), over the factors and the return rates."""
+        parts = [p for p in list(self.detail_eq.values()) + list(self.detail.values()) + [self.raw_r_var, self.raw_r_lev]
+                 if p.requires_grad]
+        return sum((p ** 2).sum() for p in parts) / max(1, sum(p.numel() for p in parts)) if parts else torch.zeros(())
 
     # ---- operators on (B, L, H, W)
     def ddlam(self, x):
@@ -138,7 +187,7 @@ class Primitive(torch.nn.Module):
         a_cos = 1.0 / (C.A_EARTH * self.cos)
         om, om_ground = self.omega(u, v)
         phi = self.thickness(T, q) + phi_low
-        F = self.factor
+        F = self.factors()
 
         def k(eq, name):
             return F[eq][TERMS[eq].index(name)][None, :, None, None]
@@ -219,9 +268,13 @@ class Primitive(torch.nn.Module):
     def describe(self):
         r, r_low = self.rates()
         with torch.no_grad():
+            F = self.factors()
             return {"levels_hPa": C.LEVELS_HPA, "n_sub": self.n_sub, "nu4": self.nu4,
-                    "start_hour_utc": self.start_hour,
-                    "factors": {eq: {t: self.factor[eq][i].tolist() for i, t in enumerate(TERMS[eq])} for eq in TERMS},
+                    "start_hour_utc": self.start_hour, "share": self.share,
+                    "schemata": {k: float(v) for k, v in self.schema.items()},
+                    "detail_by_equation": {eq: {t: float(self.detail_eq[eq][i]) for i, t in enumerate(TERMS[eq])}
+                                           for eq in TERMS},
+                    "factors": {eq: {t: F[eq][i].tolist() for i, t in enumerate(TERMS[eq])} for eq in TERMS},
                     "mass": float(self.mass),
                     "return_time_days": {name: (1.0 / (r[i] * C.DAY)).tolist() for i, name in enumerate(VARS)},
                     "return_time_days_low": float(1.0 / (r[len(VARS), -1] * C.DAY))}
@@ -252,10 +305,30 @@ def build(data, **cfg):
     return Primitive(data.grid, surface_pa=data._clim[:, C.IDX["sp"]].mean(0), **cfg)
 
 
-def load(path, data):
+def upgrade(state):
+    """A state saved before the schemata (one factor per term and level, "factor.<eq>" and "raw_r"): the same
+    numbers as details of schemata at 1 and of a return rate at the mean."""
+    if "raw_r" not in state:
+        return state
+    state = dict(state)
+    for eq in TERMS:
+        state[f"detail.{eq}"] = state.pop(f"factor.{eq}") - 1.0
+        state[f"detail_eq.{eq}"] = torch.zeros(len(TERMS[eq]))
+    for k in SCHEMATA:
+        state[f"schema.{k}"] = torch.ones(())
+    raw = state.pop("raw_r")
+    state["raw_r0"], state["raw_r_var"] = raw.mean(), torch.zeros(raw.shape[0])
+    state["raw_r_lev"] = raw - raw.mean()
+    return state
+
+
+def load(path, data, share=None):
+    """The model of a core.pt. share: learn details this far from here on (default: as saved)."""
     ck = torch.load(path, weights_only=False)
     model = build(data, **ck["config"])
-    model.load_state_dict(ck["state"])
+    model.load_state_dict(upgrade(ck["state"]))
+    if share:
+        model.set_share(share)
     return model.eval()
 
 

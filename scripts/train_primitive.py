@@ -66,6 +66,12 @@ def main():
     ap.add_argument("--n_sub", type=int, default=48)
     ap.add_argument("--nu4", type=float, default=3.0e17)
     ap.add_argument("--start-hour", type=int, default=0, choices=[0, 18])
+    ap.add_argument("--share", default="level", choices=PE.SHARE,
+                    help="how far the details reach below the shared factor of a schema: schema (none: 6 factors "
+                         "and one return rate), equation (per term of an equation), level (per level too)")
+    ap.add_argument("--detail-weight", type=float, default=0.0,
+                    help="weight of the mean square of the learned details in the loss (keeps a detail at the "
+                         "schema's value unless the forecast asks for more)")
     ap.add_argument("--limit", type=int, default=0, help="stop after this many steps (quick check)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
@@ -74,14 +80,15 @@ def main():
     t0 = time.time()
     log = lambda s: print(f"[{time.time() - t0:6.0f}s] {s}", flush=True)  # noqa: E731
     data = LeanData(a.data, TRAIN + [DEV], TRAIN)
-    cfg = {"n_sub": a.n_sub, "nu4": a.nu4, "start_hour": a.start_hour}
+    cfg = {"n_sub": a.n_sub, "nu4": a.nu4, "start_hour": a.start_hour, "share": a.share}
     if a.init:
         ck = torch.load(a.init, weights_only=False)
-        cfg.update({k: v for k, v in ck["config"].items() if k not in ("start_hour",)})
-        cfg["start_hour"] = a.start_hour
+        cfg.update({k: v for k, v in ck["config"].items() if k not in ("start_hour", "share")})
+        cfg["start_hour"], cfg["share"] = a.start_hour, a.share
     model = PE.build(data, **cfg)
     if a.init:
-        model.load_state_dict(ck["state"])
+        model.load_state_dict(PE.upgrade(ck["state"]))
+        model.set_share(a.share)
         log(f"started from {a.init} (dev {ck.get('dev')})")
     runner = PE.Forecaster(model, data)
     w = torch.as_tensor(data.grid.w)[None, None].double()
@@ -121,7 +128,7 @@ def main():
         opt.zero_grad()
         mom = moments(runner, days, a.leads, w)
         rel = {L: unexplained(mom[L]) for L in a.leads}
-        loss = pooled(rel)
+        loss = pooled(rel) + a.detail_weight * model.details()
         if not torch.isfinite(loss):
             log(f"step {step}: loss not finite, batch skipped")
             continue

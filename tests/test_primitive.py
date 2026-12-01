@@ -35,10 +35,12 @@ def test_the_climatology_is_a_solution_and_the_terms_have_gradients():
     loss = sum(((a - b) ** 2).mean() / ((x0 - b) ** 2).mean().clamp_min(1e-12)
                for a, b, x0 in zip(out[1], Xc, X0))
     loss.backward()
-    for eq, p in m.factor.items():
-        assert p.grad is not None and torch.isfinite(p.grad).all(), eq
-        assert float(p.grad.abs().max()) > 0, eq
-    assert m.raw_r.grad is not None and float(m.raw_r.grad.abs().max()) > 0
+    for group in (m.schema, m.detail_eq, m.detail):
+        for name, p in group.items():
+            assert p.grad is not None and torch.isfinite(p.grad).all(), name
+            assert float(p.grad.abs().max()) > 0, name
+    for p in (m.raw_r0, m.raw_r_var, m.raw_r_lev):
+        assert p.grad is not None and float(p.grad.abs().max()) > 0
     d = m.describe()
     assert d["factors"]["T"]["adiabatic"] == [1.0] * len(C.LEVELS_HPA)
     assert np.allclose(d["return_time_days"]["u"], 30.0, rtol=1e-3)
@@ -105,10 +107,15 @@ def test_the_ontology_holds_the_primitive_transition_and_gives_it_back():
     data = SimpleNamespace(grid=g, _clim=clim)
     m = _model(g, start_hour=18)
     with torch.no_grad():
-        for p in m.factor.values():
-            p.mul_(torch.linspace(0.5, 1.5, p.shape[-1]))
+        for i, k in enumerate(PE.SCHEMATA):
+            m.schema[k].fill_(0.8 + 0.05 * i)
+        for p in m.detail_eq.values():
+            p.copy_(torch.linspace(-0.1, 0.1, p.shape[0]))
+        for p in m.detail.values():
+            p.add_(torch.linspace(-0.3, 0.3, p.shape[-1]))
         m.mass.fill_(0.9)
-        m.raw_r.add_(0.3)
+        m.raw_r0.add_(0.3)
+        m.raw_r_lev.add_(torch.linspace(-0.2, 0.2, m.L))
     o = dynamics.extend(theory.extend(pso.extend(Onto.v000())))
     assert not dynamics.is_primitive(o) and dynamics.check_primitive(o) == []
     dynamics.store_primitive(o, m.describe())
@@ -116,6 +123,17 @@ def test_the_ontology_holds_the_primitive_transition_and_gives_it_back():
     assert gate.check_graph(o) == [] and pso.check(o)[0] == [] and dynamics.check(o)[0] == []
     assert competency.check(o)[0] == []
     assert len(list(o.g.objects(TC.trans_primitive, TC.integratesTerm))) == sum(len(t) for t in PE.TERMS.values())
+    # the schema of the relations: every term instantiates a schema, and the relations of change close a cycle
+    assert len(list(o.g.subjects(TC.instantiates, TC.schema_advection))) == 8
+    assert float(o.g.value(TC.schema_advection, TC.sharedFactor)) == pytest.approx(0.8)
+    cycle = dynamics.change_cycle(o, "u")
+    assert [p for p, _ in cycle][:2] == ["div", "u"] or "div" in [p for p, _ in cycle]
+    reached = dict(cycle)
+    assert reached["omega"] == "convergence_to_vertical_motion" and reached["Phi"] in (
+        "temperature_to_geopotential", "vertical_motion_to_surface") and "u" in reached and "T" in reached
+    o.g.remove((TC.chg_geopotential_to_wind, None, None))
+    assert any("back to T" in p for p in dynamics.check_primitive(o))  # without the pressure gradient T is a dead end
+    dynamics.store_primitive(o, m.describe())
     o2 = Onto(Graph().parse(data=o.g.serialize(format="turtle"), format="turtle"))
     back = dynamics.primitive_numbers(o2)
     want = m.describe()
@@ -123,6 +141,8 @@ def test_the_ontology_holds_the_primitive_transition_and_gives_it_back():
         for name in PE.TERMS[eq]:
             assert np.allclose(back["factors"][eq][name], want["factors"][eq][name], rtol=1e-3)
     assert back["start_hour_utc"] == 18 and np.isclose(back["mass"], 0.9)
+    assert back["schemata"]["advection"] == pytest.approx(0.8) and back["detail_by_equation"]["u"]["advection_lam"] \
+        == pytest.approx(-0.1)
     m2 = dynamics.primitive_of(o2, data)
     Xc, X0 = _start(x)
     with torch.no_grad():
@@ -132,3 +152,34 @@ def test_the_ontology_holds_the_primitive_transition_and_gives_it_back():
     text = pso.llm_text(o, with_terms=False)
     assert "tc:integratesTerm" in text and "tc:factorByLevel" in text
     assert [t for t in Graph().parse(data=text, format="turtle") if t not in o.g] == []
+
+
+def test_schemata_share_a_factor_and_details_are_learned_only_as_far_as_allowed():
+    g, x = _state(B=2)
+    m = _model(g, share="schema")
+    assert sorted(n for n, p in m.named_parameters() if p.requires_grad) == \
+        sorted([f"schema.{k}" for k in PE.SCHEMATA] + ["mass", "raw_r0"])
+    with torch.no_grad():
+        m.schema["advection"].fill_(0.7)
+    F = m.factors()
+    for eq, names in PE.TERMS.items():  # every use of the schema has its factor: both directions, every equation
+        for i, name in enumerate(names):
+            want = 0.7 if name.startswith("advection") else 1.0
+            assert torch.allclose(F[eq][i], torch.full((m.L,), want))
+    assert float(m.details()) == 0.0
+    m.set_share("equation")
+    assert sum(p.numel() for p in m.parameters() if p.requires_grad) == 6 + 2 + 19 + 5
+    m.set_share("level")
+    assert sum(p.numel() for p in m.parameters() if p.requires_grad) == 6 + 2 + 19 + 5 + (19 + 5) * m.L
+    with torch.no_grad():
+        m.detail["T"][0, 3] = 0.5
+    assert float(m.details()) > 0 and float(m.factors()["T"][0, 3]) == pytest.approx(1.2)
+    # a state saved before the schemata loads as details of schemata at 1
+    old = {k: v for k, v in _model(g).state_dict().items()
+           if not k.startswith(("schema.", "detail", "raw_r"))}
+    for eq, names in PE.TERMS.items():
+        old[f"factor.{eq}"] = torch.full((len(names), m.L), 1.1)
+    old["raw_r"] = torch.linspace(-4, -3, 5 * m.L).reshape(5, m.L)
+    m2 = _model(g)
+    m2.load_state_dict(PE.upgrade(old))
+    assert torch.allclose(m2.factors()["u"], torch.full((6, m.L), 1.1)) and torch.allclose(m2.raw_r, old["raw_r"], atol=1e-6)

@@ -560,6 +560,29 @@ PRIMITIVE_TEXT = ("u, v, T, q of the twelve levels and the geopotential of the l
                   "(zero at the top and, after O'Brien, at the ground), the geopotential of the levels from the "
                   "hydrostatic thickness, the lowest one from the mass convergence of the column")
 PRIMITIVE_SOURCE = "tendency-core ontology v000; Satoh eqs. 3.2.13-3.2.16; O'Brien (1970) for omega"
+# the schema of the transition's relations: how a change of one property becomes a change of another within a
+# substep. name: (label, changed properties (cause), properties they change (effect), law, schemata of the terms that
+# do it). Together the links close a cycle: wind -> convergence -> vertical motion -> temperature -> geopotential
+# -> wind.
+CHANGES = {
+    "wind_to_convergence": ("the wind converges or diverges", ("u", "v"), ("div",), "kinematic", ()),
+    "convergence_to_vertical_motion": ("convergence in the column above forces vertical motion", ("div",),
+                                       ("omega",), "continuity", ()),
+    "vertical_motion_to_temperature": ("vertical motion warms or cools the air and carries it across the levels",
+                                       ("omega",), ("T",), "thermodynamic", ("adiabatic", "vertical_advection")),
+    "temperature_to_geopotential": ("warmer air is thicker: the geopotential of the levels above rises", ("T", "q"),
+                                    ("Phi",), "hydrostatic", ()),
+    "vertical_motion_to_surface": ("mass converging in the column raises the geopotential of the lowest level",
+                                   ("omega",), ("Phi",), "continuity", ()),
+    "geopotential_to_wind": ("the slope of the geopotential accelerates the wind", ("Phi",), ("u", "v"), "momentum",
+                             ("pressure_gradient",)),
+    "wind_turns": ("the rotation of the Earth and the curvature of the sphere turn the wind", ("u", "v"), ("u", "v"),
+                   "momentum", ("coriolis", "metric")),
+    "wind_carries": ("the wind carries momentum, temperature and moisture along the pressure surface", ("u", "v"),
+                     ("u", "v", "T", "q"), "transport", ("advection",)),
+}
+SLOTS = {"carried_property": "the property whose change the relation gives (the equation of the term)",
+         "level": "the pressure level at which the relation acts"}
 
 
 _V000_TERMS = []
@@ -590,9 +613,6 @@ def store_primitive(o: Onto, numbers, learned=True):
     if not is_dynamic(o):
         extend(o)
     g, t = o.g, TC.trans_primitive
-    g.add((TC.integratesTerm, RDF.type, OWL.ObjectProperty))
-    g.add((TC.integratesTerm, RDFS.domain, TC.Transition))
-    g.add((TC.integratesTerm, RDFS.range, TC.Term))
     g.add((t, RDF.type, TC.Transition))
     g.set((t, RDFS.label, Literal(PRIMITIVE_TEXT)))
     g.set((t, BFO.processProfileOf, TC.proc_atmospheric_flow))
@@ -620,6 +640,34 @@ def store_primitive(o: Onto, numbers, learned=True):
         g.set((t, TC.startsAtHourUTC, Literal(int(numbers["start_hour_utc"]), datatype=XSD.integer)))
         g.set((t, TC.forecastsMeanOfHoursUTC, Literal(json.dumps([0, 6, 12, 18]))))
     g.set((t, TC.composition, Literal(START_18[1 if numbers.get("start_hour_utc") else 0])))
+    # the schemata: a relation that repeats over the equations, with its slots and its shared factor
+    for c, sup, label in ((TC.RelationSchema, PSO.InformationContentEntity, "a relation between properties that "
+                           "repeats over equations and levels, with slots that each use fills"),
+                          (TC.SchemaSlot, PSO.InformationContentEntity, "a place of a schema that each use fills"),
+                          (TC.ChangeRelation, PSO.InformationContentEntity, "how a change of some properties "
+                           "becomes a change of others within a substep of a transition")):
+        g.add((c, RDF.type, OWL.Class))
+        g.add((c, RDFS.subClassOf, sup))
+        g.set((c, RDFS.label, Literal(label)))
+    for p_, dom, ran, _ in PRIMITIVE_RELATIONS:
+        g.add((p_, RDF.type, OWL.ObjectProperty))
+        g.add((p_, RDFS.domain, dom))
+        g.add((p_, RDFS.range, ran))
+    for name, label in SLOTS.items():
+        g.add((TC[f"slot_{name}"], RDF.type, TC.SchemaSlot))
+        g.set((TC[f"slot_{name}"], RDFS.label, Literal(label)))
+    shared = numbers.get("schemata") or {k: 1.0 for k in P.SCHEMATA}
+    by_eq = numbers.get("detail_by_equation") or {eq: {name: 0.0 for name in names} for eq, names in P.TERMS.items()}
+    for k, label in P.SCHEMATA.items():
+        n = TC[f"schema_{k}"]
+        g.add((n, RDF.type, TC.RelationSchema))
+        g.set((n, RDFS.label, Literal(label)))
+        g.set((n, TC.sharedFactor, _dec(shared[k])))
+        for name in SLOTS:
+            g.add((n, TC.hasSlot, TC[f"slot_{name}"]))
+    g.set((t, TC.detailsLearned, Literal({"schema": "none: every use of a schema has its shared factor",
+                                          "equation": "per term of an equation",
+                                          "level": "per term of an equation and per level"}[numbers.get("share", "level")])))
     nodes = _primitive_terms()
     g.remove((t, TC.integratesTerm, None))
     for eq, names in P.TERMS.items():
@@ -628,8 +676,47 @@ def store_primitive(o: Onto, numbers, learned=True):
             if (n, RDF.type, TC.Term) not in g:  # a term the graph no longer holds: the equation's own one
                 o.add_term(term)
             g.add((t, TC.integratesTerm, n))
+            g.set((n, TC.instantiates, TC[f"schema_{P.SCHEMA_OF.get(name, name)}"]))
+            g.set((n, TC.carries, TC[f"prop_{eq}"]))  # what fills the slot "carried property"
+            g.set((n, TC.detailOfEquation, _dec(by_eq[eq][name])))
             g.set((n, TC.factorByLevel, Literal(json.dumps([float(f"{x:.4g}") for x in numbers["factors"][eq][name]]))))
+    # the relations of change of the transition
+    for name, (label, cause, effect, law, schemata) in CHANGES.items():
+        n = TC[f"chg_{name}"]
+        g.add((n, RDF.type, TC.ChangeRelation))
+        g.set((n, RDFS.label, Literal(label)))
+        g.set((n, TC.underLaw, TC[f"law_{law}"]))
+        g.add((n, TC.changeWithin, t))
+        for a in cause:
+            g.add((n, TC.changeOf, TC[f"prop_{a}"]))
+        for b in effect:
+            g.add((n, TC.changes, TC[f"prop_{b}"]))
+        for k in schemata:
+            g.add((n, TC.throughSchema, TC[f"schema_{k}"]))
     return o
+
+
+def change_cycle(o: Onto, start="u"):
+    """The properties reached from a change of `start` by following the change relations of the primitive-equation
+    transition, in the order they are reached: [(property, relation that reached it)]. The transition's schema of
+    change is closed if `start` itself is reached again."""
+    g, t = o.g, TC.trans_primitive
+    links = [(n, {str(x).split("#prop_")[1] for x in g.objects(n, TC.changeOf)},
+              sorted(str(x).split("#prop_")[1] for x in g.objects(n, TC.changes)))
+             for n in sorted(g.subjects(TC.changeWithin, t), key=str)]
+    seen, order, frontier = set(), [], [start]
+    while frontier:
+        nxt = []
+        for a in frontier:
+            for n, cause, effect in links:
+                if a in cause:
+                    for b in effect:
+                        if b not in seen:
+                            seen.add(b)
+                            order.append((b, str(n).split("#chg_")[1]))
+                            nxt.append(b)
+        frontier = nxt
+    return order
 
 
 def is_primitive(o: Onto) -> bool:
@@ -646,6 +733,9 @@ def primitive_numbers(o: Onto):
             "start_hour_utc": int(g.value(t, TC.startsAtHourUTC)) if (t, TC.startsAtHourUTC, None) in g else 0,
             "factors": {eq: {name: json.loads(str(g.value(nodes[(eq, name)], TC.factorByLevel))) for name in names}
                         for eq, names in P.TERMS.items()},
+            "schemata": {k: float(g.value(TC[f"schema_{k}"], TC.sharedFactor)) for k in P.SCHEMATA},
+            "detail_by_equation": {eq: {name: float(g.value(nodes[(eq, name)], TC.detailOfEquation)) for name in names}
+                                   for eq, names in P.TERMS.items()},
             "mass": float(g.value(t, TC.surfaceMassFactor)),
             "return_time_days": dict(zip(P.VARS, json.loads(str(g.value(t, TC.returnTimeDays))))),
             "return_time_days_low": float(g.value(t, TC.returnTimeDaysLowest))}
@@ -659,14 +749,20 @@ def primitive_of(o: Onto, data):
     n = primitive_numbers(o)
     m = P.build(data, n_sub=n["n_sub"], nu4=n["nu4"], start_hour=n["start_hour_utc"])
     with torch.no_grad():
+        for k in P.SCHEMATA:
+            m.schema[k].fill_(n["schemata"][k])
         for eq, names in P.TERMS.items():
-            for i, name in enumerate(names):
-                m.factor[eq][i].copy_(torch.as_tensor(n["factors"][eq][name], dtype=torch.float32))
+            for i, name in enumerate(names):  # the detail of the level is what the shared parts leave
+                m.detail_eq[eq][i] = n["detail_by_equation"][eq][name]
+                m.detail[eq][i].copy_(torch.as_tensor(n["factors"][eq][name], dtype=torch.float32)
+                                      - n["schemata"][P.SCHEMA_OF.get(name, name)] - n["detail_by_equation"][eq][name])
         m.mass.fill_(n["mass"])
         inv = lambda days: np.log(np.expm1(1.0 / np.asarray(days, np.float64)))  # noqa: E731
-        for i, v in enumerate(P.VARS):
-            m.raw_r[i].copy_(torch.as_tensor(inv(n["return_time_days"][v]), dtype=torch.float32))
-        m.raw_r[len(P.VARS)].fill_(float(inv(n["return_time_days_low"])))
+        raw = np.stack([inv(n["return_time_days"][v]) for v in P.VARS]
+                       + [np.full(len(LEVELS), float(inv(n["return_time_days_low"])))])
+        m.raw_r0.fill_(float(raw.mean()))
+        m.raw_r_var.zero_()
+        m.raw_r_lev.copy_(torch.as_tensor(raw - raw.mean(), dtype=torch.float32))
     return m.eval()
 
 
@@ -687,6 +783,16 @@ def check_primitive(o: Onto):
                 problems.append(f"the primitive-equation transition does not integrate the {name} term of {eq}")
             elif len(json.loads(str(g.value(n, TC.factorByLevel) or "[]"))) != len(LEVELS):
                 problems.append(f"the {name} term of {eq}: no factor for every level")
+            elif g.value(g.value(n, TC.instantiates), TC.sharedFactor) is None:
+                problems.append(f"the {name} term of {eq}: it instantiates no schema with a shared factor")
+    for n in g.subjects(TC.changeWithin, t):
+        for p in (TC.changeOf, TC.changes, TC.underLaw):
+            if (n, p, None) not in g:
+                problems.append(f"change relation {str(n).split('#chg_')[1]}: no {str(p).split('#')[1]}")
+    if (None, TC.changeWithin, t) in g:
+        for v in ("u", "T"):  # a change comes back to where it started: the relations close a cycle
+            if v not in [x for x, _ in change_cycle(o, v)]:
+                problems.append(f"the change relations do not lead from a change of {v} back to {v}")
     if not problems:
         rt = json.loads(str(g.value(t, TC.returnTimeDays)))
         if len(rt) != len(P.VARS) or any(not x > 0 for row in rt for x in row):
@@ -709,9 +815,36 @@ def _section_primitive(o: Onto):
              f'{g.value(t, TC.surfaceMassFactor)} ; tc:returnTimeDays {objs(t, TC.returnTimeDays)}'
              + (f' ; tc:startsAtHourUTC {g.value(t, TC.startsAtHourUTC)}' if (t, TC.startsAtHourUTC, None) in g else "")
              + " .")
+    L.append("# schemata: relations that repeat over the equations; a term fills the slots of the schema it "
+             "instantiates. factor of a term at a level = shared factor of the schema + detail of the equation + "
+             "detail of the level")
+    L.append(f'{n_(t)} tc:detailsLearned {objs(t, TC.detailsLearned)} .')
+    for k in sorted(g.subjects(RDF.type, TC.RelationSchema), key=str):
+        L.append(f'{n_(k)} a tc:RelationSchema ; rdfs:label "{g.value(k, RDFS.label)}" ; tc:hasSlot '
+                 f'{objs(k, TC.hasSlot)} ; tc:sharedFactor {g.value(k, TC.sharedFactor)} .')
     for n in sorted(g.objects(t, TC.integratesTerm), key=str):
-        L.append(f'{n_(t)} tc:integratesTerm {n_(n)} . {n_(n)} tc:factorByLevel {objs(n, TC.factorByLevel)} .')
+        L.append(f'{n_(t)} tc:integratesTerm {n_(n)} . {n_(n)} tc:instantiates {objs(n, TC.instantiates)} ; tc:carries '
+                 f'{objs(n, TC.carries)} ; tc:detailOfEquation {g.value(n, TC.detailOfEquation)} ; tc:factorByLevel '
+                 f'{objs(n, TC.factorByLevel)} .')
+    L.append("# the schema of change: how a change of one property becomes a change of another within a substep")
+    for n in sorted(g.subjects(TC.changeWithin, t), key=str):
+        L.append(f'{n_(n)} a tc:ChangeRelation ; rdfs:label "{g.value(n, RDFS.label)}" ; tc:changeWithin {n_(t)} ; '
+                 f'tc:changeOf {objs(n, TC.changeOf)} ; tc:changes {objs(n, TC.changes)} ; tc:underLaw '
+                 f'{objs(n, TC.underLaw)}'
+                 + (f' ; tc:throughSchema {objs(n, TC.throughSchema)}' if (n, TC.throughSchema, None) in g else "") + " .")
     return L
 
 
+PRIMITIVE_RELATIONS = [(TC.integratesTerm, TC.Transition, TC.Term, None),
+                       (TC.instantiates, TC.Term, TC.RelationSchema, None),
+                       (TC.hasSlot, TC.RelationSchema, TC.SchemaSlot, None),
+                       (TC.carries, TC.Term, PSO.PhysicalProperty, None),
+                       (TC.changeOf, TC.ChangeRelation, PSO.PhysicalProperty, None),
+                       (TC.changes, TC.ChangeRelation, PSO.PhysicalProperty, None),
+                       (TC.throughSchema, TC.ChangeRelation, TC.RelationSchema, None),
+                       (TC.changeWithin, TC.ChangeRelation, TC.Transition, None)]
+pso.EXTRA["classes"] += [(TC.RelationSchema, PSO.InformationContentEntity, None),
+                         (TC.SchemaSlot, PSO.InformationContentEntity, None),
+                         (TC.ChangeRelation, PSO.InformationContentEntity, None)]
+pso.EXTRA["relations"] += PRIMITIVE_RELATIONS
 pso.EXTRA["sections"].append(_section_primitive)
