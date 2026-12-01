@@ -68,6 +68,14 @@ def _dec(x):
     return Literal(s if "." in s else s + ".0", datatype=XSD.decimal)
 
 
+# how a forecast is composed: from the daily mean, or from 18 UTC of the initial day with the mean of the four times
+START_18 = ("a forecast for day L is the substep repeated L days long, each substep from the state the one before "
+            "left; nothing is fitted per lead",
+            "a forecast for day L starts from the state at 18 UTC of the initial day and is the mean of the states "
+            "at 00, 06, 12 and 18 UTC of day L, each substep from the state the one before left; nothing is fitted "
+            "per lead")
+
+
 def extend(o: Onto, n_sub=DEFAULT["n_sub"], nu4=DEFAULT["nu4"]) -> Onto:
     """Add the dynamics layer to an ontology with the theory layer (idempotent; learned numbers are kept)."""
     if not theory.is_theory(o):
@@ -117,8 +125,7 @@ def extend(o: Onto, n_sub=DEFAULT["n_sub"], nu4=DEFAULT["nu4"]) -> Onto:
     g.set((t, TC.courantNumber, Literal(f"{theory.REFERENCE_SPEED * C.DAY / n_sub / dx:.2f}")))
     g.set((t, TC.stableBelow, Literal(f"{STABLE_BELOW:.1f}")))
     g.set((t, TC.hyperdiffusion, Literal(float(nu4), datatype=XSD.double)))
-    g.set((t, TC.composition, Literal("a forecast for day L is the substep repeated L days long, each substep from "
-                                      "the state the one before left; nothing is fitted per lead")))
+    g.set((t, TC.composition, Literal(START_18[0])))
     # what ties the levels: potential vorticity with the stretching term, weighted by the static stability
     law = TC.law_potential_vorticity
     g.add((law, RDF.type, TC.PhysicalLaw))
@@ -204,6 +211,14 @@ def store(o: Onto, numbers, handover=None, learned=True, threshold=0.1, coupled_
         g.set((t, TC.followsLaw, TC.law_momentum))
     if handover is not None:
         g.set((t, TC.handoverWeights, Literal(json.dumps(handover))))
+    g.remove((t, TC.startsAtHourUTC, None))
+    g.remove((t, TC.forecastsMeanOfHoursUTC, None))
+    if numbers.get("start_hour_utc"):  # the start and the output of the transition within a day
+        g.set((t, TC.startsAtHourUTC, Literal(int(numbers["start_hour_utc"]), datatype=XSD.integer)))
+        g.set((t, TC.forecastsMeanOfHoursUTC, Literal(json.dumps([0, 6, 12, 18]))))
+        g.set((t, TC.composition, Literal(START_18[1])))
+    else:
+        g.set((t, TC.composition, Literal(START_18[0])))
     store_processes(o, numbers.get("processes") or {})
     store_layer_classes(o, numbers.get("layer_classes"))
     return o
@@ -378,7 +393,8 @@ def numbers(o: Onto):
             **({"stretching_factor": json.loads(str(g.value(t, TC.stretchingFactor))),
                 "static_stability": json.loads(str(g.value(t, TC.staticStability)))}
                if (t, TC.stretchingFactor, None) in g else {}),
-            **({"processes": processes(o)} if (None, RDF.type, TC.Forcing) in g else {})}
+            **({"processes": processes(o)} if (None, RDF.type, TC.Forcing) in g else {}),
+            **({"start_hour_utc": int(g.value(t, TC.startsAtHourUTC))} if (t, TC.startsAtHourUTC, None) in g else {})}
 
 
 def core_of(o: Onto, grid, orog=None):
@@ -390,6 +406,7 @@ def core_of(o: Onto, grid, orog=None):
     n = numbers(o)
     fac, procs = n.get("stretching_factor"), n.get("processes", {})
     core = TL.Core(grid, n_sub=n["n_sub"], nu4=n["nu4"], processes=list(procs), orog=orog,
+                   start_hour=n.get("start_hour_utc", 0),
                    **({"couple": 1.0, "stab": n["static_stability"]} if fac else {}))
     core.set_processes(procs)
     with torch.no_grad():
@@ -467,7 +484,9 @@ def _section(o: Onto):
              f'tc:pdeType {objs(t, TC.pdeType)} ; tc:statedIn {objs(t, TC.statedIn)} ; tc:substepSeconds '
              f'{g.value(t, TC.substepSeconds)} ; tc:courantNumber {objs(t, TC.courantNumber)} ; '
              f'tc:stableBelow {objs(t, TC.stableBelow)} ; tc:composition {objs(t, TC.composition)} ; '
-             f'tc:numbers {objs(t, TC.numbers)} .')
+             f'tc:numbers {objs(t, TC.numbers)}'
+             + (f' ; tc:startsAtHourUTC {g.value(t, TC.startsAtHourUTC)} ; tc:forecastsMeanOfHoursUTC '
+                f'"{g.value(t, TC.forecastsMeanOfHoursUTC)}"' if (t, TC.startsAtHourUTC, None) in g else "") + " .")
     L.append(f'{n_(TC.prop_psi)} tc:relatedByKinematics {objs(TC.prop_psi, TC.relatedByKinematics)} .')
     for p in LEVELS:
         n = _lev(p)

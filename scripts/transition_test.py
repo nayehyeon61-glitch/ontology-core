@@ -29,7 +29,8 @@ from ontocore import transition as T  # noqa: E402
 from ontocore.lean import LeanData  # noqa: E402
 from ontocore.onto import Onto  # noqa: E402
 
-TRAIN, DEV, TEST = [2012, 2013, 2014, 2015], 2016, 2017
+# the training years can be widened for a test: OC_TRAIN_YEARS="2000 2001 ... 2015"
+TRAIN, DEV, TEST = [int(y) for y in os.environ.get("OC_TRAIN_YEARS", "2012 2013 2014 2015").split()], 2016, 2017
 NL = len(C.LEADS)
 
 

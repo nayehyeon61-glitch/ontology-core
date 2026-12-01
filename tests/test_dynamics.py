@@ -79,7 +79,14 @@ def test_model_is_built_from_the_graph():
     assert np.allclose(d["steering"], S, atol=1e-4)
     assert np.allclose(d["deformation_length_km"], num["deformation_length_km"], rtol=1e-3)
     assert np.allclose(d["relaxation_time_days"], num["relaxation_time_days"], rtol=1e-3)
-    assert core.n_sub == 12
+    assert core.n_sub == 12 and core.start_hour == 0
+    num["start_hour_utc"] = 18  # a transition that starts at 18 UTC and forecasts the mean of the four times
+    dynamics.store(o, num)
+    assert int(o.g.value(TC.trans_vorticity, TC.startsAtHourUTC)) == 18
+    assert dynamics.core_of(o, g).start_hour == 18 and "tc:startsAtHourUTC 18" in dynamics._section(o)[1]
+    del num["start_hour_utc"]
+    dynamics.store(o, num)
+    assert (TC.trans_vorticity, TC.startsAtHourUTC, None) not in o.g and dynamics.core_of(o, g).start_hour == 0
 
 
 def test_coupling_between_levels_is_stored_and_rebuilt():

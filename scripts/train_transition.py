@@ -27,14 +27,15 @@ from ontocore import contract as C  # noqa: E402
 from ontocore import transition_learn as TL  # noqa: E402
 from ontocore.lean import LeanData  # noqa: E402
 
-TRAIN, DEV = [2012, 2013, 2014, 2015], 2016
+# the training years can be widened for a test: OC_TRAIN_YEARS="2000 2001 ... 2015"
+TRAIN, DEV = [int(y) for y in os.environ.get("OC_TRAIN_YEARS", "2012 2013 2014 2015").split()], 2016
 
 
 def loss_of(core, fields, days, leads, w):
     """(loss, {lead: error relative to persistence, per level})."""
-    z0 = fields.zeta(days)
+    z0 = fields.zeta0(days)
     with torch.no_grad():
-        psi0 = core.inverse(z0)
+        psi0 = core.inverse(fields.zeta(days))
         truth = {L: core.inverse(fields.zeta(days + L)) for L in leads}
     psi = core(z0, fields.clim(days, max(leads)), leads, src=fields.sources(days), mem=fields.memory(days))
     rel = {}
@@ -48,10 +49,10 @@ def loss_of(core, fields, days, leads, w):
 def moments(core, fields, days, leads, w):
     """{lead: (levels, 6)} second moments of the blend: with a0 the initial anomaly, ap the forecast anomaly and
     at the true one (all from the climatology of the valid day): <a0 a0>, <a0 ap>, <ap ap>, <a0 at>, <ap at>, <at at>."""
-    z0 = fields.zeta(days)
+    z0 = fields.zeta0(days)
     zc = fields.clim(days, max(leads))
     with torch.no_grad():
-        psi0 = core.inverse(z0)
+        psi0 = core.inverse(fields.zeta(days))  # the initial anomaly of the blend: the daily mean
     psi = core(z0, zc, leads, src=fields.sources(days), mem=fields.memory(days))
     out = {}
     for L in leads:
@@ -108,6 +109,9 @@ def main():
                     help="weight of each level in the loss and in the choice on the dev year (default: equal)")
     ap.add_argument("--lead-weights", type=float, nargs="+", default=None,
                     help="weight of each lead in the loss and in the choice on the dev year (default: equal)")
+    ap.add_argument("--start-hour", type=int, default=None, choices=[0, 18],
+                    help="18: the transition starts from 18 UTC of the initial day and forecasts the mean of the four "
+                         "times of a day (needs data/<year>_6h.npy); default: as the --init model, else 0")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     torch.manual_seed(0)
@@ -137,6 +141,9 @@ def main():
             cfg["layers"] = ck["config"]["layers"]
     if a.layers:
         cfg["layers"] = a.layers
+    start = a.start_hour if a.start_hour is not None else (ck["config"].get("start_hour", 0) if a.init else 0)
+    if start:
+        cfg["start_hour"] = start
     core = TL.Core(data.grid, **cfg)
     if a.init:
         if cfg.get("layers") and not ck["config"].get("layers"):  # the classes start from the means of their members

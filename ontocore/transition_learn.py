@@ -102,15 +102,22 @@ def standard_temperature(p=None):
 
 class Core(torch.nn.Module):
     def __init__(self, g, n_sub=12, nu4=2.0e16, mu_km=2000.0, relax_days=30.0, couple=0.0, stab=None,
-                 processes=(), orog=None, layers=0, hard=False):
+                 processes=(), orog=None, layers=0, hard=False, start_hour=0):
         """couple: first value of the learned factor on the stretching coupling between levels (0: no coupling,
         every level on its own). stab: static stability between neighbouring levels (default: standard atmosphere).
         processes: names from PROCESSES that are added to the transition. orog: (H, W) height of the surface in m
         (needed by the process orography).
         layers: with K > 1 the levels are members of K classes of layers that follow one another in pressure. The
         deformation length and the return time are numbers of the class, shared by its members, and the pressures
-        where one class ends are learned (soft memberships while learning; hard: every level in one class)."""
+        where one class ends are learned (soft memberships while learning; hard: every level in one class).
+        start_hour: 0, the transition starts from the daily mean of the initial day and gives the state a whole number
+        of days later; 18, it starts from the state at 18 UTC of the initial day and gives, for day L, the mean of
+        the states at 00/06/12/18 UTC of that day (6, 12, 18 and 24 hours into its L-th day): the daily mean the
+        forecast is scored on, without averaging away how the initial day ended."""
         super().__init__()
+        assert start_hour in (0, 18), "start_hour: 0 (daily mean) or 18 (18 UTC)"
+        assert start_hour == 0 or n_sub % 4 == 0, "the four times of a day need a number of substeps divisible by 4"
+        self.start_hour = int(start_hour)
         s = Sphere(g)
         self.H, self.W, self.L, self.n_sub, self.nu4 = g.H, g.W, len(C.LEVELS_HPA), n_sub, float(nu4)
         self.dphi, self.dlam = s.dphi, s.dlam
@@ -409,10 +416,12 @@ class Core(torch.nn.Module):
         k3 = f(q + h / 2 * k2)
         return q + h / 6 * (k1 + 2 * k2 + 2 * k3 + f(q + h * k3))
 
-    def one_day(self, q, zc, zc_next, mu2, rate, save_memory=False, G=None, mode_mu2=None, E=None, force=None):
+    def one_day(self, q, zc, zc_next, mu2, rate, save_memory=False, G=None, mode_mu2=None, E=None, force=None,
+                quarters=None):
         """q a day later. zc, zc_next: relative vorticity of the climatology of this day and the next.
         save_memory: keep only the state between substeps and recompute a substep when its gradient is needed.
-        force: (B, L, H, W) forcing of q during this day, or None."""
+        force: (B, L, H, W) forcing of q during this day, or None.
+        quarters: a list that gets q after each quarter of the day (6, 12, 18 and 24 hours)."""
         pc, pc_next = self.inverse(zc), self.inverse(zc_next)
         qc = self.q_of(zc, pc, mu2, G)
         dqc = (self.q_of(zc_next, pc_next, mu2, G) - qc) / C.DAY
@@ -421,19 +430,22 @@ class Core(torch.nn.Module):
         if "orography" in self.processes:
             carried = carried + self.carried_extra()
         adv_c = self.jacobian(self.steer(pc), carried)
-        for _ in range(self.n_sub):
+        for k in range(self.n_sub):
             if save_memory:
                 q = checkpoint(self.substep, q, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E, stc, force,
                                use_reentrant=False)
             else:
                 q = self.substep(q, mu2, rate, qc, zc, adv_c, dqc, G, mode_mu2, E, stc, force)
+            if quarters is not None and (k + 1) % (self.n_sub // 4) == 0:
+                quarters.append(q)
         return q
 
     def forward(self, zeta0, zc, leads, save_memory=True, src=None, mem=None):
         """zeta0 (B, L, H, W): relative vorticity of the initial day. zc (B, days + 1, L, H, W): that of the
         climatology of the initial day and of every day after it. src (B, sources, H, W): the initial anomalies
         that force the flow (Fields.sources), for the processes that have one. mem (B, L, H, W): the error of the
-        day before the start (Fields.memory), for the process memory. Returns {lead: psi of that day}."""
+        day before the start (Fields.memory), for the process memory. Returns {lead: psi of that day}; with
+        start_hour 18 zeta0 is that of 18 UTC and psi of a day is the mean of its four times (psi is linear in q)."""
         mu2, rate = self.mu2(), self.rate()
         G, mode_mu2, E = self.vertical(mu2)
         zeta0 = self.polar(zeta0)
@@ -441,10 +453,11 @@ class Core(torch.nn.Module):
         out = {}
         for day in range(1, max(leads) + 1):
             a, b = zc[:, day - 1], zc[:, day]
+            quarters = [] if self.start_hour and day in leads else None
             q = self.one_day(q, a, b, mu2, rate, save_memory and q.requires_grad, G, mode_mu2, E,
-                             self.forcing(src, day, mem))
+                             self.forcing(src, day, mem), quarters)
             if day in leads:
-                out[day] = self.psi_of(q, mu2, G, mode_mu2, E)
+                out[day] = self.psi_of(q if quarters is None else torch.stack(quarters).mean(0), mu2, G, mode_mu2, E)
         return out
 
     def describe(self):
@@ -453,6 +466,8 @@ class Core(torch.nn.Module):
             mu2, r, S = self.mu2().numpy(), self.rate().numpy() * C.DAY, self.S.numpy()
         out = {"levels_hPa": C.LEVELS_HPA, "deformation_length_km": [float(1e-3 / np.sqrt(x)) for x in mu2],
                "relaxation_time_days": [float(1 / x) for x in r], "steering": S.tolist()}
+        if self.start_hour:
+            out["start_hour_utc"] = self.start_hour
         if self.couple > 0:
             with torch.no_grad():
                 _, mode_mu2, _ = self.vertical(self.mu2())
@@ -527,6 +542,9 @@ class Core(torch.nn.Module):
                     getattr(self, "raw_tau_" + name).fill_(self._inv_softplus(float(n["fading_days"])))
 
 
+SIX_INDEX = {0: 0, 6: 1, 12: 2, 18: 3}  # time of day (UTC) -> index in the four times of data.six
+
+
 class Fields:
     """What the transition needs from the data: relative vorticity of states and of the climatology (torch)."""
 
@@ -538,7 +556,18 @@ class Fields:
                                  for i in range(0, len(cl), 61)])  # (366, L, H, W)
 
     def zeta(self, days):
+        """Relative vorticity of the daily means of the days."""
         x = self.data.x[np.asarray(days)]
+        with torch.no_grad():
+            return self.core.polar(self.core.vorticity(_t(x[:, C.lev("u")]), _t(x[:, C.lev("v")])))
+
+    def zeta0(self, days):
+        """Relative vorticity of the state the transition starts from: the daily mean, or with start_hour 18 the
+        state at 18 UTC of the day (data.six, minus the mean difference of 18 UTC from the daily mean)."""
+        if not self.core.start_hour:
+            return self.zeta(days)
+        assert getattr(self.data, "six", None) is not None, "start_hour 18 needs the four times of the days"
+        x = self.data.six.at(days, SIX_INDEX[self.core.start_hour])
         with torch.no_grad():
             return self.core.polar(self.core.vorticity(_t(x[:, C.lev("u")]), _t(x[:, C.lev("v")])))
 
@@ -567,7 +596,7 @@ class Fields:
         days = np.asarray(days)
         before = np.maximum(days - 1, 0)
         with torch.no_grad():
-            e = self.core.day_error(self.zeta(before), self.zeta(days), self.clim(before, 1), self.sources(before))
+            e = self.core.day_error(self.zeta0(before), self.zeta0(days), self.clim(before, 1), self.sources(before))
             e[torch.as_tensor(days < 1)] = 0.0
         return e
 
@@ -598,8 +627,8 @@ class Learned:
         with torch.no_grad():
             for i in range(0, len(days), self.batch):
                 d = np.asarray(days[i:i + self.batch])
-                z0 = self.fields.zeta(d)
-                psi0 = self.core.inverse(z0)
+                z0 = self.fields.zeta0(d)
+                psi0 = self.core.inverse(self.fields.zeta(d))  # the change is handed over to the daily mean
                 zc = self.fields.clim(d, max(leads))
                 src, mem = self.fields.sources(d), self.fields.memory(d)
                 if self.members <= 1:

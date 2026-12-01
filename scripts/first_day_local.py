@@ -13,6 +13,7 @@ on, so a later lead gains only what its own stencil finds. The rows without a st
 latitude-independent) are the reference.
 
     python scripts/first_day_local.py --core runs/grow1/final/core.pt --out runs/first_day/local_grown.json
+    python scripts/first_day_local.py --core runs/grow2/final/core.pt --out runs/six_hourly/local.json --six-hourly
 """
 import argparse
 import json
@@ -29,26 +30,80 @@ from ontocore import transition as T  # noqa: E402
 from ontocore import transition_learn as TL  # noqa: E402
 from ontocore.lean import LeanData  # noqa: E402
 
-TRAIN, DEV, TEST = [2012, 2013, 2014, 2015], 2016, 2017
+# the training years can be widened for a test: OC_TRAIN_YEARS="2000 2001 ... 2015"
+TRAIN, DEV, TEST = [int(y) for y in os.environ.get("OC_TRAIN_YEARS", "2012 2013 2014 2015").split()], 2016, 2017
 ROWS = (("point", ("anomaly", "transition"), 0, 0), ("point + earlier start", ("anomaly", "transition", "earlier"), 0, 0),
         ("stencil 3x5", ("anomaly", "transition", "earlier"), 1, 2),
         ("stencil 5x9", ("anomaly", "transition", "earlier"), 2, 4))
+TIMES = ("s00", "s06", "s12", "s18")
+# with --six-hourly: the four states of the initial day (00/06/12/18 UTC) as further components
+SIX_ROWS = (("stencil 3x5 + four times", ("anomaly", "transition", "earlier") + TIMES, 1, 2),
+            ("stencil 5x9 + four times", ("anomaly", "transition", "earlier") + TIMES, 2, 4))
+# with --from-18utc: also the transition started from the state at 18 UTC of the initial day, run L and L - 1 days
+# (the daily mean of day d + L is centred 15 hours after 18 UTC of day d + L - 1; the regression weighs the two)
+FROM18 = ("t18", "t18m")
+ROWS_18 = (("stencil 3x5 + four times + from 18 UTC", ("anomaly", "transition", "earlier") + TIMES + FROM18, 1, 2),
+           ("stencil 5x9 + four times + from 18 UTC", ("anomaly", "transition", "earlier") + TIMES + FROM18, 2, 4))
 
 
-def collect(lr, data, days, leads, chans, batch, log, tag):
-    """{name: (B, leads, channels, H, W)} of the three components and of the truth, all minus the climatology."""
-    out = {k: [] for k in ("truth", "anomaly", "transition", "earlier")}
+class Snapshots:
+    """The four times of every day of the given years (data/<year>_6h.npy of scripts/fetch_era5.py --six-hourly):
+    x[days] -> (B, 4, channels, H, W)."""
+
+    def __init__(self, root, years, chans):
+        self.a = [np.load(os.path.join(root, f"{y}_6h.npy"), mmap_mode="r") for y in years]
+        self.off = np.cumsum([0] + [len(a) for a in self.a])
+        self.chans = chans
+
+    def __call__(self, idx):
+        j = np.searchsorted(self.off, idx, side="right") - 1
+        return np.stack([np.asarray(self.a[k][i - self.off[k]][:, self.chans]) for i, k in zip(idx, j)])
+
+
+class At18:
+    """The data as the transition reads it, with the state at 18 UTC of a day (minus the mean difference of 18 UTC
+    from the daily mean, per grid point and channel) in the place of the daily mean."""
+
+    def __init__(self, data, snap, cycle18):
+        self.data, self.snap, self.cycle18 = data, snap, cycle18
+        self.grid, self._clim, self.doy, self.year = data.grid, data._clim, data.doy, data.year
+        self.std, self.train = data.std, data.train
+        self.x = self
+
+    def __getitem__(self, days):
+        d = np.atleast_1d(np.asarray(days))
+        out = self.snap(d)[:, 3] - self.cycle18
+        return out if np.ndim(days) else out[0]
+
+    def clim(self, idx):
+        return self.data.clim(idx)
+
+
+def collect(lr, data, days, leads, chans, batch, log, tag, six=None, lr18=None):
+    """{name: (B, leads, channels, H, W)} of the three components and of the truth, all minus the climatology.
+    six = (Snapshots, daily cycle (1, 4, channels, H, W)): also the four states of the initial day, each minus the
+    daily cycle of its time of day and minus the climatology of the valid day."""
+    out = {k: [] for k in ("truth", "anomaly", "transition", "earlier") + (TIMES if six else ()) + (FROM18 if lr18 else ())}
     for i in range(0, len(days), batch):
         d = days[i:i + batch]
         now = lr.advance_days(d, leads)
         before = lr.advance_days(d - 1, [L + 1 for L in leads])
         rec = {k: [] for k in out}
+        snap = six[0](d) - six[1] if six else None
+        if lr18:
+            x18 = lr18.data.x[d]
+            run18 = lr18.advance_days(d, sorted({L for L in leads} | {L - 1 for L in leads if L > 1}))
         for L in leads:
             cl = data.clim(d + L)[:, chans]
             rec["truth"].append(data.x[d + L][:, chans] - cl)
             rec["anomaly"].append(data.x[d][:, chans] - cl)
             rec["transition"].append(T.increments(data.grid, now[L], lr.s)[:, chans])
             rec["earlier"].append(data.x[d - 1][:, chans] + T.increments(data.grid, before[L + 1], lr.s)[:, chans] - cl)
+            for ti, name in enumerate(TIMES if six else ()):
+                rec[name].append(snap[:, ti] - cl)
+            if lr18:
+                rec["t18"].append(x18[:, chans] + T.increments(data.grid, run18[L], lr.s)[:, chans] - cl)
+                rec["t18m"].append(x18[:, chans] - cl + (T.increments(data.grid, run18[L - 1], lr.s)[:, chans] if L > 1 else 0.0))
         for k in out:
             out[k].append(np.stack(rec[k], 1))
         if i % (batch * 10) == 0:
@@ -91,6 +146,11 @@ def main():
     ap.add_argument("--ridge", type=float, nargs="+", default=[1e-4, 1e-3, 1e-2])
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--six-hourly", action="store_true",
+                    help="add the four states of the initial day as components (rows '... + four times')")
+    ap.add_argument("--only-six", action="store_true", help="with --six-hourly: only the rows with the four times")
+    ap.add_argument("--from-18utc", action="store_true",
+                    help="with --six-hourly: also the transition started from 18 UTC of the initial day")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     t0 = time.time()
@@ -101,7 +161,22 @@ def main():
     w = np.broadcast_to(np.asarray(data.grid.w, np.float64), (data.grid.H, data.grid.W))
     w = w / w.mean()
     days = {"train": np.concatenate([data.ics(y) for y in TRAIN]), "dev": data.ics(DEV), "test": data.ics(TEST)}
-    F = {k: collect(lr, data, d[d >= 2], a.leads, chans, a.batch, log, k) for k, d in days.items()}
+    six = None
+    if a.six_hourly:
+        snap = Snapshots(a.data, TRAIN + [DEV, TEST], chans)
+        tr6 = snap(days["train"][days["train"] >= 2]).astype(np.float64)
+        six = (snap, (tr6 - tr6.mean(1, keepdims=True)).mean(0, keepdims=True).astype(np.float32))
+        del tr6
+    rows = (SIX_ROWS if a.only_six else ROWS + SIX_ROWS) if a.six_hourly else ROWS
+    lr18 = None
+    if a.from_18utc:
+        every = Snapshots(a.data, TRAIN + [DEV, TEST], list(range(C.NCH)))
+        tr6 = every(days["train"][days["train"] >= 2][::4]).astype(np.float64)
+        cycle18 = (tr6[:, 3] - tr6.mean(1)).mean(0).astype(np.float32)
+        del tr6
+        lr18 = TL.Learned(lr.core, At18(data, every, cycle18), a.batch)
+        rows = rows + ROWS_18
+    F = {k: collect(lr, data, d[d >= 2], a.leads, chans, a.batch, log, k, six, lr18) for k, d in days.items()}
     unit = lambda c: 0.01 if c == "msl" else 1.0  # noqa: E731  (hPa, as in the tables of the test)
     rmse = lambda p, y: float(np.sqrt(((p - y) ** 2 * w).mean()))  # noqa: E731
     out = {"core": a.core, "leads": a.leads, "channels": a.channels, "days": {k: int((d >= 2).sum()) for k, d in days.items()},
@@ -110,7 +185,7 @@ def main():
         for li, L in enumerate(a.leads):
             pick = lambda s: {k: v[:, li, ci] for k, v in F[s].items()}  # noqa: E731
             tr, dv, te = pick("train"), pick("dev"), pick("test")
-            for name, names, nlat, nlon in ROWS:
+            for name, names, nlat, nlon in rows:
                 best = None
                 for ridge in (a.ridge if nlat else [0.0]):
                     pd, pt = predict(tr, [dv, te], names, nlat, nlon, ridge, per_latitude=bool(nlat))

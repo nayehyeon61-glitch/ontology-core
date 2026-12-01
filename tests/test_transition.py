@@ -220,3 +220,32 @@ def test_waves_of_a_band_move_at_their_own_speed_and_cooling_keeps_the_thickness
         assert PR.signs({"cooling": {"factor": [0.5] * C.NLEV}}) == [] and PR.signs({"cooling": {"factor": [0.0]}}) != []
     d = core.describe_processes()
     assert d["waves"]["bands"] == [[1, 3], [4, 7]] and np.asarray(d["waves"]["speed_deg_per_day"]).shape == (C.NLEV, 2)
+
+
+def test_start_at_18_utc_forecasts_the_mean_of_the_four_times_of_a_day():
+    torch = pytest.importorskip("torch")
+    from ontocore import transition_learn as TL
+    g, x = _state(B=2)
+    core0, core18 = TL.Core(g), TL.Core(g, start_hour=18)
+    core18.load_state_dict(core0.state_dict())
+    u, v = torch.as_tensor(x[:, C.lev("u")]), torch.as_tensor(x[:, C.lev("v")])
+    zeta = core0.polar(core0.vorticity(u, v))
+    zc = zeta[1:2, None].repeat(1, 3, 1, 1, 1)
+    with torch.no_grad():
+        p0, p18 = core0(zeta[:1], zc, [1, 2]), core18(zeta[:1], zc, [1, 2])
+        # by hand: the states after 6, 12, 18 and 24 hours of the second day, averaged
+        mu2, rate = core0.mu2(), core0.rate()
+        G, mode_mu2, E = core0.vertical(mu2)
+        z = core0.polar(zeta[:1])
+        q = core0.q_of(z, core0.inverse(z), mu2, G)
+        q = core0.one_day(q, zc[:, 0], zc[:, 1], mu2, rate, False, G, mode_mu2, E)
+        quarters = []
+        core0.one_day(q, zc[:, 1], zc[:, 2], mu2, rate, False, G, mode_mu2, E, quarters=quarters)
+        by_hand = core0.psi_of(torch.stack(quarters).mean(0), mu2, G, mode_mu2, E)
+    assert len(quarters) == 4
+    assert float((p18[2] - by_hand).abs().max()) < 1e-5 * float(by_hand.abs().max())
+    # not the end of the day: the mean of the day differs from its end by a part of what the day changed
+    assert float((p18[2] - p0[2]).abs().max()) > 0.1 * float((p0[2] - p0[1]).abs().max())
+    assert core18.describe()["start_hour_utc"] == 18 and "start_hour_utc" not in core0.describe()
+    with pytest.raises(AssertionError):
+        TL.Core(g, start_hour=12)
