@@ -102,8 +102,13 @@ def main():
     a = ap.parse_args()
     out = a.out or GRIDS[a.grid][1]
     os.makedirs(out, exist_ok=True)
-    ds = open_archive(a.grid)
     st = os.path.join(out, "static.npz")
+    want = [f"{y}.npy" for y in a.years if a.both or not a.six_hourly] + \
+        [f"{y}_6h.npy" for y in a.years if a.both or a.six_hourly]
+    if os.path.exists(st) and all(os.path.exists(os.path.join(out, f)) for f in want):
+        print(f"all {len(want)} files already in {out} (e.g. made by era5_from_local.py): nothing to download")
+        return
+    ds = open_archive(a.grid)
     if not os.path.exists(st):
         np.savez(st, lat=ds.latitude.values, lon=ds.longitude.values,
                  orog=ds["geopotential_at_surface"].transpose("latitude", "longitude").values,

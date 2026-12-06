@@ -8,7 +8,8 @@
   "train_years": "1980-2011",
   "dev_year": 2016,
   "test_year": 2017,
-  "four_times_years": "2004-2011 (and 2016, 2017): only the local correction reads them; SIX_YEARS in run.sh"
+  "four_times_years": "2004-2011 (and 2016, 2017): only the local correction reads them; SIX_YEARS in run.sh",
+  "local": "LOCAL_ERA5=<folder> in run.sh: scripts/era5_from_local.py coarsens ERA5 on the machine (any regular grid, e.g. 0.25 deg) to the same 1.5 deg grid, first-order conservative; matches the WB2 1.5 deg archive to float32 precision (checked on 2 days of 2017 from the WB2 0.25 deg archive: z500 RMSE 0.004 m2/s2). Files with one value a day give the daily means; years that need the four times are then downloaded (fetch_era5.py --both)"
  },
  "start": "versions/v1.0/ontology.ttl compiled on the 1.5 deg grid (dynamics.core_of): the learned numbers are physical (km, days, steering, degrees per day) and carry over; the substep goes from 12 to 48 per day (the same Courant number) and the hyperdiffusion from 2e16 to 1.0e14 m^4/s (the same damping at the shortest wave)",
  "train": {

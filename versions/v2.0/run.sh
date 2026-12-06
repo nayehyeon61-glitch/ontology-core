@@ -5,6 +5,7 @@
 #   pip install -r requirements.txt torch
 #   bash versions/v2.0/run.sh                    # all steps
 #   DEVICE=cpu STEPS=2 bash versions/v2.0/run.sh # a quick check of the steps (small)
+#   LOCAL_ERA5=/path/to/ERA5_0p25 bash versions/v2.0/run.sh   # ERA5 already on this machine: coarsened here
 #
 # Settings (environment): DATA (data/era5_1p5), OUT (runs/v2.0), DEVICE (cuda), STEPS (600),
 # SIX_YEARS (training years with the four times of a day, for the local correction; default 2004-2011),
@@ -12,6 +13,10 @@
 # BATCH (auto: the training batch that fills GPU_FRAC=0.7 of the GPU's memory, at most BATCH_MAX=16; on a
 # 96 GB GPU that is BATCH_MAX), TEST_BATCH (16), TEST_EVERY (6: every 6th training day fits the weights of the
 # blend), LOCAL_BATCH (8),
+# LOCAL_ERA5 (a folder of ERA5 on this machine, any regular lat-lon grid such as 0.25 deg: scripts/era5_from_local.py
+# makes data/era5_1p5 from it, conservatively coarsened to the same 1.5 deg grid; what it cannot make is downloaded),
+# LOCAL_WORKERS (4: years converted at the same time), CHECK_WB2 (1: compare the first days with the WeatherBench2
+# 1.5 deg archive; 0 offline), DOWNLOAD (1; 0: never download, stop and list what is missing),
 # for a small check also TRAIN_LEADS, DEV_DAYS, TEST_LIMIT, LOCAL_LEADS, TRAIN_YEARS, VERSIONS
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -35,6 +40,10 @@ GPU_FRAC=${GPU_FRAC:-0.7}
 TEST_BATCH=${TEST_BATCH:-16}
 TEST_EVERY=${TEST_EVERY:-6}
 LOCAL_BATCH=${LOCAL_BATCH:-8}
+LOCAL_ERA5=${LOCAL_ERA5:-}
+LOCAL_WORKERS=${LOCAL_WORKERS:-4}
+CHECK_WB2=${CHECK_WB2:-1}
+DOWNLOAD=${DOWNLOAD:-1}
 export OC_TRAIN_YEARS="$TRAIN_YEARS" OC_DEVICE="$DEVICE" OMP_NUM_THREADS="$THREADS"
 if [ "$DEVICE" = cpu ]; then  # on a CPU, glibc keeps the freed blocks of the substeps: memory grows by GBs per day
   export MALLOC_MMAP_THRESHOLD_=65536 MALLOC_ARENA_MAX=2
@@ -46,10 +55,24 @@ mkdir -p "$OUT"
 log() { echo "[$(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')] $*" | tee -a "$OUT/run.log"; }
 
 # 1 data: daily means of every year; the four times as well for SIX_YEARS, the dev and the test year
-log "fetch"
-OTHER=$(for y in $TRAIN_YEARS; do [[ " $SIX_YEARS " == *" $y "* ]] || echo -n "$y "; done)
-[ -n "$OTHER" ] && $PY scripts/fetch_era5.py --grid 1p5 --out "$DATA" --days "$FETCH_DAYS" --years $OTHER
-$PY scripts/fetch_era5.py --grid 1p5 --out "$DATA" --days "$FETCH_DAYS" --both --years $SIX_YEARS 2016 2017
+if [ -n "$LOCAL_ERA5" ]; then
+  log "data from $LOCAL_ERA5"
+  CMP=""; [ "$CHECK_WB2" = 1 ] && CMP="--compare-wb2"
+  $PY scripts/era5_from_local.py --src "$LOCAL_ERA5" --out "$DATA" --years $TRAIN_YEARS 2016 2017 \
+    --six-years $SIX_YEARS 2016 2017 --days "$FETCH_DAYS" --workers "$LOCAL_WORKERS" $CMP 2>&1 | tee -a "$OUT/local_era5.log"
+fi
+MISSING=$(for y in $TRAIN_YEARS 2016 2017; do [ -f "$DATA/$y.npy" ] || echo -n "$y.npy "; done
+          for y in $SIX_YEARS 2016 2017; do [ -f "$DATA/${y}_6h.npy" ] || echo -n "${y}_6h.npy "; done
+          [ -f "$DATA/static.npz" ] || echo -n "static.npz")
+if [ -n "$MISSING" ]; then
+  if [ "$DOWNLOAD" != 1 ]; then
+    log "missing in $DATA (DOWNLOAD=0): $MISSING"; exit 1
+  fi
+  log "fetch from WeatherBench2: $MISSING"
+  OTHER=$(for y in $TRAIN_YEARS; do [[ " $SIX_YEARS " == *" $y "* ]] || echo -n "$y "; done)
+  [ -n "$OTHER" ] && $PY scripts/fetch_era5.py --grid 1p5 --out "$DATA" --days "$FETCH_DAYS" --years $OTHER
+  $PY scripts/fetch_era5.py --grid 1p5 --out "$DATA" --days "$FETCH_DAYS" --both --years $SIX_YEARS 2016 2017
+fi
 
 # 2a the GPU: there, the same forecast as on the CPU, seconds per day, memory of a training step, the batch, hours
 if [ "$DEVICE" != cpu ] && [ ! -f "$OUT/gpu_check.json" ]; then
